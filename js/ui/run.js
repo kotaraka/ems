@@ -8,7 +8,7 @@ import { Skill, TITLES } from './skills.js';
 import { Handoff } from './handoff.js';
 import { Debrief } from './debrief.js';
 import { Run } from '../engine.js';
-import { settings, setSetting, recordStep, recordRun } from '../store.js';
+import { settings, setSetting, recordStep, recordRun, openOf, saveOpen, dropOpen } from '../store.js';
 
 const MODE = {
   learn: { name: 'Learn', rules: ['The next step is always marked in yellow.', 'You still do every step yourself, and you see the words to say out loud.'] },
@@ -22,22 +22,30 @@ function surprise(list) {
 }
 const FORM = { bp: 'Blood pressure', hr: 'Pulse', rr: 'Respirations' };
 
-export function RunScreen({ st, mode, scenario, leave, go }) {
-  const [round, again] = useReducer((n) => n + 1, 0);
-  return html`<${Attempt} key=${`${mode}-${scenario}-${round}`} st=${st} mode=${mode} scenario=${scenario} leave=${leave} go=${go} again=${again} />`;
+// Picks up the unfinished run of a station.
+export function Resume({ st, leave, go }) {
+  const [snap] = useState(() => openOf(st.META.id));
+  return html`<${RunScreen} st=${st} mode=${snap.mode} scenario=${snap.sc} resume=${snap} leave=${leave} go=${go} />`;
 }
 
-function Attempt({ st, mode, scenario, leave, go, again }) {
+export function RunScreen({ st, mode, scenario, resume, leave, go }) {
+  const [round, again] = useReducer((n) => n + 1, 0);
+  return html`<${Attempt} key=${`${mode}-${scenario}-${round}`} st=${st} mode=${mode} scenario=${scenario} resume=${round === 0 ? resume : null} leave=${leave} go=${go} again=${again} />`;
+}
+
+function Attempt({ st, mode, scenario, resume, leave, go, again }) {
   const { META, STEPS, STEP, TARGETS } = st;
+  const back = useMemo(() => (resume ? Run.resume(st, resume) : null), []);
   const run = useMemo(() => {
+    if (back) return back.run;
     const id = scenario === 'any' ? surprise(st.SCENARIOS) : scenario;
     return new Run(st, id, mode);
   }, []);
   const [, redraw] = useReducer((n) => n + 1, 0);
-  const [stage, setStage] = useState('brief'); // brief | live | done
+  const [stage, setStage] = useState(back ? 'live' : 'brief'); // brief | live | done
   const [target, setTarget] = useState(null);
   const [idle, setIdle] = useState(false);
-  const [last, setLast] = useState(null);
+  const [last, setLast] = useState(() => (back?.last ? { n: run.log.length, ...back.last } : null));
   const [hint, setHint] = useState(null);
   const [form, setForm] = useState(null); // a measurement or the report
   const [leaving, setLeaving] = useState(false);
@@ -53,6 +61,7 @@ function Attempt({ st, mode, scenario, leave, go, again }) {
   const finish = () => {
     if (over.current) return;
     over.current = true;
+    if (mode !== 'exam') dropOpen(META.id);
     run.finish();
     hush();
     const r = run.report();
@@ -61,6 +70,13 @@ function Attempt({ st, mode, scenario, leave, go, again }) {
     setStage('done');
     scrollTo(0, 0);
   };
+
+  // Leaving halfway keeps your place. An exam has no pause, so it is not kept.
+  const keep = () => { if (mode !== 'exam' && !over.current && run.calls.length && run.current()) saveOpen(META.id, run.snapshot()); };
+  useEffect(() => {
+    addEventListener('pagehide', keep);
+    return () => { removeEventListener('pagehide', keep); keep(); };
+  }, []);
 
   // The clock runs only while you work.
   useEffect(() => {
@@ -100,6 +116,7 @@ function Attempt({ st, mode, scenario, leave, go, again }) {
     if (!res) return;
     if (res.kind === 'open') { setForm(res.action); return; }
     setForm(null);
+    keep();
     setLast({ id, n: run.log.length, ...res });
     if (res.reply && res.kind !== 'order') speak(res.reply, false, !['Examiner', 'AED'].includes(res.who)); else if (mode === 'exam') speak(res.text ?? '');
     if (res.kind === 'ok') setHint(null);

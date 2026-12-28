@@ -33,6 +33,7 @@ export class Run {
     this.actual = healthyVitals(seed);
     this.windowsSeen = new Set(); // time limits already judged
     this.warn = null; // shown with the next answer
+    this.calls = []; // everything asked of this run, so it can be picked up later
   }
 
   // ---- lookups ----
@@ -171,10 +172,39 @@ export class Run {
   // input carries a reading { value } / { sys, dia } / { skip } or report answers.
   do(actionId, input) {
     if (this.finished) return null;
+    this.calls.push([actionId, input ?? null, Math.round(this.clock * 10) / 10]);
+    return this.#do(actionId, input);
+  }
+
+  // What it takes to come back to this exact point.
+  snapshot() {
+    return { sc: this.sc.id, mode: this.mode, seed: this.seed, calls: this.calls, clock: this.clock, view: this.view, missed: [...this.missed], points: this.points() };
+  }
+
+  // Does it all again, silently. Null if the station has changed since and the
+  // result is not the same.
+  static resume(station, snap) {
+    try {
+      const run = new Run(station, snap.sc, snap.mode, snap.seed);
+      let last = null;
+      for (const [id, input, clock] of snap.calls) {
+        run.clock = clock;
+        const res = run.do(id, input ?? undefined);
+        if (res && res.kind !== 'open') last = { id, ...res };
+      }
+      if (run.points() !== snap.points || run.finished || !run.current()) return null;
+      run.clock = snap.clock;
+      run.view = snap.view;
+      for (const s of snap.missed) run.missed.add(s);
+      return { run, last };
+    } catch { return null; }
+  }
+
+  #do(actionId, input) {
     // One button can stand for two moments, such as clearing before the
     // analysis and again before the shock.
     const { chain } = this.st.ACTION[actionId];
-    if (chain) return this.do(this.#link(chain), input);
+    if (chain) return this.#do(this.#link(chain), input);
     this.#judgeWindows(actionId);
     const res = this.mode === 'exam' ? this.#exam(actionId, input) : this.#coach(actionId, input);
     if (res.kind === 'open') return res; // needs a reading, a report or a skill first

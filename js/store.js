@@ -3,7 +3,7 @@ const KEY = 'ems.v1';
 const DAY = 86400000;
 const WAIT = [0, 1, 3, 7, 14].map((d) => d * DAY); // days until a step is due again
 
-const blank = () => ({ steps: {}, runs: [], drills: {}, settings: { voice: false, hideWords: false } });
+const blank = () => ({ steps: {}, runs: [], drills: {}, open: {}, settings: { voice: false, hideWords: false } });
 let data = blank();
 try {
   const raw = localStorage.getItem(KEY);
@@ -56,4 +56,23 @@ export function recordDrill(id, misses) {
   save();
 }
 export const drillBest = (id) => data.drills[id];
-export function reset() { const keep = data.settings; data = { ...blank(), settings: keep }; save(); }
+
+// One unfinished Learn or Practice run per station.
+export const openOf = (station) => data.open[station] ?? null;
+export function saveOpen(station, snap) { data.open = { ...data.open, [station]: snap }; save(); }
+export function dropOpen(station) {
+  if (!data.open[station]) return;
+  const { [station]: _, ...rest } = data.open;
+  data.open = rest;
+  save();
+}
+const mine = (station) => (k) => k.startsWith(`${station}:`) || (station === 'trauma' && !k.includes(':'));
+export const touched = (station) => !!data.open[station] || runs(station).length > 0 || Object.keys(data.steps).some(mine(station)) || Object.keys(data.drills).some(mine(station));
+// As if this station had never been opened.
+export function resetStation(station) {
+  const is = mine(station);
+  const without = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !is(k)));
+  data = { ...data, steps: without(data.steps), drills: without(data.drills), runs: data.runs.filter((r) => r.station !== station) };
+  dropOpen(station);
+  save();
+}

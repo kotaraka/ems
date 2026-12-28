@@ -784,3 +784,37 @@ test('the COPD words give the COPD oxygen target', () => {
   const run = new Run(M, 'copd', 'exam', 1);
   for (const id of ['nc', 'nrb']) { assert.match(run.say(id), /90 or above/); assert.doesNotMatch(run.say(id), /94/); }
 });
+
+test('an unfinished run picks up where it was left, in every station and scenario', () => {
+  for (const st of Object.values(STATIONS)) for (const sc of st.SCENARIOS) for (const mode of ['learn', 'practice']) {
+    const stops = st.SEQUENCE.map((g) => g.steps[0]);
+    for (const stop of stops.slice(1)) {
+      const run = new Run(st, sc.id, mode, 7);
+      walk(run, { stopAt: stop });
+      if (!run.current()) continue;
+      run.missed.add(st.STEPS[0].id);
+      run.tick(3);
+      const back = Run.resume(st, JSON.parse(JSON.stringify(run.snapshot())));
+      assert.ok(back, `${st.META.id} ${sc.id} ${stop}`);
+      assert.deepEqual([...back.run.earned.keys()], [...run.earned.keys()]);
+      assert.deepEqual([...back.run.missed], [...run.missed]);
+      assert.equal(back.run.nextAction().action.id, run.nextAction().action.id);
+      assert.deepEqual([back.run.clock, back.run.view], [run.clock, run.view]);
+      assert.ok(back.last.reply);
+    }
+  }
+});
+
+test('mistakes and time limits survive picking up again', () => {
+  const run = new Run(C, 'arrest', 'practice', 1);
+  walk(run, { stopAt: 'startcpr' });
+  run.tick(6);
+  run.do('cpr'); // opens the screen inside the limit
+  run.tick(60);
+  run.do('cpr', cprLog({ n: 2 }));
+  const back = Run.resume(C, JSON.parse(JSON.stringify(run.snapshot())));
+  assert.equal(back.last.warn, undefined);
+  assert.equal(back.run.missed.size, 0);
+  assert.equal(Run.resume(C, { ...run.snapshot(), points: 3 }), null, 'a changed station starts over');
+  assert.equal(Run.resume(C, { ...run.snapshot(), calls: [['gone', null, 0]] }), null);
+});

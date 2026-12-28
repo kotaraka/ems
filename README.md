@@ -34,6 +34,8 @@ Each station works at three levels:
 
 Two short drills go with each station: Quick review and Put it in order.
 
+Leave Learn or Practice at any point, and **Continue** brings you back to the same step. **Start** clears that station and begins from zero. An exam has no pause, so an exam you leave is not kept.
+
 ## Sources
 
 - Connecticut DPH OEMS, *2020 EMR and EMT Psychomotor Skill Sheets*: points, margins and critical criteria

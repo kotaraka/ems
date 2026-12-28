@@ -13,7 +13,7 @@ npm test     # scoring and content tests (Node 20 or newer)
 | `js/stations/trauma.js`, `medical.js`, `bvm.js`, `cardiac.js`, `bleeding.js`, `longbone.js`, `joint.js` | A station: steps, critical criteria, recommended order, every action, the examiner's instructions |
 | `js/stations/*-scenarios.js` | Its scenarios (setup, replies, what counts, what is dangerous) and Quick review questions |
 | `js/engine.js` | One attempt: what is due, what an action earns, critical criteria, the report. No DOM |
-| `js/store.js` | Progress in localStorage (`ems.v1`) and the review schedule (today, 1, 3, 7, 14 days) |
+| `js/store.js` | Progress in localStorage (`ems.v1`), the review schedule (today, 1, 3, 7, 14 days) and one unfinished run per station |
 | `js/art/body.js` | The manikin outline, tap regions, zoom boxes, and the middle line of each limb (`limbAt`) |
 | `js/grade.js` | Judges the hands-on skills: checks, suction, bagging, CPR, pads. Pure functions. All limits are in `LIMIT` at the top |
 | `js/ui/skills.js`, `live.js` | Screens for those skills |
@@ -58,6 +58,8 @@ npm test     # scoring and content tests (Node 20 or newer)
 - A dressing, more gauze, raising the limb or an artery point cost only time. The state manual has the examiner answer that the wound continues to bleed.
 - Long bone: the state manual allows the forearm or the lower leg, closed and straight, and rules out traction splints. The app teaches the position of function right after the splint goes on. The sheet lists it ninth, and any order counts.
 - Joint: the state manual fixes the shoulder, and a sling and swathe as the only material.
+
+- Unfinished runs: `run.snapshot()` keeps every call with its clock, and `Run.resume` does them all again. If a station has changed and the points come out different, the run starts over instead.
 
 ## Which scenarios
 

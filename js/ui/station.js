@@ -1,7 +1,7 @@
 // A station's page: three levels, your 42 points, and short drills.
 import { useState } from '../../vendor/preact-htm.js';
 import { html, Icon, plural } from './common.js';
-import { level, isDue, runs, reset } from '../store.js';
+import { level, isDue, runs, openOf, resetStation } from '../store.js';
 
 const LEVEL = { new: 'Not tried yet', weak: 'Missed last time', learning: 'Getting there', solid: 'Solid' };
 
@@ -11,6 +11,7 @@ export function Station({ st, go }) {
   const [sc, setSc] = useState('any');
   const [sel, setSel] = useState(null);
   const [asking, setAsking] = useState(false);
+  const open = openOf(id);
   const learned = runs(id, 'learn').length;
   const practiced = runs(id, 'practice');
   const exams = runs(id, 'exam');
@@ -30,6 +31,7 @@ export function Station({ st, go }) {
     <p class="lede"><strong>To pass:</strong> ${META.toPass}</p>
     <div class="cols">
       <section class="levels" aria-label="Choose how to work">
+        ${open && SCENARIOS.some((s) => s.id === open.sc) && html`<a class="btn primary big resume" href=${`#/${id}/continue`}>Continue ${open.mode === 'learn' ? 'Learn' : 'Practice'}, ${open.points} of ${META.total}</a>`}
         <ol>${modes.map((m) => html`<li key=${m.id}><button class=${`level ${m.id === next ? 'next' : ''}`} onClick=${() => go(`/${id}/${m.id}/${sc}`)}>
           <strong>${m.name}</strong><span>${m.text}</span>${m.stat && html`<em>${m.stat}</em>`}</button></li>`)}</ol>
         ${SCENARIOS.length > 1 && html`<label class="pick">Scenario
@@ -46,8 +48,8 @@ export function Station({ st, go }) {
           <li><button onClick=${() => go(`/${id}/review`)}><strong>Quick review</strong><span>${due ? `${plural(due, 'step')} due today` : weak ? `${plural(weak, 'step')} to fix` : 'Ten questions, weakest steps first'}</span></button></li>
           <li><button onClick=${() => go(`/${id}/order`)}><strong>Put it in order</strong><span>Rebuild each sequence from memory</span></button></li>
         </ul>
-        ${(practiced.length > 0 || exams.length > 0 || learned > 0) && (asking
-    ? html`<p class="small">Erase all progress on this device? <button class="link" onClick=${() => { reset(); setAsking(false); }}>Erase</button> <button class="link" onClick=${() => setAsking(false)}>Keep it</button></p>`
+        ${(practiced.length > 0 || exams.length > 0 || learned > 0 || open) && (asking
+    ? html`<p class="small">Erase your progress in this station? <button class="link" onClick=${() => { resetStation(id); setAsking(false); }}>Erase</button> <button class="link" onClick=${() => setAsking(false)}>Keep it</button></p>`
     : html`<p class="small"><button class="link" onClick=${() => setAsking(true)}>Start over</button></p>`)}
       </section>
     </div>

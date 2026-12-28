@@ -1,20 +1,29 @@
 import { useEffect, useState } from '../../vendor/preact-htm.js';
-import { html } from './common.js';
+import { html, Modal } from './common.js';
 import { manikinSvg } from '../art/body.js';
 import { STATIONS } from '../stations/index.js';
-import { runs } from '../store.js';
+import { runs, openOf, touched, resetStation } from '../store.js';
 
 const all = Object.values(STATIONS);
 const CORE = all.filter((s) => !s.META.random);
 const RANDOM = all.filter((s) => s.META.random);
 
 function Open({ st: { META } }) {
-  const mine = runs(META.id);
-  const exams = mine.filter((r) => r.mode === 'exam');
-  return html`<a class="open" href=${`#/${META.id}`}>
-    <h2>${META.name}</h2><p>${META.blurb}</p>
+  const { id } = META;
+  const [asking, setAsking] = useState(false);
+  const exams = runs(id, 'exam');
+  const open = openOf(id);
+  const been = touched(id);
+  const fresh = () => { resetStation(id); location.hash = `#/${id}`; };
+  return html`<article class="open">
+    <h2><a href=${`#/${id}`}>${META.name}</a></h2><p>${META.blurb}</p>
     <p class="small">${META.total} points, ${META.pass} to pass, ${META.limit / 60} minutes.${exams.length > 0 ? ` Exams passed: ${exams.filter((r) => r.pass).length} of ${exams.length}.` : ''}</p>
-    <span class="btn primary">${mine.length ? 'Continue' : 'Start'}</span></a>`;
+    ${open && html`<p class="small left">You left ${open.mode === 'learn' ? 'Learn' : 'Practice'} at ${open.points} of ${META.total} points.</p>`}
+    <div class="go">${been && html`<a class="btn primary" href=${`#/${id}${open ? '/continue' : ''}`} aria-label=${`Continue ${META.name}`}>Continue</a>`}
+      <button class=${`btn ${been ? '' : 'primary'}`} aria-label=${`Start ${META.name}`} onClick=${() => (been ? setAsking(true) : fresh())}>Start</button></div>
+    ${asking && html`<${Modal} title="Start from zero?" close=${() => setAsking(false)}>
+      <p>This clears your progress in ${META.name}${open ? ', including the run you left halfway' : ''}. The other stations keep theirs.</p>
+      <div class="row"><button class="btn primary" onClick=${fresh}>Start from zero</button><button class="btn" onClick=${() => setAsking(false)}>Keep my progress</button></div></${Modal}>`}</article>`;
 }
 
 const VERSION = '0.5';
