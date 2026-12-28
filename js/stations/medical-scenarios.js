@@ -42,7 +42,9 @@ export const SCENARIOS = [
       lips: { region: 'head', text: 'Bluish lips' },
       mdi: { region: 'chest', text: 'Breathing easier after inhaler', over: ['chestlisten', 'breathing'] },
     },
-    say: { impression: 'Man in his sixties, sitting up and leaning on his knees, bluish lips, struggling to breathe. He looks sick.' },
+    say: { impression: 'Man in his sixties, sitting up and leaning on his knees, bluish lips, struggling to breathe. He looks sick.',
+      nc: 'I am turning his nasal cannula up to 4 liters per minute, to keep the saturation at 90 or above.',
+      nrb: 'Oxygen by non-rebreather at 15 liters per minute. I will turn it down once the saturation is at 90 or above.' },
     reply: {
       noi: 'His daughter called because his breathing got worse.',
       impression: 'You see a man in his sixties, leaning forward with his hands on his knees, breathing through pursed lips. He wears a nasal cannula.',

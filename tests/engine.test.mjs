@@ -779,3 +779,8 @@ test('oxygen: it has to flow, at 15, through the reservoir', () => {
   assert.match(o(good.order.filter((x) => x !== 'check')).note, /did not check/);
   assert.deepEqual(codes(twist(B, { oxygen: { ...good, flow: 6 } })), ['B6']);
 });
+
+test('the COPD words give the COPD oxygen target', () => {
+  const run = new Run(M, 'copd', 'exam', 1);
+  for (const id of ['nc', 'nrb']) { assert.match(run.say(id), /90 or above/); assert.doesNotMatch(run.say(id), /94/); }
+});
