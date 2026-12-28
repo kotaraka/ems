@@ -69,7 +69,7 @@ export const CRITICALS = {
 };
 export const HUMAN_ONLY = ['C11', 'C12'];
 export const AFTER_ABC = [];
-export const MOVES = { '@approach': 'start', '@swap': 'aed' };
+export const MOVES = { '@approach': 'start', '@swap': 'aed', '@analyze': 'aed' };
 export const RECALL = { start: 'start' };
 export const EXTRA = 'A good habit, but this sheet has no point for it.';
 
@@ -84,9 +84,10 @@ export const SEQUENCE = [
   { steps: ['@swap'], ask: 'The AED is here, and nobody is on the chest. What do you order?', tell: 'Have your assistant take over compressions.' },
   { steps: ['power'], ask: 'Your hands are free. What is the first thing you do with the AED?', tell: 'Open the AED and turn it on.' },
   { steps: ['pads'], ask: 'It tells you to attach the pads. Where do they go?', tell: 'Attach the pads: upper right chest, lower left side.' },
-  { steps: ['clearan'], ask: 'It wants to analyze. Who is still touching the patient?', tell: 'Tell your assistant to stop, and clear everyone.' },
-  { steps: ['shock'], ask: 'Shock advised. What has to happen before you press the button?', tell: 'Clear everyone again, then press shock.' },
-  { steps: ['resume'], ask: 'The shock is delivered. What does the heart need this second?', tell: 'Order compressions to resume, right now.' },
+  { steps: ['clearan'], ask: 'It is ready to analyze. Who is still touching the patient?', tell: 'Tell your assistant to stop, and clear the patient.' },
+  { steps: ['@analyze'], ask: 'Everyone is clear. How does the AED get its reading?', tell: 'Press Analyze on the AED. Many AEDs have no such button and start by themselves once the pads are on.' },
+  { steps: ['shock'], ask: 'Shock advised. What has to happen before you press the button?', tell: 'Clear the patient again, then press shock.' },
+  { steps: ['resume'], ask: 'The shock is delivered. What does the heart need this second?', tell: 'Go back to the chest and resume CPR, right now.' },
 ];
 
 export const TOOLS = { scene: ['examiner', 'partner', 'radio', 'kit'], patient: ['talk', 'partner', 'radio', 'aed', 'kit'] };
@@ -107,7 +108,7 @@ export const TARGETS = {
 export const BAGS = [''];
 
 const A = (id, target, verb, label, extra = {}) => ({ id, target, verb, label, cost: 1, in: 'patient', ...extra });
-const CLEAR = 'Stop CPR. Everyone clear!';
+const CLEAR = 'Clear the patient';
 
 export const ACTIONS = [
   A('ppe', 'kit', 'treat', 'Put on PPE (gloves, eye protection, etc.)', { in: 'both', say: 'BSI. My PPE is on.', reply: 'Noted.' }),
@@ -124,9 +125,9 @@ export const ACTIONS = [
   A('aedget', 'partner', 'say', 'Go get the AED and bring it back', { say: 'You, go get the AED and bring it back here.', reply: 'The assistant leaves to get the AED.' }),
   A('swap', 'partner', 'say', 'Take over compressions, 30 to 2', { say: 'Take over compressions, 30 to 2, while I set up the AED.', reply: 'The assistant is compressing.' }),
   A('clear', 'partner', 'say', CLEAR, { chain: ['clear1', 'clear2'] }),
-  A('clear1', 'partner', 'say', CLEAR, { of: 'clear', voice: 'AED', say: 'Stop CPR. I am clear, you are clear, everyone is clear.', reply: 'Analyzing heart rhythm. Shock advised. Charging. Stand clear.' }),
-  A('clear2', 'partner', 'say', CLEAR, { of: 'clear', voice: 'AED', say: 'I am clear, you are clear, everyone is clear. Shocking now.', reply: 'Press the flashing button to deliver the shock.' }),
-  A('resume', 'partner', 'say', 'Resume compressions now', { say: 'Resume compressions!', reply: 'The assistant is back on the chest. Thank you, that is the end of the station.' }),
+  A('clear1', 'partner', 'say', CLEAR, { of: 'clear', until: 'analyze', say: 'Stop CPR! Clear the patient. I am clear!', reply: 'The assistant stops. Nobody is touching the patient.' }),
+  A('clear2', 'partner', 'say', CLEAR, { of: 'clear', from: 'analyze', voice: 'AED', say: 'Stay clear! I am clear! Shock!', reply: 'Press the flashing button to deliver the shock.' }),
+  A('resumeask', 'partner', 'say', 'Resume compressions now', { say: 'Resume CPR!', reply: 'The assistant is back on the chest. Thank you, that is the end of the station.' }),
 
   A('check', 'neck', 'feel', 'Check breathing and carotid pulse together', { skill: 'check', crit: 'C2', say: 'I am checking breathing and the carotid pulse together, for no more than 10 seconds.', reply: 'The patient is unresponsive, apneic and pulseless.' }),
   A('pulseafter', 'neck', 'feel', 'Check the pulse to see if the shock worked', { no: 'No pulse check around the shock. Every second off the chest counts.', crit: 'C10' }),
@@ -134,14 +135,16 @@ export const ACTIONS = [
   A('radialR', 'armR', 'feel', 'Check the radial pulse', { no: 'In an unresponsive adult, use the carotid.' }),
 
   A('cpr', 'chest', 'feel', 'Start CPR, 30 compressions and 2 breaths', { skill: 'cpr', say: 'No pulse. I am starting compressions. One, two, three, four\u2026', reply: 'Two minutes have passed. Your assistant is back with the AED.' }),
+  A('resume', 'chest', 'feel', 'Resume CPR', { skill: 'resume', say: 'Resume CPR!', reply: 'Compressions are running again. Thank you, that is the end of the station.' }),
   A('watch', 'chest', 'look', 'Check breathing alone first', { no: 'Breathing and pulse are one check, done together. Go to the neck and watch the chest from there.' }),
 
   A('jaw', 'head', 'feel', 'Open the airway and suction first', { no: 'Compressions come first in cardiac arrest. The airway comes with the breaths, after 30.' }),
   A('opa', 'kit', 'treat', 'Insert an oral airway first', { no: 'Nothing comes before compressions once there is no pulse.' }),
   A('nrb', 'kit', 'treat', 'Non-rebreather mask, 15 L/min', { no: 'This patient is not breathing. A mask does nothing.' }),
 
-  A('power', 'aed', 'treat', 'Turn it on', { voice: 'AED', say: 'AED is on.', reply: 'Attach pads to the patient\u2019s bare chest.' }),
-  A('pads', 'aed', 'treat', 'Attach the pads', { skill: 'pads', voice: 'AED', say: 'The chest is bare and dry. Pads are on.', reply: 'Analyzing soon. Do not touch the patient.' }),
+  A('power', 'aed', 'treat', 'Turn on the AED', { voice: 'AED', say: 'AED is on.', reply: 'Attach pads to the patient\u2019s bare chest.' }),
+  A('pads', 'aed', 'treat', 'Attach the pads', { skill: 'pads', voice: 'AED', say: 'The chest is bare and dry. Pads are on.', reply: 'Pads connected. Push Analyze.' }),
+  A('analyze', 'aed', 'treat', 'Press Analyze', { voice: 'AED', say: 'Analyzing.', reply: 'Analyzing heart rhythm. Shock advised. Charging. Stand clear.' }),
   A('padscloth', 'aed', 'treat', 'Attach the pads over the shirt', { no: 'Pads go on bare, dry skin. Cloth blocks the shock.', crit: 'C6' }),
   A('shock', 'aed', 'treat', 'Press the shock button', { voice: 'AED', say: 'Shock delivered.', reply: 'Shock delivered. Begin CPR.' }),
 ];
@@ -149,7 +152,7 @@ export const ACTION = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
 
 export const ACCEPT = Object.fromEntries(STEPS.map((s) => [s.id, [[s.id]]]));
 for (const s of ['startcpr', 'cprrate', 'cprratio', 'cprrecoil', 'cprvol', 'cprpause']) ACCEPT[s] = [['cpr']];
-Object.assign(ACCEPT, { clearan: [['clear1']], shock: [['clear2', 'shock']], '@approach': [['approach']], '@swap': [['swap']] });
+Object.assign(ACCEPT, { clearan: [['clear1']], shock: [['clear2', 'shock']], '@approach': [['approach']], '@swap': [['swap']], '@analyze': [['analyze']], resume: [['resume'], ['resumeask']] });
 
 export const NEEDS = {
   check: [{ need: 'responsive', why: 'Check responsiveness first. Tap and shout, then check breathing and pulse.', code: 'C2' }],
@@ -160,9 +163,14 @@ export const NEEDS = {
   ],
   pads: [{ need: 'power', why: 'Turn the AED on first. Then follow its prompts.', code: 'C7' }],
   clear1: [{ need: 'pads', why: 'There is nothing to analyze yet. The pads are not on.', block: 'There is nothing to analyze yet.' }],
+  analyze: [
+    { need: 'pads', why: 'There is nothing to analyze yet. The pads are not on.', block: 'There is nothing to analyze yet.' },
+    { need: 'clear1', why: 'Clear the patient first. A touch can fool the analysis.', code: 'C9' },
+  ],
   shock: [
     { need: 'pads', why: 'The pads are not on the patient.', code: 'C7', block: 'The button does nothing. The pads are not attached.' },
     { need: 'clear1', why: 'You never cleared everyone for the analysis.', code: 'C9' },
+    { need: 'analyze', why: 'The AED has not analyzed the rhythm yet.', block: 'The button does nothing. The AED has not analyzed yet.' },
     { need: 'clear2', why: 'Clear everyone again before you press the button. Someone could be touching the patient.', code: 'C9' },
   ],
 };
@@ -171,8 +179,9 @@ export const NEEDS = {
 export const WINDOWS = [
   { from: 'check', to: 'cpr', max: 10, code: 'C3', label: 'Hands on the chest within', what: 'From \u201cpulseless\u201d to your first compression' },
   { from: 'cpr', to: 'swap', max: 10, code: 'C5', label: 'Someone back on the chest within', what: 'The break in compressions' },
-  { from: 'clear1', to: 'shock', max: 20, code: 'C8', label: 'Shock within', what: 'From \u201cshock advised\u201d to the shock' },
+  { from: 'analyze', to: 'shock', max: 20, code: 'C8', label: 'Shock within', what: 'From \u201cshock advised\u201d to the shock' },
   { from: 'shock', to: 'resume', max: 10, code: 'C10', label: 'Compressions within', what: 'From the shock to compressions' },
+  { from: 'shock', to: 'resumeask', max: 10, code: 'C10', label: 'Compressions within', what: 'From the shock to compressions' },
 ];
 
 export const finalCrits = (run) => {
@@ -184,8 +193,9 @@ export const finalCrits = (run) => {
   if (!did('power')) out.push(['C7', 'The AED was never turned on.']);
   if (!did('shock')) out.push(['C8', 'The shock was never delivered.']);
   if (!did('clear1') || !did('clear2')) out.push(['C9', !did('clear1') ? 'You never cleared everyone for the analysis.' : 'You never cleared everyone before the shock.']);
-  if (!did('resume')) out.push(['C10', 'You never ordered compressions to resume.']);
-  else if (did('shock') && run.acted.get('resume') < run.acted.get('shock')) out.push(['C10', 'You ordered compressions before the shock, not after it.']);
+  const again = run.acted.get('resume') ?? run.acted.get('resumeask');
+  if (again === undefined) out.push(['C10', 'You never resumed CPR.']);
+  else if (did('shock') && again < run.acted.get('shock')) out.push(['C10', 'You resumed CPR before the shock, not after it.']);
   return out;
 };
 
@@ -194,7 +204,7 @@ export const monitor = () => [];
 export const ORDER_SETS = [
   { id: 'big', name: 'The big picture', hint: 'Eight moves, start to finish.', items: ['Check', 'Call', 'Send', 'Pulse', 'Compress 2 minutes', 'Swap', 'Shock', 'Compress again'] },
   { id: 'start', name: 'Assess and call', hint: 'Everything before your hands are on the chest.', items: ['PPE', 'Scene safety', 'Responsiveness', 'Request EMS', 'Send for the AED', 'Breathing and pulse together', 'Compressions'] },
-  { id: 'aed', name: 'The AED', hint: 'From its arrival to the end.', items: ['Assistant takes over compressions', 'Power on', 'Attach pads', 'Clear for analysis', 'Clear for shock', 'Shock', 'Resume compressions'] },
+  { id: 'aed', name: 'The AED', hint: 'From its arrival to the end.', items: ['Assistant takes over compressions', 'Power on', 'Attach pads', 'Clear for analysis', 'Analyze', 'Clear for shock', 'Shock', 'Resume CPR'] },
 ];
 
 export const SCENARIOS = [

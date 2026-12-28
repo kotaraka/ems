@@ -567,3 +567,4 @@ figcaption { font-weight: 600; margin-top: 4px; }
 @keyframes led { 50% { background: #5f5426; box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .leds.flash .y { animation: none; } }
 @media (min-width: 1000px) and (max-width: 1180px) { .tools { gap: 4px; padding: 8px 4px; } .tool { font-size: 15px; } }
+.cprbtns.one { grid-template-columns: 1fr; }

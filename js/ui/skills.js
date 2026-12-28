@@ -11,11 +11,11 @@ import { ORAL_SKILLS, ORAL_TITLES } from './oral.js';
 import { OXYGEN_SKILLS, OXYGEN_TITLES } from './oxygen.js';
 
 export const TITLES = {
-  check: 'Breathing and pulse', firstBreaths: 'First breaths', minute: 'One full minute', cpr: 'CPR', pads: 'AED pads', ...LIMB_TITLES, ...SUCTION_TITLES, ...ORAL_TITLES, ...OXYGEN_TITLES,
+  check: 'Breathing and pulse', firstBreaths: 'First breaths', minute: 'One full minute', cpr: 'CPR', resume: 'Resume CPR', pads: 'AED pads', ...LIMB_TITLES, ...SUCTION_TITLES, ...ORAL_TITLES, ...OXYGEN_TITLES,
 };
 
 export function Skill({ action, run, onDone }) {
-  const C = { check: Check, firstBreaths: Breaths, minute: Breaths, cpr: Cpr, pads: Pads, ...LIMB_SKILLS, ...SUCTION_SKILLS, ...ORAL_SKILLS, ...OXYGEN_SKILLS }[action.skill];
+  const C = { check: Check, firstBreaths: Breaths, minute: Breaths, cpr: Cpr, resume: Cpr, pads: Pads, ...LIMB_SKILLS, ...SUCTION_SKILLS, ...ORAL_SKILLS, ...OXYGEN_SKILLS }[action.skill];
   return html`<div class="skill"><${C} run=${run} mode=${run.mode} what=${action.skill} onDone=${onDone} />
     ${run.mode !== 'exam' && html`<button class="btn quiet" onClick=${() => onDone({ skip: true })}>${run.mode === 'learn' ? 'Skip this part' : 'Skip, counts as missed'}</button>`}</div>`;
 }
@@ -84,8 +84,9 @@ function Breaths({ mode, what, onDone }) {
 // ---- 30 to 2, in real time ----
 const GOAL = 5;
 const BEAT = 60 / 110;
-function Cpr({ mode, onDone }) {
-  const goal = GOAL;
+function Cpr({ mode, what, onDone }) {
+  const again = what === 'resume'; // after the shock: one set of 30, not scored
+  const goal = again ? 1 : GOAL;
   const s = useRef({ presses: [], breaths: [], down: 0, sq: 0, d: 0, k: 0, over: false, beat: 0 });
   const [, draw] = useState(0);
   const [secs, setSecs] = useState(0); // since the first compression
@@ -98,6 +99,7 @@ function Cpr({ mode, onDone }) {
   const puffs = cur?.breaths.length ?? 0;
   const check = () => {
     const all = cycles(c);
+    if (again && !c.over && c.presses.length >= 30) { c.over = true; setTimeout(() => onDone({ presses: c.presses }), 500); }
     if (!c.over && (all.length > goal || (all.length === goal && all.at(-1).breaths.length >= 2))) {
       c.over = true;
       if (all.length > goal) c.presses.pop();
@@ -128,22 +130,24 @@ function Cpr({ mode, onDone }) {
   const taps = recent.length > 1 && recent.slice(-2).every(([a, b]) => b - a < LIMIT.press);
   const tip = taps ? 'Press deeper: hold a moment' : r === null ? null : shallow > 2 ? 'Press deeper: hold a moment' : lean > 2 ? 'Let the chest come all the way up' : { slow: 'Faster', fast: 'Slower', ok: 'Good' }[pace(cur.presses)];
   const led = mode !== 'exam' ? lights(cur && !puffs ? cur.presses : []) : null;
-  return html`<p>${mode === 'exam'
+  return html`<p>${again
+    ? 'Straight back on the chest. No pulse check. Give 30 compressions.'
+    : mode === 'exam'
     ? 'Five rounds. Count for yourself.'
     : html`Five rounds, about 2 minutes: 30 compressions, then 2 breaths. Hold each press for a moment${mode === 'practice' ? ', until it clicks' : ''}, then let go completely. A quick tap is too shallow and keeps the lights dark. Two green lights: 100 to 120 a minute.`}</p>
-    ${mode !== 'exam' && html`<div class="rounds"><ol aria-label="Rounds">${[1, 2, 3, 4, 5].map((n) => { const done = n < cs.length || (n === cs.length && puffs >= 2); return html`<li key=${n} class=${done ? 'done' : n === Math.max(1, cs.length) ? 'now' : ''}>${n}</li>`; })}</ol><p><strong>${clock(secs)}</strong> of 2:00</p></div>`}
+    ${mode !== 'exam' && !again && html`<div class="rounds"><ol aria-label="Rounds">${[1, 2, 3, 4, 5].map((n) => { const done = n < cs.length || (n === cs.length && puffs >= 2); return html`<li key=${n} class=${done ? 'done' : n === Math.max(1, cs.length) ? 'now' : ''}>${n}</li>`; })}</ol><p><strong>${clock(secs)}</strong> of 2:00</p></div>`}
     <div class="cprview"><div class="chestled"><${ChestWall} refTo=${wall} label="The chest goes down when you press" />
       ${led && html`<div class=${`leds ${led.flash ? 'flash' : ''}`} role="img" aria-label=${`Manikin lights: ${led.says}`}>${['r', 'y', 'g', 'g'].map((k, i) => html`<i key=${i} class=${`${k} ${led.on[i] ? 'on' : ''}`}></i>`)}</div>`}</div>
       ${mode !== 'exam' && html`<div class="depth" ref=${needle} aria-hidden="true"><i class="band"></i><i class="mark"></i><span>2 in</span></div>`}</div>
     ${mode !== 'exam' && html`<div class="cprinfo" role="status">
       <p class="tally"><strong>${puffs ? puffs : count}</strong> ${puffs ? 'of 2 breaths' : 'compressions'}</p>
-      <p class="tally">Round <strong>${Math.max(1, Math.min(goal, cs.length))}</strong> of ${goal}</p>
+      ${again ? html`<p class="tally">of <strong>30</strong></p>` : html`<p class="tally">Round <strong>${Math.max(1, Math.min(goal, cs.length))}</strong> of ${goal}</p>`}
       <p class=${`tip ${tip === 'Good' ? 'good' : ''}`}>${tip ? `${tip}${r === null ? '' : `. Average ${r} a minute`}` : ''}</p></div>`}
-    <div class="cprbtns">
+    <div class=${`cprbtns ${again ? 'one' : ''}`}>
       <${Hold} big label="Compress" hint="space bar" onDown=${(x) => { c.down = x; c.clicked = false; thump(80, 0.07, 0.3); }}
         onUp=${(x) => { if (c.over || !c.down) return; click(x); c.presses.push([c.down, x]); c.down = 0; check(); }} />
-      <${Hold} label="Squeeze bag" hint="B key" code="KeyB" onDown=${(x) => { c.sq = x; }}
-        onUp=${(x) => { if (c.over || !c.sq) return; if (x - c.sq > 0.08 && c.presses.length) c.breaths.push([c.sq, x]); c.sq = 0; check(); }} />
+      ${!again && html`<${Hold} label="Squeeze bag" hint="B key" code="KeyB" onDown=${(x) => { c.sq = x; }}
+        onUp=${(x) => { if (c.over || !c.sq) return; if (x - c.sq > 0.08 && c.presses.length) c.breaths.push([c.sq, x]); c.sq = 0; check(); }} />`}
     </div>`;
 }
 

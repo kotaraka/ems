@@ -126,7 +126,7 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
     redraw();
     if (run.finished) { finish(); return; }
     if (mode === 'exam') {
-      if (META.endsWith && run.acted.has(META.endsWith)) setTimeout(finish, 2600);
+      if (META.endsWith && (run.acted.has(META.endsWith) || run.isEarned(META.endsWith))) setTimeout(finish, 2600);
       return;
     }
     if (!run.current()) { setTimeout(finish, 1400); return; }

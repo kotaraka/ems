@@ -323,4 +323,4 @@ export function swathe({ y, under }) {
   return fix.length ? { earn: [], fix: fix.join(' '), reply: 'Noted.' } : { earn: true };
 }
 
-export const GRADE = { check, assemble, vacuum, insertopen, opasize, opainsert, oxyset, suction, firstBreaths, minute, cpr, pads, tourniquet, splintends, ties, position, sling, swathe };
+export const GRADE = { check, assemble, vacuum, insertopen, opasize, opainsert, oxyset, suction, firstBreaths, minute, cpr, resume: () => ({ earn: true }), pads, tourniquet, splintends, ties, position, sling, swathe };

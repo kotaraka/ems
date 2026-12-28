@@ -40,6 +40,7 @@ const GOOD = {
   firstBreaths: () => bagged(2, 3),
   minute: () => bagged(11, 5.5),
   cpr: () => cprLog(),
+  resume: () => cprLog({ n: 1 }),
   pads: () => ({ at: PADS.map((p) => [p.x + 8, p.y - 6]) }),
   tourniquet: (sc) => ({ y: sc.id === 'shin' ? 582 : sc.wound - 30, stopped: true }),
   splintends: (sc) => ({ top: FIT[sc.limb].ideal[0], bottom: FIT[sc.limb].ideal[1] }),
@@ -512,17 +513,42 @@ test('practice counts down between suction and the first breath', () => {
   assert.equal(run.window().label, 'Someone has to bag within');
 });
 
-test('clearing means twice', () => {
+test('clear, analyze, clear again, shock, resume', () => {
   const run = new Run(C, 'arrest', 'practice', 1);
   walk(run, { stopAt: 'clearan' });
-  assert.equal(run.do('clear').who, 'AED');
-  assert.ok(run.isEarned('clearan'));
-  assert.ok(!run.done('clear'));
-  const r = run.do('shock');
-  assert.equal(r.crit, 'C9');
-  assert.equal(run.do('clear').kind, 'ok');
+  assert.equal(run.do('analyze').kind, 'order', 'nobody is clear');
+  assert.match(run.do('clear').say, /^Stop CPR! Clear the patient/);
+  assert.ok(run.isEarned('clearan') && !run.done('clear'));
+  assert.equal(run.do('clear').kind, 'again', 'a second clear before the analysis is not the one for the shock');
+  assert.notEqual(run.do('shock').kind, 'ok', 'not analyzed yet');
+  assert.equal(run.do('analyze').who, 'AED');
+  assert.equal(run.do('shock').crit, 'C9');
+  assert.match(run.do('clear').say, /^Stay clear!/);
   assert.ok(run.done('clear'));
   assert.deepEqual(run.do('shock').got, ['shock']);
+  assert.equal(run.do('resume').action.skill, 'resume');
+  assert.deepEqual(run.do('resume', cprLog({ n: 1 })).got, ['resume']);
+});
+
+test('after the shock, telling the assistant to resume counts too, in time', () => {
+  for (const [wait, want] of [[3, []], [15, ['C10']]]) {
+    const run = new Run(C, 'arrest', 'exam', 1);
+    walk(run, { stopAt: 'resume' });
+    run.tick(wait);
+    run.do('resumeask');
+    assert.ok(run.isEarned('resume'));
+    run.finish();
+    assert.deepEqual(codes(run.report()), want);
+  }
+  const run = new Run(C, 'arrest', 'exam', 1);
+  walk(run, { stopAt: 'clearan' });
+  act(run, 'clear');
+  assert.equal(run.do('shock').kind, 'note', 'blocked until the AED has analyzed');
+  const rash = new Run(C, 'arrest', 'exam', 1);
+  walk(rash, { stopAt: 'clearan' });
+  rash.do('analyze');
+  rash.finish();
+  assert.ok(codes(rash.report()).includes('C9'), 'analyzing without clearing fails the exam');
 });
 
 test('flail chest: a mask earns oxygen, only the bag fixes the breathing', () => {
