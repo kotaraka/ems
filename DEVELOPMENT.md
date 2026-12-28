@@ -96,4 +96,4 @@ Only the openings are recorded. Everything said during a run uses the voice of t
 
 The site is served at https://ems.kotarak.net/. `CNAME` holds that name; do not delete it.
 
-The AED charging tone is `sounds/charging.mp3`, made by `tools/charging.py`. It plays after the voice says "Charging.", only with voices on. The air of the bag in CPR is `sounds/bag-in.mp3` and `bag-out.mp3`, made by `tools/bag.py`; it plays with voices off too, like the thump.
+The AED charging tone is `sounds/charging.mp3`, made by `tools/charging.py`. It plays after the voice says "Charging.", only with voices on. The air of the bag in CPR is `sounds/bag-in.mp3` and `bag-out.mp3`, made by `tools/bag.py`; it plays with voices off too, like the thump. The thud of the shock is `sounds/shock.mp3`, made by `tools/thud.py`; it plays only when the shock is delivered.

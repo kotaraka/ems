@@ -1,6 +1,7 @@
 // One attempt: briefing, the manikin, the examiner, and the skill sheet filling in.
 import { useEffect, useMemo, useReducer, useRef, useState } from '../../vendor/preact-htm.js';
 import { html, Icon, Modal, clock, speak, hush, playClips, useWide } from './common.js';
+import { loadThud, thud } from './sound.js';
 import { openingOf } from '../clips.js';
 import { Stage, Tools, toolsIn, findingsOf } from './stage.js';
 import { Order } from './order.js';
@@ -43,6 +44,7 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
     return new Run(st, id, mode);
   }, []);
   const [, redraw] = useReducer((n) => n + 1, 0);
+  useEffect(() => { if (st.ACTION.shock) loadThud(); }, []);
   const [stage, setStage] = useState(back ? 'live' : 'brief'); // brief | live | done
   const [target, setTarget] = useState(null);
   const [idle, setIdle] = useState(false);
@@ -127,7 +129,9 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
     setForm(null);
     keep();
     setLast({ id, n: run.log.length, ...res });
-    if (res.reply && res.kind !== 'order') speak(res.reply, false, !['Examiner', 'AED'].includes(res.who)); else if (mode === 'exam') speak(res.text ?? '');
+    const shocked = id === 'shock' && res.kind === 'ok';
+    if (shocked) thud();
+    if (res.reply && res.kind !== 'order') speak(res.reply, false, !['Examiner', 'AED'].includes(res.who), shocked ? 500 : 0); else if (mode === 'exam') speak(res.text ?? '');
     if (res.kind === 'ok') setHint(null);
     if (run.view !== view || skipped) setTarget(null);
     redraw();

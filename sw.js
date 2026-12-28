@@ -1,6 +1,6 @@
 // Offline support. Online, files always come fresh from the server;
 // the saved copy is used only when the network is not there.
-const CACHE = 'ems-v12';
+const CACHE = 'ems-v13';
 const FILES = [
   './', 'index.html', 'version.txt', 'manifest.webmanifest', 'css/app.css', 'vendor/preact-htm.js',
   'js/main.js', 'js/version.js', 'js/clips.js', 'js/engine.js', 'js/grade.js', 'js/store.js', 'js/art/body.js',
@@ -20,7 +20,7 @@ const FILES = [
   'audio/bvm-apneic.mp3', 'audio/cardiac.mp3', 'audio/cardiac-arrest.mp3', 'audio/bleeding.mp3',
   'audio/bleeding-forearm.mp3', 'audio/bleeding-thigh.mp3', 'audio/bleeding-shin.mp3', 'audio/longbone.mp3',
   'audio/longbone-forearm.mp3', 'audio/longbone-lowerleg.mp3', 'audio/joint.mp3', 'audio/joint-shoulder.mp3',
-  'sounds/charging.mp3', 'sounds/bag-in.mp3', 'sounds/bag-out.mp3',
+  'sounds/charging.mp3', 'sounds/shock.mp3', 'sounds/bag-in.mp3', 'sounds/bag-out.mp3',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
 ];
 self.addEventListener('install', (e) => {

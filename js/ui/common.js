@@ -37,12 +37,14 @@ export const spoken = (text) => Object.entries(SAY).reduce((t, [w, s]) => t.repl
 
 let turn = 0; // goes up whenever the voice is cut off
 let saying = null; // kept, or Chrome may drop it before it ends
-export async function speak(text, force = false, patient = false) {
+export async function speak(text, force = false, patient = false, wait = 0) {
   if (!settings().voice && !force) return;
   hush();
   if (!('speechSynthesis' in window)) return;
   const mine = turn;
   const still = () => mine === turn;
+  if (wait) await new Promise((done) => { setTimeout(done, wait); });
+  if (!still()) return;
   // The AED says "Charging.", charges, and goes on.
   const cut = text.indexOf('Charging.') + 9;
   if (cut < 9) { say(text, patient); return; }

@@ -91,3 +91,17 @@ export function bagOut(refill = true) {
     if (refill && bag.out instanceof AudioBuffer) play(bag.out, false);
   } catch { air = null; }
 }
+
+// The thud of the shock (tools/thud.py).
+let shock = null;
+export function loadThud() {
+  shock ??= fetch('sounds/shock.mp3').then((r) => { if (!r.ok) throw new Error('shock'); return r.arrayBuffer(); }).catch(() => { shock = null; return null; });
+}
+export async function thud() {
+  try {
+    ready(); // still inside the tap
+    loadThud();
+    const data = await shock;
+    if (data) play(await audio.decodeAudioData(data.slice(0)), false);
+  } catch { /* no sound */ }
+}
