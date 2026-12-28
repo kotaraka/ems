@@ -34,7 +34,7 @@ function Credits() {
 export function Home() {
   return html`<main class="home">
     <header><h1>EMS Skills Trainer</h1>
-      <p class="lede">Rehearse the Connecticut EMT psychomotor exam, one station at a time, until the steps come without thinking.</p></header>
+      <p class="lede">Rehearse the Connecticut EMT psychomotor exam, one station at a time.</p></header>
     <div class="cols">
       <section class="feature" aria-label="Ready to train">
         <svg class="manikin" viewBox="0 0 420 880" aria-hidden="true" dangerouslySetInnerHTML=${{ __html: manikinSvg() }}></svg>
