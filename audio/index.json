@@ -96,11 +96,5 @@
  ],
  "joint-shoulder": [
   "You are called to a gym for a man who fell on his left shoulder."
- ],
- "say-apneic-pulse": [
-  "The patient is unresponsive and apneic, with a weak pulse of 60."
- ],
- "say-apneic-pulseless": [
-  "The patient is unresponsive, apneic and pulseless."
  ]
 }

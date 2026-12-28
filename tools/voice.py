@@ -25,17 +25,6 @@ voice = (a * .6 + b * .4).astype(a.dtype)
 
 SPOKEN = {'AED': 'A-E-D'}  # otherwise it can come out as one word
 
-PHONEMES = {'apneic': 'ˈæpnɪk'}  # exact sounds, for words it reads wrong
-
-def sounds(k, t):
-    marks = dict(zip(PHONEMES, ['apple']))
-    for w, m in marks.items():
-        t = re.sub(rf'\b{w}\b', m, t)
-    p = k.tokenizer.phonemize(t, 'en-us')
-    for w, m in marks.items():
-        p = p.replace(k.tokenizer.phonemize(m, 'en-us').strip(), PHONEMES[w])
-    return p
-
 def spoken(t):
     for x, y in SPOKEN.items():
         t = t.replace(x, y)
@@ -48,8 +37,7 @@ for name, paragraphs in texts.items():
     parts = []
     # A question gets a moment for the answer.
     for p in [q for t in paragraphs for q in re.split(r'(?<=\?) ', t)]:
-        exact = any(w in p for w in PHONEMES)
-        x, rate = k.create(sounds(k, p) if exact else spoken(p), voice=voice, speed=1.18, lang='en-us', is_phonemes=exact)
+        x, rate = k.create(spoken(p), voice=voice, speed=1.18, lang='en-us')
         x = x.squeeze()
         loud = np.where(np.abs(x) > .01)[0]
         parts += [x[max(0, loud[0] - int(.02 * rate)):loud[-1] + int(.06 * rate)], np.zeros(int(rate * (.8 if p.endswith('?') else .22)), dtype=np.float32)]

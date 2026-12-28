@@ -1,4 +1,3 @@
-import { SAID } from '../clips.js';
 import { html, useState, useEffect, useRef } from '../../vendor/preact-htm.js';
 import { settings } from '../store.js';
 
@@ -35,20 +34,9 @@ export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 const SAY = { apneic: 'app nick' };
 export const spoken = (text) => Object.entries(SAY).reduce((t, [w, s]) => t.replace(new RegExp(`\\b${w}\\b`, 'gi'), s), text.replace(/[\u201c\u201d]/g, ''));
 
-// Recorded replies, loaded when a run starts so they can begin right at the tap.
-const said = {};
-export function loadSaid() {
-  for (const [name, text] of Object.entries(SAID)) {
-    if (!said[text]) fetch(`audio/${name}.mp3`).then((r) => { if (!r.ok) throw new Error(name); return r.blob(); }).then((b) => { said[text] = URL.createObjectURL(b); }).catch(() => {});
-  }
-}
 export function speak(text, force = false, patient = false) {
   if (!settings().voice && !force) return;
   hush();
-  if (said[text]) playClips([said[text]], () => {}, () => device(text, patient));
-  else device(text, patient);
-}
-function device(text, patient) {
   if (!('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(spoken(text));
   u.lang = 'en-US';

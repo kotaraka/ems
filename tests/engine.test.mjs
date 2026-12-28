@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { clips, SAID } from '../js/clips.js';
+import { clips } from '../js/clips.js';
 import { Run } from '../js/engine.js';
 import { STATIONS } from '../js/stations/index.js';
 import { GRADE, pace, lights, PADS, FIT, TIES, SLING, cycles } from '../js/grade.js';
@@ -886,11 +886,8 @@ test('the manikin lights follow the Prestan bands', () => {
 });
 
 const top = new URL('../', import.meta.url);
-test('every examiner reply with "apneic" is recorded word for word', async () => {
-  const src = ['bvm', 'cardiac', 'trauma', 'medical', 'bleeding', 'longbone', 'joint'].map((n) => readFileSync(new URL(`js/stations/${n}.js`, top), 'utf8')).join('\n');
-  const replies = [...src.matchAll(/reply: '([^']*apneic[^']*)'/gi)].map((m) => m[1]);
-  assert.equal(replies.length, 2);
-  for (const r of replies) assert.ok(Object.values(SAID).includes(r), r);
+test('recordings are for the openings only', () => {
+  for (const n of Object.keys(clips(STATIONS))) assert.ok(n === 'ready' || STATIONS[n.split('-')[0]], n);
 });
 
 test('a new version never reloads the page during a run', async () => {
