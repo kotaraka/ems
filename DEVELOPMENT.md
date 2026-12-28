@@ -10,11 +10,13 @@ npm test     # scoring and content tests (Node 20 or newer)
 | File | Holds |
 |---|---|
 | `js/stations/index.js` | The list of open stations. The home page and the router read it |
-| `js/stations/trauma.js`, `medical.js` | A station: steps, critical criteria, recommended order, every action, the examiner's instructions |
+| `js/stations/trauma.js`, `medical.js`, `bvm.js`, `cardiac.js` | A station: steps, critical criteria, recommended order, every action, the examiner's instructions |
 | `js/stations/*-scenarios.js` | Its scenarios (setup, replies, what counts, what is dangerous) and Quick review questions |
 | `js/engine.js` | One attempt: what is due, what an action earns, critical criteria, the report. No DOM |
 | `js/store.js` | Progress in localStorage (`ems.v1`) and the review schedule (today, 1, 3, 7, 14 days) |
 | `js/art/body.js` | The manikin outline, tap regions, zoom boxes |
+| `js/grade.js` | Judges the hands-on skills: checks, suction, bagging, CPR, pads. Pure functions. All limits are in `LIMIT` at the top |
+| `js/ui/skills.js`, `live.js` | Screens for those skills |
 | `js/ui/measure.js` | Blood pressure gauge, pulse and respiration counting |
 | `js/ui/handoff.js` | The verbal report |
 | `js/ui/*` | Other screens (Preact with htm, in `vendor/`) |
@@ -37,6 +39,12 @@ npm test     # scoring and content tests (Node 20 or newer)
 - Medical vitals: the candidate measures a healthy person (`run.actual`, random per run) within the sheet's margins, then the examiner gives the scenario's numbers.
 - Verbal report: one wrong line is noted, two or more fail the station (F9). That threshold is ours. The sheet only says "accurate".
 - Each exam action adds the seconds in `cost` to the clock.
+
+- Hands-on skills: an action with `skill` opens a screen, and `js/grade.js` decides which steps it earned. Practice keeps the right parts and asks for the rest again.
+- `chain` lets one button stand for two moments (clear for the analysis, clear for the shock). `WINDOWS` are time limits between two actions. `NEEDS` are checks that have to come first.
+- The state sheet gives these limits: 10 s for a check, 30 s of suction, 30 s to the first breath, 10 to 12 breaths, 2 volume errors, 10 s without compressions. It says only "immediately" or "timely" for compressions after the pulse check (we use 12 s), the shock (20 s) and compressions after the shock (10 s). Those three are ours.
+- Suction: the 2020 sheet fails over 30 seconds. The 2018 manual says 15. The app fails at 30 and warns at 15.
+- CPR length: 1 cycle in Learn, 2 in Practice, 5 in Exam. A tap cannot measure force, so depth is judged by how long the press lasts.
 
 ## Adding a scenario
 

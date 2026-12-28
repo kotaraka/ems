@@ -1,40 +1,9 @@
 // Taking real vital signs: a pressure gauge you pump and release, a pulse you
 // feel, and breaths you count. The numbers belong to the healthy person playing
 // the patient, as on exam day.
-import { useEffect, useRef, useState } from '../../vendor/preact-htm.js';
+import { useRef, useState } from '../../vendor/preact-htm.js';
 import { html, calm } from './common.js';
-
-let audio;
-function thump(freq = 95, dur = 0.09, gain = 0.5) {
-  try {
-    audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') audio.resume();
-    const t = audio.currentTime;
-    const o = audio.createOscillator();
-    const g = audio.createGain();
-    o.type = 'triangle';
-    o.frequency.setValueAtTime(freq * 1.5, t);
-    o.frequency.exponentialRampToValueAtTime(freq, t + dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(audio.destination);
-    o.start(t);
-    o.stop(t + dur + 0.02);
-  } catch { /* no sound here: the picture shows the beat too */ }
-}
-
-// Calls tick(seconds) on every frame while mounted.
-function useFrames(tick) {
-  const fn = useRef(tick);
-  fn.current = tick;
-  useEffect(() => {
-    let id; let t = performance.now();
-    const loop = (n) => { fn.current(Math.min(0.1, (n - t) / 1000)); t = n; id = requestAnimationFrame(loop); };
-    id = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(id);
-  }, []);
-}
+import { thump, useFrames } from './live.js';
 
 const num = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; };
 

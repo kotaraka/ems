@@ -36,7 +36,7 @@ export function Debrief({ run, leave, again, go }) {
   </main>`;
 }
 
-function ExamHead({ r, st: { META } }) {
+function ExamHead({ r, st: { META, STEP } }) {
   const n = r.crits.length;
   const why = r.pass ? `You earned ${r.points} of ${META.total} points with no automatic fails.`
     : r.points >= META.pass ? `Your ${r.points} points are enough, but you had ${plural(n, 'automatic fail')}. One is enough to fail the station.`
@@ -44,14 +44,14 @@ function ExamHead({ r, st: { META } }) {
   return html`<div class=${`verdict ${r.pass ? 'pass' : 'fail'}`}>
     <h1>${r.pass ? 'Station passed' : 'Station failed'}</h1><p>${why}</p>
     <dl><div><dt>Points</dt><dd>${r.points}</dd></div>
-      <div><dt>Transport called</dt><dd>${r.transportAt === undefined ? 'Never' : clock(r.transportAt)}</dd></div>
+      ${STEP.transport && html`<div><dt>Transport called</dt><dd>${r.transportAt === undefined ? 'Never' : clock(r.transportAt)}</dd></div>`}
       <div><dt>${r.endReason === 'time' ? 'Stopped at' : 'Finished at'}</dt><dd>${clock(r.time)}</dd></div></dl></div>`;
 }
 function CoachHead({ r, st: { META } }) {
   const learn = r.mode === 'learn';
   const all = r.firstTry === META.total;
   return html`<div class="verdict plain"><h1>${learn ? 'You walked the whole station' : all ? 'Every step right on the first try' : `${r.firstTry} of ${META.total} right on the first try`}</h1>
-    <p>${learn ? 'All 42 points, in order. Next, do it without the yellow marks.' : all ? 'You are ready for the exam run.' : 'The steps marked below will come back in Quick review until they stick.'}</p></div>`;
+    <p>${learn ? `All ${META.total} points, in order. Next, do it without the yellow marks.` : all ? 'You are ready for the exam run.' : 'The steps marked below will come back in Quick review until they stick.'}</p></div>`;
 }
 
 function Lines({ r, exam, phases }) {

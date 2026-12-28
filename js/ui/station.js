@@ -16,7 +16,7 @@ export function Station({ st, go }) {
   const exams = runs(id, 'exam');
   const bestPractice = Math.max(0, ...practiced.map((r) => r.points));
   const passed = exams.filter((r) => r.pass).length;
-  const next = !learned && !practiced.length ? 'learn' : bestPractice < 36 ? 'practice' : 'exam';
+  const next = !learned && !practiced.length ? 'learn' : bestPractice < META.total * 0.85 ? 'practice' : 'exam';
   const due = STEPS.filter((s) => isDue(id, s.id)).length;
   const weak = STEPS.filter((s) => level(id, s.id) === 'weak').length;
   const modes = [
@@ -32,11 +32,11 @@ export function Station({ st, go }) {
       <section class="levels" aria-label="Choose how to work">
         <ol>${modes.map((m) => html`<li key=${m.id}><button class=${`level ${m.id === next ? 'next' : ''}`} onClick=${() => go(`/${id}/${m.id}/${sc}`)}>
           <strong>${m.name}</strong><span>${m.text}</span>${m.stat && html`<em>${m.stat}</em>`}</button></li>`)}</ol>
-        <label class="pick">Scenario
+        ${SCENARIOS.length > 1 && html`<label class="pick">Scenario
           <select value=${sc} onChange=${(e) => setSc(e.target.value)}><option value="any">Surprise me</option>
-            ${SCENARIOS.map((s) => html`<option key=${s.id} value=${s.id}>${s.name}</option>`)}</select></label>
+            ${SCENARIOS.map((s) => html`<option key=${s.id} value=${s.id}>${s.name}</option>`)}</select></label>`}
       </section>
-      <section class="board"><h2>Your 42 points</h2>
+      <section class="board"><h2>Your ${META.total} points</h2>
         <div class="grid">${PHASES.map((p) => html`<div key=${p.id} class="grp" style=${`--n:${STEPS.filter((s) => s.phase === p.id).length}`}><h3>${p.short}</h3><div class="cells">
           ${STEPS.filter((s) => s.phase === p.id).map((s) => html`<button key=${s.id} class=${`cell ${level(id, s.id)} ${sel === s.id ? 'on' : ''}`}
             aria-label=${`${STEP[s.id].n}. ${s.title}. ${LEVEL[level(id, s.id)]}`} onClick=${() => setSel(sel === s.id ? null : s.id)}>${STEP[s.id].n}</button>`)}</div></div>`)}</div>

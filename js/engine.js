@@ -5,6 +5,9 @@
 // mode 'exam'     nothing is blocked or corrected; the sheet is scored at the end
 //
 // Everything that differs between stations lives in js/stations/.
+// Hands-on skills are judged in js/grade.js.
+
+import { GRADE } from './grade.js';
 
 export class Run {
   constructor(station, scenarioId, mode, seed = Math.floor(Math.random() * 1e9)) {
@@ -27,6 +30,8 @@ export class Run {
     this.wrong = [];
     this.log = [];
     this.actual = healthyVitals(seed);
+    this.windowsSeen = new Set(); // time limits already judged
+    this.warn = null; // shown with the next answer
   }
 
   // ---- lookups ----
@@ -45,6 +50,8 @@ export class Run {
   }
 
   done(actionId) {
+    const { chain } = this.st.ACTION[actionId];
+    if (chain) return chain.every((c) => this.done(c));
     const id = this.canonical(actionId);
     return this.acted.has(id) || this.tried.has(id);
   }
@@ -64,6 +71,7 @@ export class Run {
   // Who answers: the examiner, the patient, or a relative.
   who(actionId) {
     const a = this.st.ACTION[actionId];
+    if (a.voice) return a.voice;
     if (!a.asks) return 'Examiner';
     return (a.asks === 'history' && this.sc.speaker) || 'Patient';
   }
@@ -136,7 +144,7 @@ export class Run {
     const alts = this.accept(step);
     const started = alts.find((alt) => alt.some((a) => this.acted.has(a))) ?? alts[0];
     const id = started.find((a) => !this.acted.has(a)) ?? started[0];
-    return { step, action: this.st.ACTION[id] };
+    return { step, action: this.st.ACTION[this.st.ACTION[id].of ?? id] };
   }
 
   targetsInView() {
@@ -153,7 +161,7 @@ export class Run {
   // Shuffled once per run, so position in the list is never a clue.
   actionsFor(target) {
     const scene = this.view === 'scene';
-    const list = this.st.ACTIONS.filter((a) => a.target === target
+    const list = this.st.ACTIONS.filter((a) => a.target === target && !a.of
       && (scene ? a.in !== 'patient' && a.in !== 'back' : a.in !== 'scene'));
     return shuffle(list, this.seed + hash(target));
   }
@@ -162,8 +170,14 @@ export class Run {
   // input carries a reading { value } / { sys, dia } / { skip } or report answers.
   do(actionId, input) {
     if (this.finished) return null;
+    // One button can stand for two moments, such as clearing before the
+    // analysis and again before the shock.
+    const { chain } = this.st.ACTION[actionId];
+    if (chain) return this.do(chain.find((c) => !this.acted.has(c)) ?? chain.at(-1), input);
+    this.#judgeWindows(actionId);
     const res = this.mode === 'exam' ? this.#exam(actionId, input) : this.#coach(actionId, input);
-    if (res.kind === 'open') return res; // needs a reading or a report first
+    if (res.kind === 'open') return res; // needs a reading, a report or a skill first
+    if (this.warn) { res.warn = this.warn; this.warn = null; }
     this.log.push({ at: this.clock, action: actionId, ...res });
     if (this.mode === 'exam' && this.clock >= this.st.META.limit) this.finish('time');
     return res;
@@ -178,8 +192,32 @@ export class Run {
     }
   }
 
+  // Time limits between two actions, such as 30 seconds from suction to breath.
+  #judgeWindows(id) {
+    for (const w of this.st.WINDOWS ?? []) {
+      if (w.to !== id || !this.acted.has(w.from) || this.acted.has(id) || this.windowsSeen.has(w)) continue;
+      this.windowsSeen.add(w);
+      const took = Math.round(this.clock - this.acted.get(w.from));
+      if (took <= w.max) continue;
+      const text = `${w.what} took ${took} seconds. The limit is ${w.max}.`;
+      if (this.mode === 'exam') this.#critical(w.code, text);
+      else {
+        this.warn = text;
+        const step = this.stepsFor(id)[0];
+        if (this.st.STEP[step]) this.missed.add(step);
+      }
+    }
+  }
+
+  // The limit running right now, for the countdown in Practice.
+  window() {
+    const w = (this.st.WINDOWS ?? []).find((x) => this.acted.has(x.from) && !this.acted.has(x.to) && !this.windowsSeen.has(x));
+    return w && { label: w.label, left: w.max - (this.clock - this.acted.get(w.from)) };
+  }
+
   // Marks the action done, earns whatever it completes, applies side effects.
-  #apply(actionId) {
+  // only limits which steps may be earned (a skill can be partly right).
+  #apply(actionId, only = null) {
     const a = this.st.ACTION[actionId];
     const id = this.canonical(actionId);
     const steps = this.stepsFor(actionId);
@@ -187,7 +225,7 @@ export class Run {
     if (!this.acted.has(id)) this.acted.set(id, this.clock);
     const got = [];
     for (const s of steps) {
-      if (this.isEarned(s)) continue;
+      if (this.isEarned(s) || (only && !only.includes(s))) continue;
       const pool = this.poolOf(s);
       if (pool || this.accept(s).some((alt) => alt.every((x) => this.acted.has(x)))) {
         this.earned.set(s, this.clock);
@@ -216,7 +254,8 @@ export class Run {
 
   // Checks that have to come before a treatment, such as a pressure before nitro.
   #unmet(actionId) {
-    return (this.sc.needs?.[this.canonical(actionId)] ?? []).find((n) => !this.done(n.need));
+    const id = this.canonical(actionId);
+    return (this.sc.needs?.[id] ?? this.st.NEEDS?.[id] ?? []).find((n) => !this.done(n.need));
   }
 
   #coach(actionId, input) {
@@ -253,12 +292,27 @@ export class Run {
     const infoDue = info && !this.isEarned(info) && (due(info) || STEP[info].phase === STEP[cur.open[0]]?.phase);
     if (useful.some(due) || infoDue) {
       const need = this.#unmet(actionId);
-      if (need) return this.#miss(cur, { kind: need.danger ? 'danger' : 'wrong', text: need.why, crit: need.danger && this.st.META.codes.danger }, useful[0]);
-      if (a.measure || a.form) {
+      if (need) {
+        const code = need.code ?? (need.danger && this.st.META.codes.danger);
+        return this.#miss(cur, { kind: code ? 'danger' : 'wrong', text: need.why, crit: code }, useful[0]);
+      }
+      if (a.measure || a.form || a.skill) {
         if (!input) return { kind: 'open', action: a };
+        if (a.skill && !input.skip) {
+          const g = GRADE[a.skill](input, a);
+          const open = useful.filter((s) => g.earn !== true && !g.earn.includes(s));
+          if (open.length) {
+            // Keep what was right, and leave the rest to do again.
+            const got = [];
+            for (const s of useful) if (!open.includes(s)) { this.earned.set(s, this.clock); got.push(s); }
+            if (this.mode === 'practice') for (const s of open) this.missed.add(s);
+            return { kind: g.crit?.length ? 'danger' : 'wrong', text: `${g.fix} Do it again.`, crit: g.crit?.[0]?.[0], got };
+          }
+          if (g.note) this.warn = g.note;
+        }
         const bad = a.measure ? this.#reading(a, input) : null;
         if (bad) return this.#miss(cur, { kind: 'wrong', text: bad }, useful[0]);
-        if (this.mode === 'practice' && (input.skip || input.misses)) this.missed.add(useful[0]);
+        if (this.mode === 'practice' && (input.skip || input.misses)) for (const s of a.skill ? useful : useful.slice(0, 1)) this.missed.add(s);
       }
       const got = this.#apply(actionId);
       this.missCount = 0;
@@ -348,12 +402,20 @@ export class Run {
       return { kind: 'note', text: `The examiner asks: \u201cWhat are you treating?\u201d ${this.sc.findNote ?? 'You have not found that injury yet.'}` };
     }
     if (useful.length || info || a.free || a.soft || (a.after && !this.sc.bad?.[actionId])) {
-      if ((a.measure || a.form) && !input) return { kind: 'open', action: a };
-      this.#orderCheck(a, useful);
       const need = this.#unmet(actionId);
+      if (need?.block) return { kind: 'note', text: `The examiner says: \u201c${need.block}\u201d` };
+      if ((a.measure || a.form || a.skill) && !input) return { kind: 'open', action: a };
+      this.#orderCheck(a, useful);
       if (need) {
         this.wrong.push({ at: this.clock, action: actionId, why: need.why });
-        if (need.danger) this.#critical(codes.danger, `${a.label}: ${need.why}`);
+        this.#critical(need.code ?? (need.danger && codes.danger), `${a.label}: ${need.why}`);
+      }
+      if (a.skill) {
+        const g = GRADE[a.skill](input, a);
+        for (const [code, note] of g.crit ?? []) this.#critical(code, note);
+        if (g.fix) this.wrong.push({ at: this.clock, action: actionId, why: g.fix });
+        if (g.note) this.notes.push(g.note);
+        return { kind: 'ok', got: this.#apply(actionId, g.earn === true ? null : g.earn), ...words };
       }
       if (a.measure) {
         const bad = this.#reading(a, input);
@@ -384,7 +446,7 @@ export class Run {
     const bad = this.#why(actionId);
     this.wrong.push({ at: this.clock, action: actionId, why: bad.why, crit: bad.crit });
     if (a.once) this.voided.add(a.once);
-    if (bad.crit === codes.danger) this.#critical(codes.danger, `${a.label}: ${bad.why}`);
+    if (bad.crit && bad.crit !== codes.priority) this.#critical(bad.crit, `${a.label}: ${bad.why}`);
     return { kind: 'note', text: a.once ? 'The examiner writes down your answer.' : 'The examiner writes something down.' };
   }
 
@@ -430,6 +492,7 @@ export class Run {
     if (left.length) this.#critical(codes.must, `Never done: ${this.#names(left)}.`);
     if (!has('transport')) this.#critical(codes.priority, 'You never set the priority.');
     if (codes.report && !has('report')) this.#critical(codes.report, 'You never gave a verbal report.');
+    for (const [code, note] of this.st.finalCrits?.(this) ?? []) this.#critical(code, note);
     if (this.points() < pass) this.#critical(codes.points, `You earned ${this.points()} points.`);
   }
 

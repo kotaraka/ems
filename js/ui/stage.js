@@ -3,20 +3,20 @@ import { useEffect, useMemo, useRef, useState } from '../../vendor/preact-htm.js
 import { html, Icon, calm } from './common.js';
 import { manikinSvg, ZOOM, ANCHOR } from '../art/body.js';
 
-const TOOL_ICON = { examiner: 'examiner', look: 'look', talk: 'talk', partner: 'partner', radio: 'radio', kit: 'kit' };
-export const toolsIn = (view) => (view === 'scene' ? ['examiner', 'partner', 'radio', 'kit'] : ['look', 'talk', 'partner', 'radio', 'kit']);
+export const toolsIn = (run) => run.st.TOOLS[run.view === 'scene' ? 'scene' : 'patient'];
 
 export function Tools({ run, target, point, onTarget }) {
   const { TARGETS } = run.st;
   return html`<nav class="tools" aria-label="Tools">
-    ${toolsIn(run.view).map((t) => html`<button key=${t} class=${`tool ${target === t ? 'on' : ''} ${point === t ? 'point' : ''}`}
-      aria-pressed=${target === t} onClick=${() => onTarget(t)}><${Icon} name=${TOOL_ICON[t]} size=${26} /><span>${TARGETS[t].name}</span></button>`)}
+    ${toolsIn(run).map((t) => html`<button key=${t} class=${`tool ${target === t ? 'on' : ''} ${point === t ? 'point' : ''}`}
+      aria-pressed=${target === t} onClick=${() => onTarget(t)}><${Icon} name=${t} size=${26} /><span>${TARGETS[t].name}</span></button>`)}
   </nav>`;
 }
 
 export function Stage({ run, target, point, onTarget, onView, wide }) {
   const { TARGETS } = run.st;
   const vitals = run.st.monitor(run);
+  const limit = run.mode === 'practice' ? run.window() : null;
   const far = run.view === 'scene';
   const back = run.view === 'back';
   const box = useRef(null);
@@ -65,6 +65,7 @@ export function Stage({ run, target, point, onTarget, onView, wide }) {
     ${far && html`<button class=${`approach ${point === 'victim' ? 'point' : ''}`} onClick=${() => onTarget('victim')}>Go to the patient</button>`}
     ${!region && html`<${Findings} run=${run} size=${size} back=${back} wide=${wide} />`}
     ${vitals.length > 0 && !region && html`<dl class="monitor">${vitals.map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`}
+    ${limit && html`<p class=${`limit ${limit.left < 8 ? 'low' : ''}`} role="timer">${limit.label} <strong>${Math.max(0, Math.ceil(limit.left))}</strong> s</p>`}
     ${!far && html`<div class="stage-btns">
       ${region && html`<button class="mini" onClick=${() => onTarget(null)}><${Icon} name="zoomout" size=${20} /> Whole body</button>`}
       ${run.acted.has('roll') && html`<button class="mini" onClick=${onView}><${Icon} name="turn" size=${20} /> ${back ? 'Roll back' : 'See the back'}</button>`}

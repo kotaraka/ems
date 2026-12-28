@@ -12,6 +12,10 @@ You work on a manikin. The app plays the examiner: it reads the setup, answers w
 
 **Medical assessment** has four scenarios with different complaints. The patient answers your questions, you take the vital signs yourself (a pressure gauge you pump and release, a pulse and breaths you count), and you finish with a verbal report.
 
+**Bag-valve mask ventilation** is about timing. You hold the pulse check, clear the mouth with suction, give the first breath inside 30 seconds, and bag at 10 to 12 breaths for a full minute.
+
+**Cardiac arrest and AED** runs CPR in real time: 30 compressions to 2 breaths, judged on rate, depth, recoil, volume and pauses. Then you place the pads, clear everyone twice, shock, and get compressions going again.
+
 Each station works at three levels:
 
 | Level | What happens |
@@ -22,11 +26,11 @@ Each station works at three levels:
 
 Two short drills go with each station: Quick review and Put it in order.
 
-The other stations (bag-valve mask, cardiac arrest and AED, bleeding and shock, long bone, joint) are coming.
+The other stations (bleeding and shock, long bone, joint) are coming.
 
 ## Sources
 
-- Connecticut DPH OEMS, *2020 EMR and EMT Psychomotor Skill Sheets* (trauma and medical sheets): points, margins and critical criteria
+- Connecticut DPH OEMS, *2020 EMR and EMT Psychomotor Skill Sheets*: points, margins and critical criteria
 - Connecticut DPH OEMS, *EMT Psychomotor Exam Manual* (2018-12-06): how the stations are run
 - Connecticut Statewide EMS Protocols v2025.2: treatments used in the scenarios
 

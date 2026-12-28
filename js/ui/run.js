@@ -4,6 +4,7 @@ import { html, Icon, Modal, clock, speak, hush, useWide } from './common.js';
 import { Stage, Tools, toolsIn, findingsOf } from './stage.js';
 import { Order } from './order.js';
 import { Measure } from './measure.js';
+import { Skill, TITLES } from './skills.js';
 import { Handoff } from './handoff.js';
 import { Debrief } from './debrief.js';
 import { Run } from '../engine.js';
@@ -12,7 +13,7 @@ import { settings, setSetting, recordStep, recordRun } from '../store.js';
 const MODE = {
   learn: { name: 'Learn', rules: ['The next step is always marked in yellow.', 'You still do every step yourself, and you see the words to say out loud.'] },
   practice: { name: 'Practice', rules: ['You decide what comes next. Wrong picks are corrected right away.', 'Hints are there if you are stuck. Steps you miss come back in Quick review.'] },
-  exam: { name: 'Exam', rules: ['No hints and no corrections until the end.', 'Every action uses a few seconds of the clock, as it would on a real patient.'] },
+  exam: { name: 'Exam', rules: ['No hints and no corrections until the end.'] },
 };
 const FORM = { bp: 'Blood pressure', hr: 'Pulse', rr: 'Respirations' };
 
@@ -42,7 +43,10 @@ function Attempt({ st, mode, scenario, leave, go, again }) {
   const list = useRef(null);
   const wide = useWide();
 
+  const over = useRef(false);
   const finish = () => {
+    if (over.current) return;
+    over.current = true;
     run.finish();
     hush();
     const r = run.report();
@@ -90,12 +94,15 @@ function Attempt({ st, mode, scenario, leave, go, again }) {
     if (res.kind === 'open') { setForm(res.action); return; }
     setForm(null);
     setLast({ id, n: run.log.length, ...res });
-    if (res.reply && res.kind !== 'order') speak(res.reply, false, res.who !== 'Examiner'); else if (mode === 'exam') speak(res.text ?? '');
+    if (res.reply && res.kind !== 'order') speak(res.reply, false, !['Examiner', 'AED'].includes(res.who)); else if (mode === 'exam') speak(res.text ?? '');
     if (res.kind === 'ok') setHint(null);
     if (run.view !== view) setTarget(null);
     redraw();
     if (run.finished) { finish(); return; }
-    if (mode === 'exam') return;
+    if (mode === 'exam') {
+      if (META.endsWith && run.acted.has(META.endsWith)) setTimeout(finish, 2600);
+      return;
+    }
     if (!run.current()) { setTimeout(finish, 1400); return; }
     if (mode === 'learn' && res.got?.length) {
       const { phase } = STEP[res.got[0]];
@@ -117,7 +124,7 @@ function Attempt({ st, mode, scenario, leave, go, again }) {
   return html`<div class=${`run mode-${mode} view-${run.view}`}>
     <header class="bar">
       <button class="barbtn" onClick=${() => (mode === 'exam' ? setLeaving(true) : leave())} aria-label="Leave"><${Icon} name="close" /></button>
-      <div class="bar-title"><strong>${wide ? META.name : META.short}</strong><span>${MODE[mode].name}</span></div>
+      <div class="bar-title"><strong>${wide ? META.name : META.bar ?? META.short}</strong><span>${MODE[mode].name}</span></div>
       ${points !== null && html`<p class="score"><strong>${points}</strong><span>of ${META.total}</span></p>`}
       ${mode !== 'learn' && html`<p class=${`clock ${mode === 'exam' && META.limit - run.clock < 120 ? 'low' : ''}`} aria-label="Clock">${clock(mode === 'exam' ? META.limit - run.clock : run.clock)}</p>`}
       <${VoiceButton} redraw=${redraw} />
@@ -147,6 +154,7 @@ function Attempt({ st, mode, scenario, leave, go, again }) {
       </section>
     </div>
     ${form?.measure && html`<${Modal} title=${FORM[form.measure]} close=${() => setForm(null)}><${Measure} action=${form} run=${run} onDone=${(x) => act(form.id, x)} /></${Modal}>`}
+    ${form?.skill && html`<${Modal} title=${TITLES[form.skill]} close=${() => setForm(null)}><${Skill} key=${form.id} action=${form} run=${run} onDone=${(x) => act(form.id, x)} /></${Modal}>`}
     ${form?.form && html`<${Modal} title="Verbal report" close=${() => setForm(null)}><${Handoff} run=${run} onDone=${(x) => act(form.id, x)} /></${Modal}>`}
     ${leaving && html`<${Ask} title="Leave the exam?" text="This attempt will not be scored." yes="Leave" no="Keep going" onYes=${leave} onNo=${() => setLeaving(false)} />`}
     ${ending && html`<${Ask} title="Are you finished?" text="The examiner scores what you have done so far." yes="Score my exam" no="Keep going" onYes=${finish} onNo=${() => setEnding(false)} />`}
@@ -181,7 +189,7 @@ function Briefing({ run, mode, leave, start }) {
       <button class="btn primary big" onClick=${start}>${mode === 'exam' ? 'Begin and start the clock' : 'Begin'}</button>
       ${'speechSynthesis' in window && html`<button class="btn" onClick=${() => speak(text.join(' '), true)}><${Icon} name="sound" size=${20} /> Read it to me</button>`}
     </div>
-    <div class="brief-mode"><h2>${MODE[mode].name}</h2><ul>${MODE[mode].rules.map((r) => html`<li key=${r}>${r}</li>`)}</ul></div>
+    <div class="brief-mode"><h2>${MODE[mode].name}</h2><ul>${[...MODE[mode].rules, ...(mode === 'exam' ? [META.examRule ?? 'Every action uses a few seconds of the clock, as it would on a real patient.'] : [])].map((r) => html`<li key=${r}>${r}</li>`)}</ul></div>
   </main>`;
 }
 
@@ -216,7 +224,7 @@ function Sheet({ run, mode }) {
 function Coach({ guide, run, visible }) {
   const s = run.st.STEP[guide.step];
   const where = run.st.TARGETS[guide.action.target].name;
-  const isTool = toolsIn(run.view).includes(guide.action.target);
+  const isTool = toolsIn(run).includes(guide.action.target);
   return html`<div class="coach">
     <h2>${s ? html`<span class="num">${s.n}</span> ${s.title}` : guide.action.label}</h2>
     <p>${visible
@@ -239,9 +247,10 @@ function Exchange({ run, last, mode }) {
       ${hide ? html`<button class="reveal" onClick=${() => setShown(true)}>Say it out loud, then tap to check</button>` : html`<p>${last.say}</p>`}</div>`}
     ${good && html`<div class="ex"><span class="who">${last.who}</span><p>${last.reply}</p></div>`}
     ${last.kind === 'again' && html`<p class="aside">You already have this one.</p>`}
-    ${last.kind === 'extra' && html`<p class="aside">Fair to check, but it scores nothing for this complaint.</p>`}
+    ${last.kind === 'extra' && html`<p class="aside">${run.st.EXTRA}</p>`}
     ${last.kind === 'note' && html`<div class="ex"><span class="who">${ACTION[last.id].label}</span><p>${last.text}</p></div>`}
     ${last.text && last.kind !== 'note' && html`<p class="fix">${last.text}</p>`}
+    ${last.warn && html`<p class="fix">${last.warn}</p>`}
     ${last.crit && html`<p class="critline">On exam day this fails the station.</p>`}
     ${mode !== 'exam' && last.got?.map((g) => html`<div class="got" key=${g}><strong><${Icon} name="check" size=${20} /> ${run.title(g)}</strong><p>${STEP[g].why}</p></div>`)}
     ${mode !== 'exam' && last.partial && html`<p class="aside">Good start. This point needs one more action.</p>`}

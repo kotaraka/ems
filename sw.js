@@ -1,13 +1,14 @@
 // Offline support. Online, files always come fresh from the server;
 // the saved copy is used only when the network is not there.
-const CACHE = 'ems-v2';
+const CACHE = 'ems-v3';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'vendor/preact-htm.js',
-  'js/main.js', 'js/engine.js', 'js/store.js', 'js/art/body.js',
+  'js/main.js', 'js/engine.js', 'js/grade.js', 'js/store.js', 'js/art/body.js',
   'js/stations/index.js', 'js/stations/trauma.js', 'js/stations/trauma-scenarios.js',
   'js/stations/medical.js', 'js/stations/medical-scenarios.js',
+  'js/stations/bvm.js', 'js/stations/cardiac.js',
   'js/ui/common.js', 'js/ui/home.js', 'js/ui/station.js', 'js/ui/run.js', 'js/ui/stage.js',
-  'js/ui/order.js', 'js/ui/measure.js', 'js/ui/handoff.js', 'js/ui/review.js', 'js/ui/debrief.js',
+  'js/ui/order.js', 'js/ui/live.js', 'js/ui/measure.js', 'js/ui/skills.js', 'js/ui/handoff.js', 'js/ui/review.js', 'js/ui/debrief.js',
   'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2',
   'fonts/barlow-latin-600-normal.woff2', 'fonts/barlow-latin-700-normal.woff2',
   'fonts/barlow-condensed-latin-500-normal.woff2', 'fonts/barlow-condensed-latin-600-normal.woff2',

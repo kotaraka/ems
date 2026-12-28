@@ -14,6 +14,7 @@ const P = {
   kit: '<path d="M3 8h18v12H3ZM8 8V5h8v3M12 11v6M9 14h6"/>',
   talk: '<path d="M4 5h16v11H11l-5 4v-4H4Z"/>',
   examiner: '<path d="M6 4h12v17H6ZM9.500 2.500h5v3h-5ZM9 10h6M9 13.500h6M9 17h4"/>',
+  aed: '<path d="M13.500 2.500 5.500 13.500H11L9.500 21.500 18.500 10H13Z"/>',
   check: '<path d="M4 12.500 9.500 18 20 6.500"/>',
   close: '<path d="M5 5l14 14M19 5 5 19"/>',
   back: '<path d="M20 12H5M11 6l-6 6 6 6"/>',

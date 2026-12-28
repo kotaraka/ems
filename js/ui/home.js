@@ -4,10 +4,6 @@ import { STATIONS } from '../stations/index.js';
 import { runs } from '../store.js';
 
 // Points and passing marks from the CT 2020 skill sheets.
-const SOON = [
-  { name: 'Bag-valve mask ventilation', pts: 16, pass: 12 },
-  { name: 'Cardiac arrest and AED', pts: 17, pass: 13 },
-];
 const RANDOM = [
   { name: 'Bleeding control and shock', pts: 7, pass: 5 },
   { name: 'Long bone immobilization', pts: 10, pass: 8 },
@@ -33,8 +29,7 @@ export function Home() {
         <svg class="manikin" viewBox="0 0 420 880" aria-hidden="true" dangerouslySetInnerHTML=${{ __html: manikinSvg() }}></svg>
         <div class="opens">${Object.values(STATIONS).map((st) => html`<${Open} key=${st.META.id} st=${st} />`)}</div>
       </section>
-      <div class="rest"><h2>Also on exam day</h2><ul>${SOON.map((s) => html`<${Row} key=${s.name} s=${s} />`)}</ul>
-        <h2>One of these, picked that day</h2><ul>${RANDOM.map((s) => html`<${Row} key=${s.name} s=${s} />`)}</ul></div>
+      <div class="rest"><h2>The fifth station is one of these, picked that day</h2><ul>${RANDOM.map((s) => html`<${Row} key=${s.name} s=${s} />`)}</ul></div>
     </div>
     <footer><p>A study aid built on the Connecticut OEMS 2020 skill sheets. Not affiliated with the state. It trains the sequence, the decisions and the words. Practice the hands-on part with a partner and real equipment, and follow your instructor and local protocols.</p></footer>
   </main>`;

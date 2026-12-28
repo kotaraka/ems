@@ -2,9 +2,35 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Run } from '../js/engine.js';
 import { STATIONS } from '../js/stations/index.js';
+import { GRADE, PADS, cycles } from '../js/grade.js';
 
 const T = STATIONS.trauma;
 const M = STATIONS.medical;
+const B = STATIONS.bvm;
+const C = STATIONS.cardiac;
+
+// A CPR log: cycles of compressions at a rate, then breaths.
+function cprLog({ n = 5, count = 30, rate = 110, press = 0.2, puffs = 2, puff = 1, gap = 1.2 } = {}) {
+  const presses = []; const breaths = [];
+  let t = 10;
+  const step = 60 / rate;
+  for (let c = 0; c < n; c += 1) {
+    for (let i = 0; i < count; i += 1) { presses.push([t, t + press]); t += step; }
+    t += gap;
+    for (let i = 0; i < puffs; i += 1) { breaths.push([t, t + puff]); t += puff + 0.8; }
+    t += gap - 0.8;
+  }
+  return { presses, breaths };
+}
+const bagged = (n, every, squeeze = 1) => ({ breaths: Array.from({ length: n }, (_, i) => [5 + i * every, 5 + i * every + squeeze]) });
+const GOOD = {
+  check: () => ({ secs: 7 }),
+  suction: () => ({ secs: 9, clear: true }),
+  firstBreaths: () => bagged(2, 3),
+  minute: () => bagged(11, 5.5),
+  cpr: () => cprLog(),
+  pads: () => ({ at: PADS.map((p) => [p.x + 8, p.y - 6]) }),
+};
 
 // What a careful candidate would measure and report.
 function inputFor(run, action) {
@@ -12,10 +38,14 @@ function inputFor(run, action) {
   if (action.measure === 'bp') return { sys: sys + 4, dia: dia - 4 };
   if (action.measure === 'hr') return { value: hr + 4 };
   if (action.measure === 'rr') return { value: rr - 2 };
+  if (action.skill) return GOOD[action.skill]();
   if (action.form) return { wrong: [], text: 'My report.' };
   return undefined;
 }
-const act = (run, id, input = inputFor(run, run.st.ACTION[id])) => run.do(id, input);
+const act = (run, id) => {
+  const r = run.do(id);
+  return r?.kind === 'open' ? run.do(r.action.id, inputFor(run, r.action)) : r;
+};
 
 // Walks the recommended path of any station.
 function walk(run, { skip = [], stopAt } = {}) {
@@ -32,12 +62,15 @@ function walk(run, { skip = [], stopAt } = {}) {
 const SHAPE = {
   trauma: { scene: 6, primary: 13, transport: 1, history: 2, secondary: 19, reassess: 1 },
   medical: { scene: 6, primary: 9, transport: 1, history: 13, exam: 9, treat: 4 },
+  bvm: { start: 4, clear: 5, breathe: 7 },
+  cardiac: { start: 6, cpr: 6, aed: 5 },
 };
 
-for (const st of [T, M]) {
+for (const st of [T, M, B, C]) {
   const { id } = st.META;
-  test(`${id}: 42 points in the printed proportions`, () => {
-    assert.equal(st.STEPS.length, 42);
+  const { total } = st.META;
+  test(`${id}: ${total} points in the printed proportions`, () => {
+    assert.equal(st.STEPS.length, total);
     assert.deepEqual(Object.fromEntries(st.PHASES.map((p) => [p.id, st.STEPS.filter((s) => s.phase === p.id).length])), SHAPE[id]);
   });
 
@@ -63,6 +96,9 @@ for (const st of [T, M]) {
       assert.ok(!a.bag || st.BAGS.includes(a.bag), `${a.id}: ${a.bag}`);
     }
     assert.equal(new Set(st.ACTIONS.map((a) => a.id)).size, st.ACTIONS.length);
+    for (const x of [...Object.keys(st.NEEDS ?? {}), ...Object.values(st.NEEDS ?? {}).flat().map((n) => n.need), ...(st.WINDOWS ?? []).flatMap((w) => [w.from, w.to])]) assert.ok(st.ACTION[x], x);
+    for (const c of [...Object.values(st.META.codes), ...(st.WINDOWS ?? []).map((w) => w.code), ...st.STEPS.map((s) => s.crit).filter(Boolean), ...st.ACTIONS.map((a) => a.crit).filter(Boolean)]) assert.ok(st.CRITICALS[c], c);
+    for (const a of st.ACTIONS) { if (a.of) assert.ok(st.ACTION[a.of].chain.includes(a.id), a.id); if (a.skill) assert.ok(GRADE[a.skill], a.skill); }
     for (const p of Object.keys(st.RECALL)) assert.ok(st.ORDER_SETS.some((o) => o.id === st.RECALL[p]), p);
   });
 
@@ -70,6 +106,7 @@ for (const st of [T, M]) {
     const label = (x) => st.ACTION[x]?.label ?? x;
     for (const d of st.DECIDE) {
       assert.ok(st.STEP[d.step], d.step);
+      if (d.sc) assert.ok(st.SCENARIO[d.sc], d.sc);
       assert.ok(d.text || st.SCENARIO[d.sc].reply[d.f], `${d.step}: no question`);
       const all = [d.right, ...d.wrong].map(label);
       assert.equal(new Set(all).size, all.length, `${d.step}: repeated option`);
@@ -78,14 +115,14 @@ for (const st of [T, M]) {
   });
 
   for (const sc of st.SCENARIOS) {
-    test(`${id} ${sc.id}: a clean exam scores 42 with no automatic fails, inside the limit`, () => {
+    test(`${id} ${sc.id}: a clean exam scores ${total} with no automatic fails, inside the limit`, () => {
       const run = new Run(st, sc.id, 'exam', 1);
       // life-threat care that jumps the line
       walk(run, { stopAt: sc.rush?.step === 'treat' ? 'ventilation' : undefined });
       if (sc.rush?.step === 'treat') { act(run, run.accept('treat')[0][0]); walk(run); }
       run.finish();
       const r = run.report();
-      assert.equal(r.points, 42, JSON.stringify(r.lines.filter((l) => !l.ok).map((l) => l.id)));
+      assert.equal(r.points, total, JSON.stringify(r.lines.filter((l) => !l.ok).map((l) => l.id)));
       assert.deepEqual(r.crits, []);
       assert.ok(r.pass);
       assert.deepEqual(r.late, []);
@@ -109,7 +146,7 @@ for (const st of [T, M]) {
           n += 1;
           assert.ok(n < 100);
         }
-        assert.equal(run.points(), 42);
+        assert.equal(run.points(), total);
         assert.equal(run.missed.size, 0);
       });
     }
@@ -296,4 +333,167 @@ test('practice lets you stop the chainsaw bleeding right away', () => {
   assert.equal(run.do('tourniquet').kind, 'ok');
   assert.ok(run.isEarned('bleeding'));
   assert.equal(run.missed.size, 0);
+});
+
+// ---- hands-on skills ----
+const crits = (g) => (g.crit ?? []).map((c) => c[0]);
+const all = (g) => g.earn === true;
+
+test('breathing and pulse check: 10 seconds is the limit', () => {
+  const a = { crit: 'B5' };
+  assert.ok(all(GRADE.check({ secs: 5 }, a)));
+  assert.ok(all(GRADE.check({ secs: 10 }, a)));
+  assert.deepEqual(crits(GRADE.check({ secs: 10.4 }, a)), ['B5']);
+  assert.deepEqual(crits(GRADE.check({ secs: 12 }, {})), [], 'the recheck costs its point only');
+  assert.ok(GRADE.check({ secs: 4 }, a).note);
+  assert.deepEqual(GRADE.check({ secs: 1.5 }, a).earn, []);
+});
+
+test('suction: over 30 seconds fails, over 15 is noted', () => {
+  assert.ok(all(GRADE.suction({ secs: 9, clear: true })));
+  assert.ok(GRADE.suction({ secs: 20, clear: true }).note);
+  assert.deepEqual(crits(GRADE.suction({ secs: 31, clear: true })), ['B4']);
+  assert.deepEqual(GRADE.suction({ secs: 3, clear: false }).earn, []);
+});
+
+test('ventilation: 10 to 12 in a minute, two bad volumes at most', () => {
+  for (const [n, every, ok] of [[9, 6.6, false], [10, 6, true], [11, 5.5, true], [12, 5, true], [13, 4.6, false]]) {
+    const g = GRADE.minute(bagged(n, every));
+    assert.equal(g.earn.includes('rate'), ok, `${n}`);
+    assert.deepEqual(crits(g), ok ? [] : ['B7']);
+  }
+  const mixed = (bad) => { const b = bagged(11, 5.5); for (let i = 0; i < bad; i += 1) b.breaths[i][1] = b.breaths[i][0] + 0.2; return GRADE.minute(b); };
+  assert.deepEqual(crits(mixed(2)), []);
+  assert.deepEqual(crits(mixed(3)), ['B8']);
+  assert.deepEqual(crits(GRADE.minute(bagged(11, 5.5, 2))), ['B8'], 'too big counts too');
+});
+
+test('CPR: all five parts', () => {
+  assert.equal(cycles(cprLog()).length, 5);
+  const ok = GRADE.cpr(cprLog());
+  assert.deepEqual([ok.earn.length, crits(ok)], [6, []]);
+  for (const rate of [100, 120]) assert.deepEqual(crits(GRADE.cpr(cprLog({ rate }))), [], `${rate}`);
+  const bad = (o) => GRADE.cpr(cprLog(o));
+  const lost = (g) => ['cprrate', 'cprratio', 'cprrecoil', 'cprvol', 'cprpause'].filter((x) => !g.earn.includes(x));
+  assert.deepEqual(lost(bad({ rate: 92 })), ['cprrate']);
+  assert.deepEqual(lost(bad({ rate: 130 })), ['cprrate']);
+  assert.deepEqual(lost(bad({ press: 0.05 })), ['cprrate'], 'taps are too shallow');
+  assert.deepEqual(lost(bad({ press: 0.48 })), ['cprrecoil'], 'leaning');
+  assert.deepEqual(lost(bad({ count: 24 })), ['cprratio']);
+  assert.deepEqual(lost(bad({ puffs: 1 })), ['cprratio']);
+  assert.deepEqual(lost(bad({ puff: 0.2 })), ['cprvol']);
+  assert.deepEqual(lost(bad({ gap: 5 })), ['cprpause']);
+  assert.deepEqual(crits(bad({ gap: 5 })), ['C4', 'C5']);
+  assert.deepEqual(crits(bad({ rate: 92 })), ['C4']);
+  assert.deepEqual(GRADE.cpr({ presses: [], breaths: [] }).earn, []);
+});
+
+test('AED pads: both places, either order', () => {
+  const [a, b] = PADS.map((p) => [p.x, p.y]);
+  assert.ok(all(GRADE.pads({ at: [a, b] })));
+  assert.ok(all(GRADE.pads({ at: [b, a] })));
+  assert.deepEqual(crits(GRADE.pads({ at: [[254, 208], [146, 284]] })), ['C6'], 'mirrored');
+  assert.deepEqual(crits(GRADE.pads({ at: [a, a] })), ['C6']);
+});
+
+// Runs an exam and lets one action go differently.
+function twist(st, change, { wait = {} } = {}) {
+  const run = new Run(st, st.SCENARIOS[0].id, 'exam', 1);
+  for (const g of st.SEQUENCE) {
+    for (const s of g.steps) {
+      for (const id of run.accept(s)[0]) {
+        if (run.acted.has(id) || change[id] === null) continue;
+        if (wait[id]) run.tick(wait[id]);
+        if (change[id]) run.do(id, change[id]); else act(run, id);
+      }
+    }
+  }
+  run.finish();
+  return run.report();
+}
+
+test('bag-valve mask automatic fails', () => {
+  assert.deepEqual(codes(twist(B, {})), []);
+  assert.deepEqual(codes(twist(B, { ppe: null })), ['B2']);
+  assert.deepEqual(codes(twist(B, { responsive: null })), ['B5']);
+  assert.deepEqual(codes(twist(B, { check: { secs: 14 } })), ['B5']);
+  assert.deepEqual(codes(twist(B, { recheck: { secs: 14 } })), []);
+  assert.deepEqual(codes(twist(B, { suction: { secs: 33, clear: true } })), ['B4']);
+  assert.deepEqual(codes(twist(B, { suction: null })), ['B3']);
+  assert.deepEqual(codes(twist(B, {}, { wait: { firstvent: 40 } })), ['B1']);
+  assert.deepEqual(codes(twist(B, {}, { wait: { firstvent: 25 } })), []);
+  assert.deepEqual(codes(twist(B, {}, { wait: { oxygen: 40 } })), ['B1']);
+  assert.deepEqual(codes(twist(B, { oxygen: null })), ['B6']);
+  assert.deepEqual(codes(twist(B, { ventminute: bagged(20, 3) })), ['B7']);
+  assert.deepEqual(codes(twist(B, { ventminute: null })), ['B7']);
+  const run = new Run(B, 'apneic', 'exam', 1);
+  walk(run, { stopAt: 'open' });
+  run.do('compress');
+  walk(run);
+  run.finish();
+  assert.deepEqual(codes(run.report()), ['B12']);
+});
+
+test('cardiac arrest automatic fails', () => {
+  assert.deepEqual(codes(twist(C, {})), []);
+  assert.deepEqual(codes(twist(C, { ppe: null })), ['C1']);
+  assert.deepEqual(codes(twist(C, { safe: null })), [], 'scene safety is a point here, not an automatic fail');
+  assert.deepEqual(codes(twist(C, { check: { secs: 15 } })), ['C2']);
+  assert.deepEqual(codes(twist(C, {}, { wait: { cpr: 20 } })), ['C3']);
+  assert.deepEqual(codes(twist(C, { cpr: cprLog({ count: 20 }) })), ['C4']);
+  assert.deepEqual(codes(twist(C, {}, { wait: { swap: 15 } })), ['C5']);
+  assert.deepEqual(codes(twist(C, { swap: null })), ['C5']);
+  assert.deepEqual(codes(twist(C, { pads: { at: [[200, 200], [220, 200]] } })), ['C6']);
+  assert.deepEqual(codes(twist(C, { power: null })), ['C7']);
+  assert.deepEqual(codes(twist(C, {}, { wait: { shock: 25 } })), ['C8']);
+  assert.deepEqual(codes(twist(C, { clear2: null })), ['C9']);
+  assert.deepEqual(codes(twist(C, {}, { wait: { resume: 15 } })), ['C10']);
+  assert.deepEqual(codes(twist(C, { resume: null })), ['C10']);
+});
+
+test('the AED cannot be used before it is there', () => {
+  const run = new Run(C, 'arrest', 'exam', 1);
+  walk(run, { stopAt: 'startcpr' });
+  assert.equal(run.do('power').kind, 'note');
+  assert.ok(!run.isEarned('power'));
+  assert.equal(run.do('shock').kind, 'note');
+});
+
+test('practice keeps what was right in CPR and asks for the rest again', () => {
+  const run = new Run(C, 'arrest', 'practice', 1);
+  walk(run, { stopAt: 'startcpr' });
+  const r = run.do('cpr', cprLog({ n: 2, count: 22 }));
+  assert.equal(r.kind, 'danger');
+  assert.match(r.text, /22 to 2/);
+  assert.ok(run.isEarned('cprrate') && !run.isEarned('cprratio') && run.missed.has('cprratio') && !run.missed.has('cprrate'));
+  assert.equal(run.do('cpr', cprLog({ n: 2 })).kind, 'ok');
+  assert.ok(run.isEarned('cprratio'));
+});
+
+test('practice counts down between suction and the first breath', () => {
+  const run = new Run(B, 'apneic', 'practice', 1);
+  walk(run, { stopAt: 'reopen' });
+  assert.equal(Math.round(run.window().left), 30);
+  run.tick(12);
+  assert.equal(Math.round(run.window().left), 18);
+  run.tick(25);
+  walk(run, { stopAt: 'firstvent' });
+  const r = act(run, 'bag');
+  assert.equal(r.kind, 'ok');
+  assert.match(r.warn, /37 seconds/);
+  assert.ok(run.missed.has('firstvent'));
+  assert.equal(run.window().label, 'Someone has to bag within');
+});
+
+test('clearing means twice', () => {
+  const run = new Run(C, 'arrest', 'practice', 1);
+  walk(run, { stopAt: 'clearan' });
+  assert.equal(run.do('clear').who, 'AED');
+  assert.ok(run.isEarned('clearan'));
+  assert.ok(!run.done('clear'));
+  const r = run.do('shock');
+  assert.equal(r.crit, 'C9');
+  assert.equal(run.do('clear').kind, 'ok');
+  assert.ok(run.done('clear'));
+  assert.deepEqual(run.do('shock').got, ['shock']);
 });
