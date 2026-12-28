@@ -1,3 +1,4 @@
+import { useEffect, useState } from '../../vendor/preact-htm.js';
 import { html } from './common.js';
 import { manikinSvg } from '../art/body.js';
 import { STATIONS } from '../stations/index.js';
@@ -16,6 +17,20 @@ function Open({ st: { META } }) {
     <span class="btn primary">${mine.length ? 'Continue' : 'Start'}</span></a>`;
 }
 
+const VERSION = '0.5';
+// GitHub Pages writes the published commit into version.txt. A local copy has
+// only the template there, so it shows the version alone.
+function Credits() {
+  const [commit, setCommit] = useState('');
+  useEffect(() => {
+    fetch('version.txt').then((r) => r.text()).then((t) => setCommit(t.trim().match(/^[0-9a-f]{7}$/)?.[0] ?? '')).catch(() => {});
+  }, []);
+  return html`<div class="credits"><p>Version ${VERSION}${commit && ` (${commit})`}</p>
+    <p>Special Thanks to Brookfield, CT EMS</p>
+    <p>Free software under the <a href="https://github.com/kotaraka/ems/blob/main/LICENSE">GNU GPL v3</a>, provided as is, without warranty.</p>
+    <p>December 2026 \u00a9 Kotarak</p></div>`;
+}
+
 export function Home() {
   return html`<main class="home">
     <header><h1>EMS Skills Trainer</h1>
@@ -28,6 +43,7 @@ export function Home() {
       <section class="fifth"><h2>The fifth station is one of these three, picked that day</h2>
         <div class="opens">${RANDOM.map((st) => html`<${Open} key=${st.META.id} st=${st} />`)}</div></section>
     </div>
-    <footer><p>A study aid built on the Connecticut OEMS 2020 skill sheets. Not affiliated with the state. It trains the sequence, the decisions and the words. Practice the hands-on part with a partner and real equipment, and follow your instructor and local protocols.</p></footer>
+    <footer><p>A study aid built on the Connecticut OEMS 2020 skill sheets. Not affiliated with the state. It trains the sequence, the decisions and the words. Practice the hands-on part with a partner and real equipment, and follow your instructor and local protocols.</p>
+      <${Credits} /></footer>
   </main>`;
 }

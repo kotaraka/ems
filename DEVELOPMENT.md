@@ -1,6 +1,6 @@
 # Development notes
 
-Plain JavaScript modules, no build step. GitHub Pages serves the `main` branch as it is.
+Plain JavaScript modules, no build step. GitHub Pages publishes the `main` branch. Its only change is to write the commit number into `version.txt`, which the home page shows next to `VERSION` (in `js/ui/home.js`). That needs Pages' standard Jekyll build, so do not add a `.nojekyll` file.
 
 ```
 npm start    # http://localhost:8080

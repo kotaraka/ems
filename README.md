@@ -42,3 +42,9 @@ Two short drills go with each station: Quick review and Put it in order.
 - National Registry of EMTs, *EMT Users Guide* for psychomotor exams: how examiners choose and build scenarios
 
 This is a study aid and is not affiliated with the State of Connecticut. It trains the sequence, the decisions and the words. Practice the hands-on part with a partner and real equipment, and follow your instructor and local protocols.
+
+## License
+
+Free software under the GNU GPL v3 (see `LICENSE`), provided as is, without warranty. December 2026 © Kotarak. Special thanks to Brookfield, CT EMS.
+
+It includes Preact (MIT), htm (Apache 2.0) and the Barlow typeface (SIL Open Font License). Their licenses are in `vendor/` and `fonts/`.

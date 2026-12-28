@@ -1,0 +1,3 @@
+# GitHub Pages builds with Jekyll only to fill in version.txt.
+# vendor/ holds Preact, which the app needs, and some Jekyll versions skip it.
+include: [vendor]

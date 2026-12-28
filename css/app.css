@@ -70,7 +70,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
 .fifth { padding: 24px 28px 6px; background: var(--paper); border: 3px solid var(--ink); border-radius: 6px; }
 .fifth > h2 { font-size: 28px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
 .fifth .open h2 { font-size: clamp(28px, 3vw, 34px); }
-.home footer { margin-top: 40px; max-width: 46em; font-size: 16px; color: var(--ink-2); }
+.home footer { margin-top: 40px; font-size: 16px; color: var(--ink-2); }
+.home footer > p { max-width: 46em; }
+.credits { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--rule); }
 @media (min-width: 940px) {
   .feature { grid-template-columns: 210px 1fr; gap: 44px; padding: 26px 40px; }
   .opens { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; }

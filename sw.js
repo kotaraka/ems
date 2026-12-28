@@ -1,8 +1,8 @@
 // Offline support. Online, files always come fresh from the server;
 // the saved copy is used only when the network is not there.
-const CACHE = 'ems-v6';
+const CACHE = 'ems-v7';
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'vendor/preact-htm.js',
+  './', 'index.html', 'version.txt', 'manifest.webmanifest', 'css/app.css', 'vendor/preact-htm.js',
   'js/main.js', 'js/engine.js', 'js/grade.js', 'js/store.js', 'js/art/body.js',
   'js/stations/index.js', 'js/stations/trauma.js', 'js/stations/trauma-scenarios.js',
   'js/stations/medical.js', 'js/stations/medical-scenarios.js',
