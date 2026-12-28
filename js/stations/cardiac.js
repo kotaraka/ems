@@ -169,7 +169,7 @@ export const NEEDS = {
 // The sheet says "immediately" and "in a timely manner". These numbers are ours,
 // and they leave room for tapping.
 export const WINDOWS = [
-  { from: 'check', to: 'cpr', max: 12, code: 'C3', label: 'Hands on the chest within', what: 'From \u201cpulseless\u201d to your first compression' },
+  { from: 'check', to: 'cpr', max: 10, code: 'C3', label: 'Hands on the chest within', what: 'From \u201cpulseless\u201d to your first compression' },
   { from: 'cpr', to: 'swap', max: 10, code: 'C5', label: 'Someone back on the chest within', what: 'The break in compressions' },
   { from: 'clear1', to: 'shock', max: 20, code: 'C8', label: 'Shock within', what: 'From \u201cshock advised\u201d to the shock' },
   { from: 'shock', to: 'resume', max: 10, code: 'C10', label: 'Compressions within', what: 'From the shock to compressions' },

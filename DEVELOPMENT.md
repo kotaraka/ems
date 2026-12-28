@@ -42,7 +42,7 @@ npm test     # scoring and content tests (Node 20 or newer)
 
 - Hands-on skills: an action with `skill` opens a screen, and `js/grade.js` decides which steps it earned. Practice keeps the right parts and asks for the rest again.
 - `chain` lets one button stand for two moments (clear for the analysis, clear for the shock). `WINDOWS` are time limits between two actions. `NEEDS` are checks that have to come first.
-- The state sheet gives these limits: 10 s for a check, 30 s of suction, 30 s to the first breath, 10 to 12 breaths, 2 volume errors, 10 s without compressions. It says only "immediately" or "timely" for compressions after the pulse check (we use 12 s), the shock (20 s) and compressions after the shock (10 s). Those three are ours.
+- The state sheet gives these limits: 10 s for a check, 30 s of suction, 30 s to the first breath, 10 to 12 breaths, 2 volume errors, 10 s without compressions. It says only "immediately" or "timely" for compressions after the pulse check (we use 10 s), the shock (20 s) and compressions after the shock (10 s). Those three are ours.
 - Suction: the 2020 sheet fails over 30 seconds. The 2018 manual says 15. The app fails at 30 and warns at 15.
 - CPR length: 1 cycle in Learn, 2 in Practice, 5 in Exam. A tap cannot measure force, so depth is judged by how long the press lasts.
 

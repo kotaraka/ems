@@ -439,7 +439,8 @@ test('cardiac arrest automatic fails', () => {
   assert.deepEqual(codes(twist(C, { ppe: null })), ['C1']);
   assert.deepEqual(codes(twist(C, { safe: null })), [], 'scene safety is a point here, not an automatic fail');
   assert.deepEqual(codes(twist(C, { check: { secs: 15 } })), ['C2']);
-  assert.deepEqual(codes(twist(C, {}, { wait: { cpr: 20 } })), ['C3']);
+  assert.deepEqual(codes(twist(C, {}, { wait: { cpr: 11 } })), ['C3']);
+  assert.deepEqual(codes(twist(C, {}, { wait: { cpr: 10 } })), []);
   assert.deepEqual(codes(twist(C, { cpr: cprLog({ count: 20 }) })), ['C4']);
   assert.deepEqual(codes(twist(C, {}, { wait: { swap: 15 } })), ['C5']);
   assert.deepEqual(codes(twist(C, { swap: null })), ['C5']);

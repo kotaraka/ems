@@ -36,6 +36,7 @@ function Attempt({ st, mode, scenario, leave, go, again }) {
   const [, redraw] = useReducer((n) => n + 1, 0);
   const [stage, setStage] = useState('brief'); // brief | live | done
   const [target, setTarget] = useState(null);
+  const [idle, setIdle] = useState(false);
   const [last, setLast] = useState(null);
   const [hint, setHint] = useState(null);
   const [form, setForm] = useState(null); // a measurement or the report
@@ -89,7 +90,8 @@ function Attempt({ st, mode, scenario, leave, go, again }) {
   const point = guide ? (visible(guide.action.target) ? guide.action.target : null) : hint?.target ?? null;
   const pointAction = guide ? guide.action.id : hint?.action ?? null;
 
-  const choose = (t) => { setTarget(t === target ? null : t); };
+  // A body part this station does not use answers with a line, not with a list.
+  const choose = (t) => { setIdle(!TARGETS[t] && t !== null); setTarget(t === target || !TARGETS[t] ? null : t); };
   const flip = () => { run.view = run.view === 'back' ? 'patient' : 'back'; setTarget(null); redraw(); };
   const act = (id, input) => {
     if (id === 'roll' && run.acted.has('roll')) { flip(); return; }
@@ -150,7 +152,7 @@ function Attempt({ st, mode, scenario, leave, go, again }) {
           ${hint && html`<p class="hintbox" role="status">${hint.text}</p>`}
         </div>
         <div class="panel-list" ref=${list}>
-          <${Actions} run=${run} target=${target} act=${act} pointAction=${pointAction} />
+          <${Actions} run=${run} target=${target} idle=${idle} act=${act} pointAction=${pointAction} />
         </div>
         ${mode === 'practice' && html`<div class="panel-foot">
           <button class="btn" onClick=${askHint} disabled=${hint?.level === 3}>${hint ? 'More help' : 'Hint'}</button>
@@ -262,10 +264,10 @@ function Exchange({ run, last, mode }) {
   </div>`;
 }
 
-function Actions({ run, target, act, pointAction }) {
+function Actions({ run, target, idle, act, pointAction }) {
   const { BAGS, TARGETS } = run.st;
   if (!target) {
-    return html`<p class="prompt">${run.view === 'scene'
+    return html`<p class="prompt">${idle ? 'There is nothing to do there in this station. ' : ''}${run.view === 'scene'
       ? 'Use the tools below the manikin, or go to the patient.'
       : 'Tap a body part, or use the tools below the manikin.'}</p>`;
   }
