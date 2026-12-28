@@ -31,7 +31,7 @@ export const Icon = ({ name, size = 24 }) => html`<svg class="icon" width=${size
 export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 // Words the voice of the device tends to get wrong, spelled the way they sound.
-const SAY = { apneic: 'ap-nee-ick' };
+const SAY = { apneic: 'app nick' };
 export const spoken = (text) => Object.entries(SAY).reduce((t, [w, s]) => t.replace(new RegExp(`\\b${w}\\b`, 'gi'), s), text.replace(/[\u201c\u201d]/g, ''));
 
 export function speak(text, force = false, patient = false) {
