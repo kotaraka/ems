@@ -828,3 +828,11 @@ test('every opening is recorded with its current text, and saved for offline use
   const sw = readFileSync(new URL('sw.js', root), 'utf8');
   for (const n of Object.keys(want)) { assert.ok(existsSync(new URL(`audio/${n}.mp3`, root)), n); assert.ok(sw.includes(`'audio/${n}.mp3'`), `sw.js: ${n}`); }
 });
+
+test('a slow moment inside a set is fine when the 30 come in time', () => {
+  const log = cprLog({ rate: 118 });
+  for (const c of cycles(log)) c.presses.slice(12).forEach((p) => { p[0] += 1.3; p[1] += 1.3; }); // one long gap in every set
+  const g = GRADE.cpr(log);
+  assert.ok(g.earn.includes('cprrate') && g.earn.includes('startcpr'), g.fix);
+  assert.ok(!GRADE.cpr(cprLog({ rate: 85 })).earn.includes('cprrate'));
+});

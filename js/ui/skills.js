@@ -1,7 +1,7 @@
 // Hands-on skills. Each one collects what you did and hands it to js/grade.js.
 // Learn shows the timing, Practice shows some of it, Exam shows none.
 import { useEffect, useRef, useState } from '../../vendor/preact-htm.js';
-import { html } from './common.js';
+import { html, clock } from './common.js';
 import { Hold, ChestWall, useFrames, thump, now } from './live.js';
 import { cycles, setRate, LIMIT, PADS } from '../grade.js';
 import { manikinSvg } from '../art/body.js';
@@ -82,12 +82,13 @@ function Breaths({ mode, what, onDone }) {
 }
 
 // ---- 30 to 2, in real time ----
-const GOAL = { learn: 1, practice: 2, exam: 5 };
+const GOAL = { learn: 1, practice: 5, exam: 5 };
 const BEAT = 60 / 110;
 function Cpr({ mode, onDone }) {
   const goal = GOAL[mode];
   const s = useRef({ presses: [], breaths: [], down: 0, sq: 0, d: 0, k: 0, over: false, beat: 0 });
   const [, draw] = useState(0);
+  const [secs, setSecs] = useState(0); // since the first compression
   const wall = useRef(null);
   const needle = useRef(null);
   const c = s.current;
@@ -109,6 +110,7 @@ function Cpr({ mode, onDone }) {
     c.k = c.sq ? rise(now() - c.sq) : Math.max(0, c.k - dt * 1.8);
     wall.current?.style.setProperty('--k', (c.k - c.d * 0.95).toFixed(3));
     needle.current?.style.setProperty('--d', c.d.toFixed(3));
+    if (c.presses.length && !c.over) setSecs(Math.floor(now() - c.presses[0][0]));
     // Learn: a steady click at 110 while you compress.
     if (mode === 'learn' && !c.over && puffs === 0 && count > 0 && count < 30) {
       c.beat += dt;
@@ -116,18 +118,20 @@ function Cpr({ mode, onDone }) {
     } else c.beat = 0;
   });
   const recent = cur && puffs === 0 ? cur.presses.slice(-6) : [];
-  const r = recent.length >= 4 ? Math.round(setRate(recent)) : null;
+  // The average of the whole set, as it is scored. One slow press does not matter.
+  const r = recent.length >= 4 ? Math.round(setRate(cur.presses)) : null;
   const shallow = recent.filter(([a, b]) => b - a < LIMIT.press).length;
   const lean = recent.slice(1).filter((p, i) => p[0] - recent[i][1] < LIMIT.recoil).length;
   const tip = r === null ? null : shallow > 2 ? 'Press deeper: hold a moment' : lean > 2 ? 'Let the chest come all the way up' : r < 100 ? 'Faster' : r > 120 ? 'Slower' : 'Good';
   return html`<p>${mode === 'exam'
-    ? 'Five cycles. Count for yourself.'
-    : html`${mode === 'learn' ? 'One cycle' : 'Two cycles'}: 30 compressions, then 2 breaths. Press down, then let go completely.${mode === 'practice' ? ' The exam asks for five.' : ''}`}</p>
+    ? 'Five rounds. Count for yourself.'
+    : html`${mode === 'learn' ? 'One round' : 'Five rounds, about 2 minutes'}: 30 compressions, then 2 breaths. Press down, then let go completely.`}</p>
+    ${mode === 'practice' && html`<div class="rounds"><ol aria-label="Rounds">${[1, 2, 3, 4, 5].map((n) => { const done = n < cs.length || (n === cs.length && puffs >= 2); return html`<li key=${n} class=${done ? 'done' : n === Math.max(1, cs.length) ? 'now' : ''}>${n}</li>`; })}</ol><p><strong>${clock(secs)}</strong> of 2:00</p></div>`}
     <div class="cprview"><${ChestWall} refTo=${wall} label="The chest goes down when you press" />
       ${mode !== 'exam' && html`<div class="depth" ref=${needle} aria-hidden="true"><i class="band"></i><i class="mark"></i><span>2 in</span></div>`}</div>
     ${mode !== 'exam' && html`<div class="cprinfo" role="status">
       <p class="tally"><strong>${puffs ? puffs : count}</strong> ${puffs ? 'of 2 breaths' : 'compressions'}</p>
-      <p class="tally">Cycle <strong>${Math.max(1, Math.min(goal, cs.length))}</strong> of ${goal}</p>
+      <p class="tally">Round <strong>${Math.max(1, Math.min(goal, cs.length))}</strong> of ${goal}</p>
       <p class=${`tip ${tip === 'Good' ? 'good' : ''}`}>${tip ? html`${r} a minute. ${tip}` : ''}</p></div>`}
     <div class="cprbtns">
       <${Hold} big label="Compress" hint="space bar" onDown=${(x) => { c.down = x; thump(80, 0.07, 0.3); }}

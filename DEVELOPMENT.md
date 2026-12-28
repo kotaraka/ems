@@ -50,7 +50,7 @@ npm test     # scoring and content tests (Node 20 or newer)
 - The national curriculum moves the catheter side to side, many textbooks in circles. The app shows circles, on request.
 - Oxygen: the state manual has the regulator on the tank and the tubing off, so Practice and Exam start there. Learn starts with a bare tank and adds cracking the valve and attaching the regulator. The order is the national oxygen sheet's: valve, pressure, leaks, tubing, flow. Only a missing part or a flow other than 15 costs the point (and B6); a different order leaves a remark. Bagging is handed to the assistant first (`@handoff`), and the 30-second break in ventilation is measured up to that moment.
 - Oral airway: measuring is its own action (`@opasize`) and shares the one point with inserting. Accepted for an adult: tip up and turned 180 degrees at the soft palate, sideways and turned 90, or tip down over a tongue depressor. The right size changes from run to run.
-- CPR length: 1 cycle in Learn, 2 in Practice, 5 in Exam. A tap cannot measure force, so depth is judged by how long the press lasts.
+- CPR length: 1 round in Learn, 5 in Practice and Exam. The rate is the average of each set of 30, so one slow press does not count against it. A tap cannot measure force, so depth is judged by how long the press lasts.
 
 - Bleeding, long bone and joint: `chain` moments can have `from` and `until`, so the same button is the check before the splint or the one after it. A scenario can move, reword or drop actions (`actions`), which is how the arm and the leg share one station.
 - Distances on a limb are in manikin units, 12 to the inch. The outline is 5 feet 9 inches tall.
