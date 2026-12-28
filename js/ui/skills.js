@@ -42,7 +42,7 @@ function Check({ run, mode, onDone }) {
   return html`<p>${mode === 'exam' ? 'Hold for as long as you check. Count in your head.' : 'Hold while you feel the neck and watch the chest. Count out loud. Let go between 5 and 10 seconds.'}</p>
     <div class="two">
       <figure><${ChestWall} label="The chest is not moving" /><figcaption>Chest</figcaption></figure>
-      <figure><div class="feel hr" ref=${dot}><svg viewBox="0 0 300 150" role="img" aria-label="Pulse at the neck"><path class="wrist" d="M80 -6Q96 70 60 156M220 -6Q204 70 240 156" /><circle class="beat" cx="150" cy="75" r="24" style="transform-origin:150px 75px" /></svg></div><figcaption>Neck</figcaption></figure>
+      <figure><div class="feel hr" ref=${dot}><svg viewBox="0 0 300 150" role="img" aria-label="The carotid pulse, on each side of the neck"><path class="wrist" d="M80 -6Q96 70 60 156M220 -6Q204 70 240 156" /><ellipse class="beat" cx="114" cy="75" rx="13" ry="25" style="transform-origin:114px 75px" /><ellipse class="beat" cx="186" cy="75" rx="13" ry="25" style="transform-origin:186px 75px" /></svg></div><figcaption>Neck</figcaption></figure>
     </div>
     ${mode !== 'exam' && html`<${Secs} v=${secs} />`}
     <${Hold} big label=${on ? 'Checking\u2026' : 'Hold to check'} hint="or hold the space bar" onDown=${(t) => { s.current = { t0: t, phase: 0.4, kick: 0 }; setOn(true); }}
