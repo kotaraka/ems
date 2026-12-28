@@ -6,7 +6,7 @@ import { STATIONS } from '../stations/index.js';
 import { runs, openOf, touched, resetStation } from '../store.js';
 
 const all = Object.values(STATIONS);
-const CORE = all.filter((s) => !s.META.random);
+const CORE = ['cardiac', 'bvm', 'trauma', 'medical'].map((id) => STATIONS[id]); // left to right, top to bottom
 const RANDOM = all.filter((s) => s.META.random);
 
 function Open({ st: { META } }) {
