@@ -1,6 +1,6 @@
 // One attempt: briefing, the manikin, the examiner, and the skill sheet filling in.
 import { useEffect, useMemo, useReducer, useRef, useState } from '../../vendor/preact-htm.js';
-import { html, Icon, Modal, clock, speak, hush, playClips, useWide } from './common.js';
+import { html, Icon, Modal, clock, speak, sayWords, loadWords, hush, playClips, useWide } from './common.js';
 import { loadThud, thud } from './sound.js';
 import { openingOf } from '../clips.js';
 import { Stage, Tools, toolsIn, findingsOf } from './stage.js';
@@ -45,6 +45,8 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
   }, []);
   const [, redraw] = useReducer((n) => n + 1, 0);
   useEffect(() => { if (st.ACTION.shock) loadThud(); }, []);
+  const { voice } = settings();
+  useEffect(() => { if (voice) loadWords(st); }, [voice]);
   const [stage, setStage] = useState(back ? 'live' : 'brief'); // brief | live | done
   const [target, setTarget] = useState(null);
   const [idle, setIdle] = useState(false);
@@ -122,16 +124,25 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
     const view = run.view;
     const res = run.do(id, input);
     if (!res) return;
-    if (res.kind === 'open') { setForm(res.action); return; }
-    after(id, res, view);
+    // In a hands-on step you talk while you work, so the words come first.
+    const early = st.ACTION[id].skill && !st.ACTION[id].sayLast;
+    if (res.kind === 'open') {
+      setForm(res.action);
+      const a = res.action;
+      if (a.skill && !a.sayLast && !quiet()) sayWords(run.say(a.id));
+      return;
+    }
+    after(id, res, view, false, early && !!input);
   };
-  const after = (id, res, view, skipped = false) => {
+  // Hidden words stay hidden.
+  const quiet = () => mode === 'practice' && settings().hideWords;
+  const after = (id, res, view, skipped = false, said = false) => {
     setForm(null);
     keep();
     setLast({ id, n: run.log.length, ...res });
     const shocked = id === 'shock' && res.kind === 'ok';
     if (shocked) thud();
-    if (res.reply && res.kind !== 'order') speak(res.reply, false, !['Examiner', 'AED'].includes(res.who), shocked ? 500 : 0); else if (mode === 'exam') speak(res.text ?? '');
+    if (res.reply && res.kind !== 'order') speak(res.reply, { patient: !['Examiner', 'AED'].includes(res.who), wait: shocked ? 500 : 0, first: said || quiet() ? '' : res.say }); else if (mode === 'exam') speak(res.text ?? '');
     if (res.kind === 'ok') setHint(null);
     if (run.view !== view || skipped) setTarget(null);
     redraw();
@@ -225,7 +236,7 @@ function Briefing({ run, mode, leave, start }) {
     return () => { gone = true; hush(); made.forEach((u) => URL.revokeObjectURL(u)); };
   }, []);
   // Without the recording, the voice of the device reads it.
-  const device = () => { setReading(false); speak(text.join(' '), true); };
+  const device = () => { setReading(false); speak(text.join(' '), { force: true }); };
   const read = () => {
     if (reading) { hush(); setReading(false); return; }
     if (!urls.current) { device(); return; }

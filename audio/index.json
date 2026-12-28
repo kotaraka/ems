@@ -96,5 +96,113 @@
  ],
  "joint-shoulder": [
   "You are called to a gym for a man who fell on his left shoulder."
+ ],
+ "emt-cardiac-ppe": [
+  "BSI. My PPE is on."
+ ],
+ "emt-cardiac-safe": [
+  "Is my scene safe?"
+ ],
+ "emt-cardiac-approach": [
+  "I am approaching the patient."
+ ],
+ "emt-cardiac-responsive": [
+  "Hey, are you all right? Can you hear me?"
+ ],
+ "emt-cardiac-ems": [
+  "I have an unresponsive adult. I need more EMS here now. Call 911 now!"
+ ],
+ "emt-cardiac-aedget": [
+  "You, go get the AED and bring it back here."
+ ],
+ "emt-cardiac-swap": [
+  "Take over compressions, 30 to 2, while I set up the AED."
+ ],
+ "emt-cardiac-clear1": [
+  "Stop CPR! Clear the patient. I am clear!"
+ ],
+ "emt-cardiac-clear2": [
+  "Stay clear! I am clear! Shock!"
+ ],
+ "emt-cardiac-resumeask": [
+  "Resume CPR!"
+ ],
+ "emt-cardiac-check": [
+  "I am checking breathing and the carotid pulse together, for no more than 10 seconds."
+ ],
+ "emt-cardiac-cpr": [
+  "No pulse. I am starting compressions. One, two, three, four…"
+ ],
+ "emt-cardiac-power": [
+  "AED is on."
+ ],
+ "emt-cardiac-pads": [
+  "The chest is bare and dry. Pads are on."
+ ],
+ "emt-cardiac-analyze": [
+  "Analyzing."
+ ],
+ "emt-bvm-ppe": [
+  "BSI. My PPE is on."
+ ],
+ "emt-bvm-safe": [
+  "Is my scene safe?"
+ ],
+ "emt-bvm-askspine": [
+  "Is there any sign of injury?"
+ ],
+ "emt-bvm-approach": [
+  "I am approaching the patient."
+ ],
+ "emt-bvm-responsive": [
+  "Hey, are you all right? Can you hear me?"
+ ],
+ "emt-bvm-ems": [
+  "I have an unresponsive adult. I need advanced life support here."
+ ],
+ "emt-bvm-handoff": [
+  "Take over bagging, one breath every 5 to 6 seconds, while I connect the oxygen."
+ ],
+ "emt-bvm-open": [
+  "I am opening the airway with a head tilt and chin lift."
+ ],
+ "emt-bvm-reopen": [
+  "I am opening the airway again."
+ ],
+ "emt-bvm-insertcath": [
+  "I am inserting the catheter without suction. The control hole is open, and I go only as far as I can see."
+ ],
+ "emt-bvm-suction": [
+  "I am covering the hole and suctioning on the way out, in circles, for no more than 30 seconds. For a child I would stop at 10 seconds, for an infant at 5."
+ ],
+ "emt-bvm-check": [
+  "I am checking breathing and the carotid pulse together, for no more than 10 seconds."
+ ],
+ "emt-bvm-recheck": [
+  "I am rechecking the pulse, for no more than 10 seconds."
+ ],
+ "emt-bvm-prepcath": [
+  "I am connecting the tubing to the pump and a rigid catheter to the tubing."
+ ],
+ "emt-bvm-suctionon": [
+  "The suction unit is on."
+ ],
+ "emt-bvm-vactest": [
+  "I am pinching the tubing to check the vacuum. The gauge passes 300 millimeters of mercury."
+ ],
+ "emt-bvm-opasize": [
+  "I am measuring the oral airway from the corner of the mouth to the earlobe."
+ ],
+ "emt-bvm-opa": [
+  "I am inserting the oral airway until the flange rests on the lips."
+ ],
+ "emt-bvm-firstvent": [
+  "I am ventilating with the bag-valve mask, and I see the chest rise."
+ ],
+ "emt-bvm-ventminute": [
+  "One breath every 5 to 6 seconds. I know the volume is right because the chest rises and falls."
+ ],
+ "emt-bvm-oxygen": [
+  "The tank is open, the pressure is good and there is no leak. The tubing runs from the regulator to the bag, the reservoir is on, and the flow is at 15 liters per minute."
  ]
 }

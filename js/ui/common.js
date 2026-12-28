@@ -1,3 +1,4 @@
+import { SPOKEN, wordsOf } from '../clips.js';
 import { charge, loadCharge, stopCharge } from './sound.js';
 import { html, useState, useEffect, useRef } from '../../vendor/preact-htm.js';
 import { settings } from '../store.js';
@@ -37,12 +38,42 @@ export const spoken = (text) => Object.entries(SAY).reduce((t, [w, s]) => t.repl
 
 let turn = 0; // goes up whenever the voice is cut off
 let saying = null; // kept, or Chrome may drop it before it ends
-export async function speak(text, force = false, patient = false, wait = 0) {
+// What the EMT says, recorded. Loaded with the run, so it can start right at the tap.
+const words = {};
+export function loadWords(st) {
+  if (!SPOKEN.includes(st.META.id)) return;
+  for (const [text, name] of Object.entries(wordsOf(st))) {
+    if (words[text]) continue;
+    words[text] = `audio/${name}.mp3`;
+    fetch(words[text]).then((r) => { if (!r.ok) throw new Error(name); return r.blob(); }).then((b) => { words[text] = URL.createObjectURL(b); }).catch(() => {});
+  }
+}
+// Phones let the device voice speak later only if it has spoken at a tap before.
+let primed = false;
+function prime() {
+  if (primed || !('speechSynthesis' in window)) return;
+  primed = true;
+  const u = new SpeechSynthesisUtterance(' ');
+  u.volume = 0;
+  speechSynthesis.speak(u);
+}
+export function sayWords(text) {
+  if (!settings().voice || !words[text]) return;
+  playClips([words[text]], () => {}, () => {});
+}
+// first: the EMT's own words, before the answer.
+export async function speak(text, { force = false, patient = false, wait = 0, first = '' } = {}) {
   if (!settings().voice && !force) return;
   hush();
-  if (!('speechSynthesis' in window)) return;
   const mine = turn;
   const still = () => mine === turn;
+  if (words[first]) {
+    prime();
+    await new Promise((done) => { clip([words[first]], done, done); });
+    if (still()) await new Promise((done) => { setTimeout(done, 250); });
+    if (!still()) return;
+  }
+  if (!text || !('speechSynthesis' in window)) return;
   if (wait) await new Promise((done) => { setTimeout(done, wait); });
   if (!still()) return;
   // The AED says "Charging.", charges, and goes on.
@@ -72,6 +103,9 @@ export const hush = () => {
 // because phones only allow sound that starts right at the tap.
 export function playClips(urls, done, failed) {
   hush();
+  clip(urls, done, failed);
+}
+function clip(urls, done, failed) {
   const a = new Audio();
   player = a;
   let i = 0;

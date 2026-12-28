@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { clips } from '../js/clips.js';
+import { clips, wordsOf } from '../js/clips.js';
 import { Run } from '../js/engine.js';
 import { STATIONS } from '../js/stations/index.js';
 import { GRADE, pace, lights, PADS, FIT, TIES, SLING, cycles } from '../js/grade.js';
@@ -886,8 +886,13 @@ test('the manikin lights follow the Prestan bands', () => {
 });
 
 const top = new URL('../', import.meta.url);
-test('recordings are for the openings only', () => {
-  for (const n of Object.keys(clips(STATIONS))) assert.ok(n === 'ready' || STATIONS[n.split('-')[0]], n);
+test('recordings: the openings, and what the EMT says in cardiac and BVM', () => {
+  for (const n of Object.keys(clips(STATIONS))) assert.ok(n === 'ready' || STATIONS[n.split('-')[0]] || /^emt-(cardiac|bvm)-/.test(n), n);
+  for (const id of ['cardiac', 'bvm']) {
+    const words = wordsOf(STATIONS[id]);
+    for (const a of STATIONS[id].ACTIONS) if (a.say && a.id !== 'shock') assert.ok(words[a.say], a.say);
+    assert.ok(!words['Shock delivered.'], 'the AED says that');
+  }
 });
 
 test('a new version never reloads the page during a run', async () => {

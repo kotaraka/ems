@@ -143,7 +143,7 @@ export const ACTIONS = [
   A('nrb', 'kit', 'treat', 'Non-rebreather mask, 15 L/min', { no: 'This patient is not breathing. A mask does nothing.' }),
 
   A('power', 'aed', 'treat', 'Turn on the AED', { voice: 'AED', say: 'AED is on.', reply: 'Attach pads to the patient\u2019s bare chest.' }),
-  A('pads', 'aed', 'treat', 'Attach the pads', { skill: 'pads', voice: 'AED', say: 'The chest is bare and dry. Pads are on.', reply: 'Pads connected. Push Analyze.' }),
+  A('pads', 'aed', 'treat', 'Attach the pads', { skill: 'pads', sayLast: true, voice: 'AED', say: 'The chest is bare and dry. Pads are on.', reply: 'Pads connected. Push Analyze.' }),
   A('analyze', 'aed', 'treat', 'Press Analyze', { voice: 'AED', say: 'Analyzing.', reply: 'Analyzing heart rhythm. Shock advised. Charging. Stand clear.' }),
   A('padscloth', 'aed', 'treat', 'Attach the pads over the shirt', { no: 'Pads go on bare, dry skin. Cloth blocks the shock.', crit: 'C6' }),
   A('shock', 'aed', 'treat', 'Press the shock button', { voice: 'AED', say: 'Shock delivered.', reply: 'Shock delivered. Begin CPR.' }),

@@ -24,9 +24,12 @@ a, b = k.get_voice_style('af_heart'), k.get_voice_style('af_bella')
 voice = (a * .6 + b * .4).astype(a.dtype)
 
 SPOKEN = {'AED': 'A-E-D'}  # otherwise it can come out as one word
+# The EMT: a man's voice, with a short pause between sentences.
+EMT = k.get_voice_style('am_fenrir')
+EMT_SPOKEN = {'AED': 'A-E-D', 'BSI': 'B-S-I', 'PPE': 'P-P-E', 'EMS': 'E-M-S', 'CPR': 'C-P-R', '911': 'nine one one'}
 
-def spoken(t):
-    for x, y in SPOKEN.items():
+def spoken(t, words=SPOKEN):
+    for x, y in words.items():
         t = t.replace(x, y)
     return t
 
@@ -35,12 +38,13 @@ for name, paragraphs in texts.items():
     if old.get(name) == paragraphs and mp3.exists():
         continue
     parts = []
+    emt = name.startswith('emt-')
     # A question gets a moment for the answer.
-    for p in [q for t in paragraphs for q in re.split(r'(?<=\?) ', t)]:
-        x, rate = k.create(spoken(p), voice=voice, speed=1.18, lang='en-us')
+    for p in [q for t in paragraphs for q in re.split(r'(?<=[.!?]) ' if emt else r'(?<=\?) ', t)]:
+        x, rate = k.create(spoken(p, EMT_SPOKEN), voice=EMT, speed=1.12, lang='en-us') if emt else k.create(spoken(p), voice=voice, speed=1.18, lang='en-us')
         x = x.squeeze()
         loud = np.where(np.abs(x) > .01)[0]
-        parts += [x[max(0, loud[0] - int(.02 * rate)):loud[-1] + int(.06 * rate)], np.zeros(int(rate * (.8 if p.endswith('?') else .22)), dtype=np.float32)]
+        parts += [x[max(0, loud[0] - int(.02 * rate)):loud[-1] + int(.06 * rate)], np.zeros(int(rate * (.3 if emt else .8 if p.endswith('?') else .22)), dtype=np.float32)]
     wav = OUT / 'tmp.wav'
     sf.write(wav, np.concatenate(parts), rate)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-af', 'loudnorm=I=-17:TP=-2', '-ar', '24000', '-ac', '1', '-b:a', '48k', str(mp3)], check=True)

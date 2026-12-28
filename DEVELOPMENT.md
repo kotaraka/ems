@@ -92,7 +92,7 @@ List them in `sw.js` and raise the `CACHE` name, or they will be missing offline
 
 `js/version.js` compares the commit a tab started with to the newest `version.txt` and reloads on the start page or a station page, never during a run. The footer shows the commit the tab is running.
 
-Only the openings are recorded. Everything said during a run uses the voice of the device; `SAY` in `js/ui/common.js` respells words it reads wrong.
+The openings are recorded (a woman's voice), and so is what the EMT says in Cardiac and BVM (a man's voice, `emt-` files). In a hands-on step the words play as the screen opens, or at the end if the action has `sayLast`. All answers use the voice of the device; `SAY` in `js/ui/common.js` respells words it reads wrong.
 
 The site is served at https://ems.kotarak.net/. `CNAME` holds that name; do not delete it.
 
