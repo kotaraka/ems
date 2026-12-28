@@ -111,18 +111,26 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
   // A body part this station does not use answers with a line, not with a list.
   const choose = (t) => { setIdle(!TARGETS[t] && t !== null); setTarget(t === target || !TARGETS[t] ? null : t); };
   const flip = () => { run.view = run.view === 'back' ? 'patient' : 'back'; setTarget(null); redraw(); };
+  const skipStep = () => {
+    const view = run.view;
+    const res = run.skip();
+    if (res) after(res.id, res, view, true);
+  };
   const act = (id, input) => {
     if (id === 'roll' && run.acted.has('roll')) { flip(); return; }
     const view = run.view;
     const res = run.do(id, input);
     if (!res) return;
     if (res.kind === 'open') { setForm(res.action); return; }
+    after(id, res, view);
+  };
+  const after = (id, res, view, skipped = false) => {
     setForm(null);
     keep();
     setLast({ id, n: run.log.length, ...res });
     if (res.reply && res.kind !== 'order') speak(res.reply, false, !['Examiner', 'AED'].includes(res.who)); else if (mode === 'exam') speak(res.text ?? '');
     if (res.kind === 'ok') setHint(null);
-    if (run.view !== view) setTarget(null);
+    if (run.view !== view || skipped) setTarget(null);
     redraw();
     if (run.finished) { finish(); return; }
     if (mode === 'exam') {
@@ -130,7 +138,7 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
       return;
     }
     if (!run.current()) { setTimeout(finish, 1400); return; }
-    if (mode === 'learn' && res.got?.length) {
+    if (mode === 'learn' && !skipped && res.got?.length) {
       const { phase } = STEP[res.got[0]];
       const open = STEPS.some((s) => s.phase === phase && !run.isEarned(s.id));
       if (!open && st.RECALL[phase] && !recalled.current.has(phase)) {
@@ -151,6 +159,7 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
     <header class="bar">
       <button class="barbtn" onClick=${() => (mode === 'exam' ? setLeaving(true) : leave())} aria-label="Leave"><${Icon} name="close" /></button>
       <div class="bar-title"><strong>${wide ? META.name : META.bar ?? META.short}</strong><span>${MODE[mode].name}</span></div>
+      ${mode !== 'exam' && html`<button class="skipstep" onClick=${skipStep} disabled=${!run.current()}>Skip this step</button>`}
       ${points !== null && html`<p class="score"><strong>${points}</strong><span>of ${META.total}</span></p>`}
       ${mode !== 'learn' && html`<p class=${`clock ${mode === 'exam' && META.limit - run.clock < 120 ? 'low' : ''}`} aria-label="Clock">${clock(mode === 'exam' ? META.limit - run.clock : run.clock)}</p>`}
       <${VoiceButton} redraw=${redraw} />

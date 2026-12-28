@@ -176,6 +176,21 @@ export class Run {
     return this.#do(actionId, input);
   }
 
+  // Does the current step for you, however many actions it takes, and moves on.
+  // Practice counts it as missed. Returns the last action and its answer.
+  skip() {
+    const first = this.mode === 'exam' ? null : this.nextAction();
+    if (!first) return null;
+    if (this.mode === 'practice' && this.st.STEP[first.step]) this.missed.add(first.step);
+    let last = null;
+    for (let next = first; next?.step === first.step; next = this.nextAction()) {
+      const res = this.do(next.action.id, { skip: true });
+      last = { id: next.action.id, ...res };
+      if (res?.kind !== 'ok') break;
+    }
+    return last;
+  }
+
   // What it takes to come back to this exact point.
   snapshot() {
     return { sc: this.sc.id, mode: this.mode, seed: this.seed, calls: this.calls, clock: this.clock, view: this.view, missed: [...this.missed], points: this.points() };
@@ -368,7 +383,7 @@ export class Run {
       const got = this.#apply(actionId);
       this.missCount = 0;
       const reported = a.measure && !input.skip ? this.#reported(a, input) : null;
-      return { kind: 'ok', got, partial: got.length === 0 && useful.some((s) => !s.startsWith('@')), ...words, ...(reported && { say: reported }), ...(a.form && { say: input.text }) };
+      return { kind: 'ok', got, partial: got.length === 0 && useful.some((s) => !s.startsWith('@')), ...words, ...(reported && { say: reported }), ...(a.form && !input.skip && { say: input.text }) };
     }
     if (useful.length || (info && !this.isEarned(info))) {
       return this.#miss(cur, { kind: 'order', text: `Right step, wrong time. ${this.#nudge(cur)}` });

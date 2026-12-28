@@ -900,3 +900,22 @@ test('a new version never reloads the page during a run', async () => {
   for (const h of ['', '#/', '#/cardiac']) assert.ok(may(h), h);
   for (const h of ['#/cardiac/practice/any', '#/bvm/exam/apneic', '#/bvm/continue', '#/bvm/order']) assert.ok(!may(h), h);
 });
+
+test('Skip this step walks every station to the end, one step at a time', () => {
+  for (const st of Object.values(STATIONS)) for (const sc of st.SCENARIOS) for (const mode of ['learn', 'practice']) {
+    const run = new Run(st, sc.id, mode, 1);
+    let presses = 0;
+    while (run.current()) {
+      const { step } = run.nextAction();
+      const res = run.skip();
+      assert.equal(res.kind, 'ok', `${st.META.id} ${sc.id} ${step}: ${res.text}`);
+      assert.ok(run.isEarned(step), `${st.META.id} ${sc.id} ${step} is still open`);
+      if (mode === 'practice' && st.STEP[step]) assert.ok(run.missed.has(step), step);
+      presses += 1;
+      assert.ok(presses < 80);
+      if (presses === 5) assert.ok(Run.resume(st, run.snapshot()), `${st.META.id} ${sc.id}: resumes after a skip`);
+    }
+    assert.equal(run.points(), st.META.total, `${st.META.id} ${sc.id}`);
+  }
+  assert.equal(new Run(C, 'arrest', 'exam', 1).skip(), null);
+});
