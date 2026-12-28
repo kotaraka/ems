@@ -1,6 +1,6 @@
 // One attempt: briefing, the manikin, the examiner, and the skill sheet filling in.
 import { useEffect, useMemo, useReducer, useRef, useState } from '../../vendor/preact-htm.js';
-import { html, Icon, Modal, clock, speak, hush, playClips, useWide } from './common.js';
+import { html, Icon, Modal, clock, speak, hush, playClips, loadSaid, useWide } from './common.js';
 import { openingOf } from '../clips.js';
 import { Stage, Tools, toolsIn, findingsOf } from './stage.js';
 import { Order } from './order.js';
@@ -43,6 +43,7 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
     return new Run(st, id, mode);
   }, []);
   const [, redraw] = useReducer((n) => n + 1, 0);
+  useEffect(loadSaid, []);
   const [stage, setStage] = useState(back ? 'live' : 'brief'); // brief | live | done
   const [target, setTarget] = useState(null);
   const [idle, setIdle] = useState(false);

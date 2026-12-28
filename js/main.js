@@ -5,6 +5,7 @@ import { Station } from './ui/station.js';
 import { RunScreen, Resume } from './ui/run.js';
 import { openOf } from './store.js';
 import { Review, OrderDrills } from './ui/review.js';
+import { watchUpdates } from './version.js';
 import { STATIONS } from './stations/index.js';
 
 const read = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -31,4 +32,5 @@ function App() {
 }
 
 render(html`<${App} />`, document.getElementById('app'));
+watchUpdates();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -86,3 +86,9 @@ Write `js/stations/<id>.js` and `<id>-scenarios.js` with the same exports as the
 ## When files are added
 
 List them in `sw.js` and raise the `CACHE` name, or they will be missing offline.
+
+## Updates
+
+`js/version.js` compares the commit a tab started with to the newest `version.txt` and reloads on the start page or a station page, never during a run. The footer shows the commit the tab is running.
+
+Replies with a word that devices read wrong are recorded: add them to `SAID` in `js/clips.js`, set the sounds in `PHONEMES` in `tools/voice.py`, and record.

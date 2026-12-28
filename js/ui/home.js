@@ -1,3 +1,4 @@
+import { running } from '../version.js';
 import { useEffect, useState } from '../../vendor/preact-htm.js';
 import { html, Modal } from './common.js';
 import { manikinSvg } from '../art/body.js';
@@ -27,12 +28,11 @@ function Open({ st: { META } }) {
 }
 
 const VERSION = '0.5';
-// GitHub Pages writes the published commit into version.txt. A local copy has
-// only the template there, so it shows the version alone.
+// The commit this tab is running, not the newest one published. A local copy shows the version alone.
 function Credits() {
   const [commit, setCommit] = useState('');
   useEffect(() => {
-    fetch('version.txt').then((r) => r.text()).then((t) => setCommit(t.trim().match(/^[0-9a-f]{7}$/)?.[0] ?? '')).catch(() => {});
+    running.then(setCommit);
   }, []);
   return html`<div class="credits"><p>Special Thanks to Brookfield, CT EMS</p>
     <p>Free software under the <a href="https://github.com/kotaraka/ems/blob/main/LICENSE">GNU GPL v3</a>, provided as is, without warranty.</p>
