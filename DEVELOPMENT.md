@@ -17,6 +17,7 @@ npm test     # scoring and content tests (Node 20 or newer)
 | `js/art/body.js` | The manikin outline, tap regions, zoom boxes, and the middle line of each limb (`limbAt`) |
 | `js/grade.js` | Judges the hands-on skills: checks, suction, bagging, CPR, pads. Pure functions. All limits are in `LIMIT` at the top |
 | `js/ui/skills.js`, `live.js` | Screens for those skills |
+| `js/ui/suction.js`, `oral.js` | Suction (assemble, vacuum check, insert, suction) and the oral airway (measure, insert) |
 | `js/ui/limb.js` | Screens for one limb: tourniquet, splint, ties, position of function, sling, swathe |
 | `js/ui/measure.js` | Blood pressure gauge, pulse and respiration counting |
 | `js/ui/handoff.js` | The verbal report |
@@ -44,7 +45,10 @@ npm test     # scoring and content tests (Node 20 or newer)
 - Hands-on skills: an action with `skill` opens a screen, and `js/grade.js` decides which steps it earned. Practice keeps the right parts and asks for the rest again.
 - `chain` lets one button stand for two moments (clear for the analysis, clear for the shock). `WINDOWS` are time limits between two actions. `NEEDS` are checks that have to come first.
 - The state sheet gives these limits: 10 s for a check, 30 s of suction, 30 s to the first breath, 10 to 12 breaths, 2 volume errors, 10 s without compressions. It says only "immediately" or "timely" for compressions after the pulse check (we use 10 s), the shock (20 s) and compressions after the shock (10 s). Those three are ours.
-- Suction: the 2020 sheet fails over 30 seconds. The 2018 manual says 15. The app fails at 30 and warns at 15.
+- Suction: the 2020 sheet fails over 30 seconds. The 2018 manual says 15. The app fails at 30 and warns at 15. Children 10 and infants 5 seconds are the usual teaching, and the state protocol gives the same numbers for tube suctioning.
+- Vacuum check: the national EMT curriculum asks for 300 mmHg. The sheet has no point for it, so Learn and Practice require it (`@vacuum`) and Exam only leaves a remark. The lower pressures some protocols list (80 to 150) are settings for soft catheters, tubes and children.
+- The national curriculum moves the catheter side to side, many textbooks in circles. The app shows circles, on request.
+- Oral airway: measuring is its own action (`@opasize`) and shares the one point with inserting. Accepted for an adult: tip up and turned 180 degrees at the soft palate, sideways and turned 90, or tip down over a tongue depressor. The right size changes from run to run.
 - CPR length: 1 cycle in Learn, 2 in Practice, 5 in Exam. A tap cannot measure force, so depth is judged by how long the press lasts.
 
 - Bleeding, long bone and joint: `chain` moments can have `from` and `until`, so the same button is the check before the splint or the one after it. A scenario can move, reword or drop actions (`actions`), which is how the arm and the leg share one station.

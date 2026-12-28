@@ -283,7 +283,7 @@ export class Run {
     const { ACTION, STEP, SEQUENCE, FLOAT } = this.st;
     const a = ACTION[actionId];
     const cur = this.current();
-    const words = { say: this.say(actionId), reply: this.reply(actionId), who: this.who(actionId) };
+    const words = { say: input?.say ?? this.say(actionId), reply: this.reply(actionId), who: this.who(actionId) };
 
     if (a.free) {
       if (this.view === 'scene') return { kind: 'wait', text: 'Go to the patient first.' };
@@ -398,7 +398,7 @@ export class Run {
     const { codes } = META;
     const a = ACTION[actionId];
     const id = this.canonical(actionId);
-    const words = { say: this.say(actionId), reply: this.reply(actionId), who: this.who(actionId) };
+    const words = { say: input?.say ?? this.say(actionId), reply: this.reply(actionId), who: this.who(actionId) };
 
     if (this.acted.has(id) && id !== 'roll') {
       this.clock += 1;
@@ -521,6 +521,7 @@ export class Run {
     if (!has('transport')) this.#critical(codes.priority, 'You never set the priority.');
     if (codes.report && !has('report')) this.#critical(codes.report, 'You never gave a verbal report.');
     for (const [code, note] of this.st.finalCrits?.(this) ?? []) this.#critical(code, note);
+    this.notes.push(...(this.st.finalNotes?.(this) ?? []));
     if (this.points() < pass) this.#critical(codes.points, `You earned ${this.points()} points.`);
   }
 

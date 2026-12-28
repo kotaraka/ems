@@ -28,6 +28,11 @@ function cprLog({ n = 5, count = 30, rate = 110, press = 0.2, puffs = 2, puff = 
 const bagged = (n, every, squeeze = 1) => ({ breaths: Array.from({ length: n }, (_, i) => [5 + i * every, 5 + i * every + squeeze]) });
 const GOOD = {
   check: () => ({ secs: 7 }),
+  assemble: () => ({ joined: 2 }),
+  vacuum: () => ({ peak: 380 }),
+  insertopen: () => ({ covered: false }),
+  opasize: () => ({ mm: 90, need: 90 }),
+  opainsert: () => ({ way: 'up', turned: 1, say: 'Tip up, then turned.' }),
   suction: () => ({ secs: 9, clear: true }),
   firstBreaths: () => bagged(2, 3),
   minute: () => bagged(11, 5.5),
@@ -695,4 +700,64 @@ test('every hands-on ghost in Learn is a right answer', () => {
   for (const st of [X, L, J]) for (const sc of st.SCENARIOS) for (const a of st.ACTIONS) {
     if (a.skill && sc.actions?.[a.id] !== null) assert.ok(all(GRADE[a.skill](GOOD[a.skill](sc), a, sc)) || a.skill === 'ties', `${sc.id}: ${a.id}`);
   }
+});
+
+test('suction is one movement at a time', () => {
+  const run = new Run(B, 'apneic', 'practice', 1);
+  walk(run, { stopAt: 'prepcath' });
+  assert.equal(run.do('prepcath', { joined: 1 }).kind, 'wrong');
+  assert.deepEqual(act(run, 'prepcath').got, ['prepcath']);
+  assert.equal(act(run, 'vactest').kind, 'order', 'the pump is not on yet');
+  act(run, 'suctionon');
+  assert.equal(act(run, 'insertcath').kind, 'order', 'the vacuum comes first');
+  assert.match(run.do('vactest', { peak: 180 }).text, /180 mmHg/);
+  assert.equal(act(run, 'vactest').kind, 'ok');
+  assert.match(run.do('insertcath', { covered: true }).text, /thumb was on the control hole/);
+  assert.deepEqual(act(run, 'insertcath').got, ['insertcath']);
+  assert.deepEqual(act(run, 'suction').got, ['suction']);
+});
+
+test('an exam without the vacuum check still passes, with a remark', () => {
+  const r = twist(B, { vactest: null });
+  assert.equal(r.points, 16);
+  assert.ok(r.pass);
+  assert.ok(r.notes.some((n) => /did not check the vacuum/.test(n)));
+  assert.equal(twist(B, {}).notes.length, 0);
+});
+
+test('suctioning with the pump off does nothing in the exam', () => {
+  const run = new Run(B, 'apneic', 'exam', 1);
+  walk(run, { stopAt: 'suction', skip: ['suctionon', 'vactest'] });
+  const r = act(run, 'suction');
+  assert.equal(r.kind, 'note');
+  assert.match(r.text, /pump is off/);
+  act(run, 'suctionon');
+  assert.deepEqual(act(run, 'suction').got, ['suction']);
+});
+
+test('oral airway: measured first, and past the tongue', () => {
+  const run = new Run(B, 'apneic', 'practice', 1);
+  walk(run, { stopAt: '@opasize' });
+  assert.equal(act(run, 'opa').kind, 'order');
+  assert.equal(run.do('opasize', { mm: 110, need: 90 }).crit, 'B9');
+  assert.match(run.do('opasize', { mm: 80, need: 90 }).text, /too short/);
+  const m = act(run, 'opasize');
+  assert.equal(m.kind, 'ok');
+  assert.ok(m.partial, 'measuring is half of the point');
+  for (const [input, words] of [[{ way: 'down', turned: null }, /pushes the tongue back/], [{ way: 'up', turned: null }, /never turned/], [{ way: 'up', turned: 0 }, /before it was in/], [{ way: 'side', turned: 2 }, /only after/]]) {
+    assert.match(run.do('opa', input).text, words);
+  }
+  const r = run.do('opa', { way: 'side', turned: 1, say: 'Sideways.' });
+  assert.deepEqual([r.got, r.say], [['opa'], 'Sideways.']);
+  assert.ok(all(GRADE.opainsert({ way: 'blade', turned: null })));
+});
+
+test('oral airway in the exam: no size, no airway; the wrong size costs it', () => {
+  const run = new Run(B, 'apneic', 'exam', 1);
+  walk(run, { stopAt: '@opasize' });
+  assert.match(act(run, 'opa').text, /Which size/);
+  assert.deepEqual(codes(twist(B, { opasize: { mm: 110, need: 90 } })), ['B9']);
+  const short = twist(B, { opasize: { mm: 80, need: 90 } });
+  assert.deepEqual([short.points, codes(short)], [15, []]);
+  assert.equal(twist(B, { opa: { way: 'down', turned: null } }).points, 15);
 });

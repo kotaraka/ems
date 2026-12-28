@@ -253,6 +253,7 @@ function Exchange({ run, last, mode }) {
     ${good && last.say && html`<div class="you"><span class="who">You say</span>
       ${hide ? html`<button class="reveal" onClick=${() => setShown(true)}>Say it out loud, then tap to check</button>` : html`<p>${last.say}</p>`}</div>`}
     ${good && html`<div class="ex"><span class="who">${last.who}</span><p>${last.reply}</p></div>`}
+    ${last.kind === 'ok' && mode !== 'exam' && ACTION[last.id].note && html`<p class="aside">${ACTION[last.id].note}</p>`}
     ${last.kind === 'again' && html`<p class="aside">You already have this one.</p>`}
     ${last.kind === 'extra' && html`<p class="aside">${ACTION[last.id].aside ?? run.st.EXTRA}</p>`}
     ${last.kind === 'note' && html`<div class="ex"><span class="who">${ACTION[last.id].label}</span><p>${last.text}</p></div>`}

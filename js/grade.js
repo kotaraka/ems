@@ -37,6 +37,34 @@ export function check({ secs }, { crit }) {
   return { earn: true };
 }
 
+// National EMT curriculum: a working unit makes 300 mmHg. Tested with the tubing blocked.
+export const VACUUM = 300;
+export function assemble({ joined }) {
+  return joined === 2 ? { earn: true } : { earn: [], fix: 'A connection is still loose. The unit would pull air instead of vomit.' };
+}
+export function vacuum({ peak }) {
+  if (peak > VACUUM) return { earn: true };
+  return { earn: [], fix: `The gauge only reached ${peak} mmHg. Keep the tubing pinched until it passes 300.`, retry: true, reply: `The gauge reached ${peak}, then fell back.` };
+}
+export function insertopen({ covered }) {
+  return covered ? { earn: [], fix: 'Your thumb was on the control hole, so the catheter was already suctioning on the way in. Lift the thumb first.', reply: 'The catheter is in the mouth.' } : { earn: true };
+}
+
+// Oral airways for adults. Length from the corner of the mouth to the earlobe.
+export const OPA_MM = [80, 90, 100, 110];
+export function opasize({ mm, need }) {
+  if (mm === need) return { earn: true };
+  if (mm > need) return { earn: [], fix: 'That airway is too long. The tip goes past the earlobe, and in the throat it can push the epiglottis shut.', crit: [['B9', 'The oral airway was too long.']], reply: 'Noted.' };
+  return { earn: [], fix: 'That airway is too short. The tip does not reach the earlobe, and in the mouth it can push the tongue back.', reply: 'Noted.' };
+}
+export function opainsert({ way, turned }) {
+  if (way === 'down') return { earn: [], fix: 'Tip down without a tongue depressor pushes the tongue back into the throat. Turn the airway on the way in, or hold the tongue down.', reply: 'Noted.' };
+  if (way === 'blade' || turned === 1) return { earn: true };
+  const fix = turned === null ? 'You never turned it, so the tip still points the wrong way and the tongue can fall back.'
+    : turned === 0 ? 'You turned it before it was in the mouth. Slide it in to the soft palate first, then turn.' : 'You turned it only after it was all the way in. Turn it when the tip reaches the soft palate.';
+  return { earn: [], fix, reply: 'Noted.' };
+}
+
 export function suction({ secs, clear }) {
   if (secs > LIMIT.suction) {
     return { earn: [], fix: `You suctioned for ${one(secs)} seconds. Over 30 fails the station, because the patient gets no air meanwhile.`, crit: [['B4', `You suctioned for ${one(secs)} seconds.`]] };
@@ -241,4 +269,4 @@ export function swathe({ y, under }) {
   return fix.length ? { earn: [], fix: fix.join(' '), reply: 'Noted.' } : { earn: true };
 }
 
-export const GRADE = { check, suction, firstBreaths, minute, cpr, pads, tourniquet, splintends, ties, position, sling, swathe };
+export const GRADE = { check, assemble, vacuum, insertopen, opasize, opainsert, suction, firstBreaths, minute, cpr, pads, tourniquet, splintends, ties, position, sling, swathe };
