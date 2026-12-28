@@ -50,3 +50,44 @@ export async function charge(still) {
   } catch { /* no sound */ }
 }
 export function stopCharge() { try { playing?.stop(); } catch { /* over */ } playing = null; }
+
+// The bag of a BVM (tools/bag.py): air rushes out for as long as you squeeze,
+// and the bag fills again when you let go.
+const bag = {};
+let air = null;
+export function loadBag() {
+  for (const n of ['in', 'out']) {
+    bag[n] ??= fetch(`sounds/bag-${n}.mp3`).then((r) => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); })
+      .then((d) => ready().decodeAudioData(d)).then((b) => { bag[n] = b; }).catch(() => { delete bag[n]; });
+  }
+}
+function play(buffer, loop) {
+  const s = audio.createBufferSource();
+  const g = audio.createGain();
+  s.buffer = buffer;
+  s.loop = loop;
+  s.connect(g).connect(audio.destination);
+  s.start();
+  return { s, g: g.gain, t: audio.currentTime };
+}
+export function bagIn() {
+  try {
+    ready();
+    if (air || !(bag.in instanceof AudioBuffer)) return;
+    air = play(bag.in, true);
+    air.g.setValueAtTime(0.0001, air.t);
+    air.g.linearRampToValueAtTime(1, air.t + 0.12);
+    air.g.linearRampToValueAtTime(0.7, air.t + 1);
+    air.g.linearRampToValueAtTime(0.3, air.t + 1.6); // hardly any air left
+  } catch { air = null; }
+}
+export function bagOut(refill = true) {
+  try {
+    if (!air) return;
+    air.g.cancelScheduledValues(audio.currentTime);
+    air.g.setTargetAtTime(0, audio.currentTime, 0.03);
+    air.s.stop(audio.currentTime + 0.2);
+    air = null;
+    if (refill && bag.out instanceof AudioBuffer) play(bag.out, false);
+  } catch { air = null; }
+}

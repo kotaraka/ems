@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from '../../vendor/preact-htm.js';
 import { html, clock } from './common.js';
 import { Hold, ChestWall, useFrames, thump, now } from './live.js';
+import { loadBag, bagIn, bagOut } from './sound.js';
 import { cycles, setRate, pace, lights, LIMIT, PADS } from '../grade.js';
 import { manikinSvg } from '../art/body.js';
 import { LIMB_SKILLS, LIMB_TITLES } from './limb.js';
@@ -94,6 +95,7 @@ function Cpr({ mode, what, onDone }) {
   const wall = useRef(null);
   const needle = useRef(null);
   const c = s.current;
+  useEffect(() => { if (!again) loadBag(); return () => bagOut(false); }, []);
   const cs = cycles(c);
   const cur = cs.at(-1);
   const count = cur?.presses.length ?? 0;
@@ -147,8 +149,8 @@ function Cpr({ mode, what, onDone }) {
     <div class=${`cprbtns ${again ? 'one' : ''}`}>
       <${Hold} big label="Compress" hint="space bar" onDown=${(x) => { c.down = x; c.clicked = false; thump(80, 0.07, 0.3); }}
         onUp=${(x) => { if (c.over || !c.down) return; click(x); c.presses.push([c.down, x]); c.down = 0; check(); }} />
-      ${!again && html`<${Hold} label="Squeeze bag" hint="B key" code="KeyB" onDown=${(x) => { c.sq = x; }}
-        onUp=${(x) => { if (c.over || !c.sq) return; if (x - c.sq > 0.08 && c.presses.length) c.breaths.push([c.sq, x]); c.sq = 0; check(); }} />`}
+      ${!again && html`<${Hold} label="Squeeze bag" hint="B key" code="KeyB" onDown=${(x) => { c.sq = x; bagIn(); }}
+        onUp=${(x) => { bagOut(); if (c.over || !c.sq) return; if (x - c.sq > 0.08 && c.presses.length) c.breaths.push([c.sq, x]); c.sq = 0; check(); }} />`}
     </div>`;
 }
 
