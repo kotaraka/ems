@@ -16,15 +16,15 @@ function Assemble({ mode, onDone }) {
   const tube = `M${x1} 45C178 45 148 134 214 126`;
   const gap = (x, y, on, set, name) => !on && html`<g class=${`gap ${mode === 'learn' ? 'hot' : ''}`} role="button" tabindex="0" aria-label=${`Connect the ${name}`}
     onClick=${() => { set(true); thump(200, 0.05, 0.25); }} onKeyDown=${(e) => { if (e.key === 'Enter') { set(true); } }}><circle cx=${x} cy=${y} r="21" class="reach" /><circle cx=${x} cy=${y} r="14" /></g>`;
-  return html`<p>${a && b ? 'The canister, the tubing and the rigid catheter are connected.' : 'Tap each loose connection to push it together.'}</p>
-    <svg class="kitart" viewBox="0 0 372 190" role="img" aria-label="A suction unit with canister, tubing and a rigid catheter">
+  return html`<p>${a && b ? 'The pump, the tubing and the rigid catheter are connected.' : 'Tap each loose connection to push it together.'}</p>
+    <svg class="kitart" viewBox="0 0 372 190" role="img" aria-label="A suction pump, tubing and a rigid catheter">
       <rect class="box" x="12" y="98" width="110" height="76" rx="8" /><rect class="box" x="32" y="32" width="58" height="68" rx="9" /><rect class="lid" x="26" y="22" width="70" height="15" rx="5" />
       <path class="port" d="M96 45h14" /><circle class="box" cx="48" cy="136" r="17" /><path class="thin" d="M48 136l-9 9" /><rect class="box" x="82" y="126" width="24" height="20" rx="4" />
       <path class="t1" d=${tube} /><path class="t2" d=${tube} />
       <g style=${`transform:translateX(${x2}px)`} class="slidein"><path class="c1" d="M262 112Q318 96 330 44" /><path class="c2" d="M214 126L264 111" /><circle class="hole" cx="240" cy="118" r="6.5" /></g>
-      <text x="61" y="70" text-anchor="middle">Canister</text><text x="182" y="76">Tubing</text>
+      <text x="61" y="70" text-anchor="middle">Pump</text><text x="182" y="76">Tubing</text>
       <text x=${318 + x2 / 2} y="28" text-anchor="middle">Rigid tip</text><path class="lead" d=${`M${240 + x2} 126V150`} /><text x=${240 + x2} y="164" text-anchor="middle">Control hole</text>
-      ${gap(123, 45, a, setA, 'tubing to the canister')}${gap(226, 123, b, setB, 'catheter to the tubing')}</svg>
+      ${gap(123, 45, a, setA, 'tubing to the pump')}${gap(226, 123, b, setB, 'catheter to the tubing')}</svg>
     <div class="row"><button class="btn primary" onClick=${() => onDone({ joined: a + b })}>It is ready</button></div>`;
 }
 

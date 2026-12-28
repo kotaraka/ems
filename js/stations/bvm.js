@@ -36,7 +36,7 @@ export const STEPS = [
   { id: 'ems', phase: 'start', title: 'Request additional EMS', why: 'Call before your hands are busy. They will not be free again.' },
   { id: 'check', phase: 'start', title: 'Check breathing and pulse together', why: 'Eyes on the chest, fingers on the neck, 5 to 10 seconds. Over 10 is an automatic fail.', crit: 'B5' },
   { id: 'open', phase: 'clear', title: 'Open the airway', why: 'No injury here, so a head tilt and chin lift is right.' },
-  { id: 'prepcath', phase: 'clear', title: 'Prepare a rigid suction catheter', why: 'Tubing on the canister, rigid catheter on the tubing. Rigid, because vomit blocks a soft one.' },
+  { id: 'prepcath', phase: 'clear', title: 'Prepare a rigid suction catheter', why: 'Tubing on the pump, rigid catheter on the tubing. Rigid, because vomit blocks a soft one.' },
   { id: 'suctionon', phase: 'clear', title: 'Turn on the suction', why: 'A running pump is not proof that it pulls. The next thing you do is check the vacuum.' },
   { id: 'insertcath', phase: 'clear', title: 'Insert the catheter without suction', why: 'Thumb off the control hole, so nothing pulls on the way in. Go only as far as you can see, to the base of the tongue.' },
   { id: 'suction', phase: 'clear', title: 'Suction the mouth and throat', why: 'Cover the hole and come out in circles. Adult: aim for 15 seconds, and over 30 is an automatic fail. Child: 10 seconds at most. Infant: 5.', crit: 'B3' },
@@ -144,7 +144,7 @@ export const ACTIONS = [
   A('compress', 'chest', 'feel', 'Start chest compressions', { no: 'This patient has a pulse. Compressions are for a patient without one.', crit: 'B12' }),
   A('watch', 'chest', 'look', 'Check breathing alone first', { no: 'Breathing and pulse are one check, done together. Go to the neck and watch the chest from there.' }),
 
-  A('prepcath', 'kit', 'treat', 'Assemble the suction, rigid catheter', { bag: 'Suction', skill: 'assemble', say: 'I am connecting the tubing to the canister and a rigid catheter to the tubing.', reply: 'The suction is assembled.' }),
+  A('prepcath', 'kit', 'treat', 'Assemble the suction, rigid catheter', { bag: 'Suction', skill: 'assemble', say: 'I am connecting the tubing to the pump and a rigid catheter to the tubing.', reply: 'The suction is assembled.' }),
   A('softcath', 'kit', 'treat', 'Assemble the suction, soft catheter', { bag: 'Suction', no: 'A soft catheter clogs with vomit. Take the rigid one.' }),
   A('suctionon', 'kit', 'treat', 'Turn on the pump', { bag: 'Suction', say: 'The suction unit is on.', reply: 'You hear the pump running.' }),
   A('vactest', 'kit', 'treat', 'Check the vacuum', { bag: 'Suction', skill: 'vacuum', say: 'I am pinching the tubing to check the vacuum. The gauge passes 300 millimeters of mercury.', reply: 'The gauge passes 300. The unit pulls.', note: 'The sheet has no separate point for this check, but do it and say it. Children need less vacuum, often 80 to 120. Follow your protocol.' }),
