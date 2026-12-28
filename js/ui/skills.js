@@ -5,13 +5,14 @@ import { html } from './common.js';
 import { Hold, ChestWall, useFrames, thump, now } from './live.js';
 import { cycles, setRate, LIMIT, PADS } from '../grade.js';
 import { manikinSvg } from '../art/body.js';
+import { LIMB_SKILLS, LIMB_TITLES } from './limb.js';
 
 export const TITLES = {
-  check: 'Breathing and pulse', suction: 'Suction', firstBreaths: 'First breaths', minute: 'One full minute', cpr: 'CPR', pads: 'AED pads',
+  check: 'Breathing and pulse', suction: 'Suction', firstBreaths: 'First breaths', minute: 'One full minute', cpr: 'CPR', pads: 'AED pads', ...LIMB_TITLES,
 };
 
 export function Skill({ action, run, onDone }) {
-  const C = { check: Check, suction: Suction, firstBreaths: Breaths, minute: Breaths, cpr: Cpr, pads: Pads }[action.skill];
+  const C = { check: Check, suction: Suction, firstBreaths: Breaths, minute: Breaths, cpr: Cpr, pads: Pads, ...LIMB_SKILLS }[action.skill];
   return html`<div class="skill"><${C} run=${run} mode=${run.mode} what=${action.skill} onDone=${onDone} />
     ${run.mode !== 'exam' && html`<button class="btn quiet" onClick=${() => onDone({ skip: true })}>${run.mode === 'learn' ? 'Skip this part' : 'Skip, counts as missed'}</button>`}</div>`;
 }

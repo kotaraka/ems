@@ -10,13 +10,14 @@ npm test     # scoring and content tests (Node 20 or newer)
 | File | Holds |
 |---|---|
 | `js/stations/index.js` | The list of open stations. The home page and the router read it |
-| `js/stations/trauma.js`, `medical.js`, `bvm.js`, `cardiac.js` | A station: steps, critical criteria, recommended order, every action, the examiner's instructions |
+| `js/stations/trauma.js`, `medical.js`, `bvm.js`, `cardiac.js`, `bleeding.js`, `longbone.js`, `joint.js` | A station: steps, critical criteria, recommended order, every action, the examiner's instructions |
 | `js/stations/*-scenarios.js` | Its scenarios (setup, replies, what counts, what is dangerous) and Quick review questions |
 | `js/engine.js` | One attempt: what is due, what an action earns, critical criteria, the report. No DOM |
 | `js/store.js` | Progress in localStorage (`ems.v1`) and the review schedule (today, 1, 3, 7, 14 days) |
-| `js/art/body.js` | The manikin outline, tap regions, zoom boxes |
+| `js/art/body.js` | The manikin outline, tap regions, zoom boxes, and the middle line of each limb (`limbAt`) |
 | `js/grade.js` | Judges the hands-on skills: checks, suction, bagging, CPR, pads. Pure functions. All limits are in `LIMIT` at the top |
 | `js/ui/skills.js`, `live.js` | Screens for those skills |
+| `js/ui/limb.js` | Screens for one limb: tourniquet, splint, ties, position of function, sling, swathe |
 | `js/ui/measure.js` | Blood pressure gauge, pulse and respiration counting |
 | `js/ui/handoff.js` | The verbal report |
 | `js/ui/*` | Other screens (Preact with htm, in `vendor/`) |
@@ -46,6 +47,13 @@ npm test     # scoring and content tests (Node 20 or newer)
 - Suction: the 2020 sheet fails over 30 seconds. The 2018 manual says 15. The app fails at 30 and warns at 15.
 - CPR length: 1 cycle in Learn, 2 in Practice, 5 in Exam. A tap cannot measure force, so depth is judged by how long the press lasts.
 
+- Bleeding, long bone and joint: `chain` moments can have `from` and `until`, so the same button is the check before the splint or the one after it. A scenario can move, reword or drop actions (`actions`), which is how the arm and the leg share one station.
+- Distances on a limb are in manikin units, 12 to the inch. The outline is 5 feet 9 inches tall.
+- The tourniquet sits 2 to 3 inches above the wound and never on a joint (state protocols 4.10). From 1.5 inches it counts, and over 4.5 it counts with a remark. The sheet says only "timely", so the 60 seconds from direct pressure to a working tourniquet are ours. In Exam a tourniquet that does not hold can be done again while that time runs.
+- A dressing, more gauze, raising the limb or an artery point cost only time. The state manual has the examiner answer that the wound continues to bleed.
+- Long bone: the state manual allows the forearm or the lower leg, closed and straight, and rules out traction splints. The app teaches the position of function right after the splint goes on. The sheet lists it ninth, and any order counts.
+- Joint: the state manual fixes the shoulder, and a sling and swathe as the only material.
+
 ## Which scenarios
 
 Connecticut does not publish its exam scenarios. Its manual asks for a different mechanism and a different chief complaint on every test day, and follows the National Registry's method. The Registry's guide says:
@@ -61,7 +69,7 @@ Copy one in the station's scenario file and change it. The tests walk every scen
 
 ## Adding a station
 
-Write `js/stations/<id>.js` and `<id>-scenarios.js` with the same exports as the others, add it to `index.js`, and remove it from the "Coming next" lists in `js/ui/home.js`.
+Write `js/stations/<id>.js` and `<id>-scenarios.js` with the same exports as the others, add it to `index.js`, and it shows up on the home page. `META.random` puts it with the three that take turns as the fifth station.
 
 ## When files are added
 

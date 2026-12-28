@@ -16,6 +16,14 @@ You work on a manikin. The app plays the examiner: it reads the setup, answers w
 
 **Cardiac arrest and AED** runs CPR in real time: 30 compressions to 2 breaths, judged on rate, depth, recoil, volume and pauses. Then you place the pads, clear everyone twice, shock, and get compressions going again.
 
+The fifth station on exam day is one of these three:
+
+**Bleeding control and shock** starts with an artery that pressure does not stop. You choose the spot for the tourniquet, turn the rod until the bleeding ends, and then treat the shock. Three wounds: forearm, thigh, and just below the knee, where the usual spot would be on the joint.
+
+**Long bone immobilization** is a broken forearm or lower leg. You measure the splint, place the ties, and set the hand or foot in its position of function, with pulse, feeling and movement checked before and after.
+
+**Joint immobilization** is an injured shoulder. You place the sling and the swathe.
+
 Each station works at three levels:
 
 | Level | What happens |
@@ -25,8 +33,6 @@ Each station works at three levels:
 | **Exam** | No help, and the station's real time limit. You get the scored sheet, any automatic fails, and what you did out of order. |
 
 Two short drills go with each station: Quick review and Put it in order.
-
-The other stations (bleeding and shock, long bone, joint) are coming.
 
 ## Sources
 

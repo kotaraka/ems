@@ -11,8 +11,8 @@ import { GRADE } from './grade.js';
 
 export class Run {
   constructor(station, scenarioId, mode, seed = Math.floor(Math.random() * 1e9)) {
-    this.st = station;
     this.sc = station.SCENARIO[scenarioId];
+    this.st = fitted(station, this.sc);
     this.mode = mode;
     this.seed = seed;
     this.view = 'scene'; // scene | patient | back
@@ -22,6 +22,7 @@ export class Run {
     this.tried = new Map(); // measurements reported, right or wrong
     this.earned = new Map(); // step id -> clock when earned
     this.by = new Map(); // pool step id -> action that earned it
+    this.flawed = new Set(); // hands-on skills done, but done wrong
     this.voided = new Set(); // one-shot answers already given wrong
     this.missed = new Set(); // steps with at least one miss before they were earned
     this.missCount = 0; // misses since the last correct action
@@ -161,7 +162,7 @@ export class Run {
   // Shuffled once per run, so position in the list is never a clue.
   actionsFor(target) {
     const scene = this.view === 'scene';
-    const list = this.st.ACTIONS.filter((a) => a.target === target && !a.of
+    const list = this.st.ACTIONS.filter((a) => a.target === target && !a.of && (!a.seen || this.acted.has(a.seen))
       && (scene ? a.in !== 'patient' && a.in !== 'back' : a.in !== 'scene'));
     return shuffle(list, this.seed + hash(target));
   }
@@ -173,7 +174,7 @@ export class Run {
     // One button can stand for two moments, such as clearing before the
     // analysis and again before the shock.
     const { chain } = this.st.ACTION[actionId];
-    if (chain) return this.do(chain.find((c) => !this.acted.has(c)) ?? chain.at(-1), input);
+    if (chain) return this.do(this.#link(chain), input);
     this.#judgeWindows(actionId);
     const res = this.mode === 'exam' ? this.#exam(actionId, input) : this.#coach(actionId, input);
     if (res.kind === 'open') return res; // needs a reading, a report or a skill first
@@ -181,6 +182,19 @@ export class Run {
     this.log.push({ at: this.clock, action: actionId, ...res });
     if (this.mode === 'exam' && this.clock >= this.st.META.limit) this.finish('time');
     return res;
+  }
+
+  // Which moment of a chain this is. from and until tie a moment to another
+  // action: the pulse check before the splint and the one after it.
+  #link(chain) {
+    const { ACTION } = this.st;
+    const open = chain.filter((c) => (!ACTION[c].from || this.acted.has(ACTION[c].from)) && (!ACTION[c].until || !this.acted.has(ACTION[c].until)));
+    return open.find((c) => !this.acted.has(c)) ?? open.at(-1) ?? chain.at(-1);
+  }
+
+  // A fair thing to try, until the step it stands in for is done.
+  #soft(a) {
+    return a.soft && !(a.before && this.isEarned(a.before));
   }
 
   tick(seconds) {
@@ -195,15 +209,20 @@ export class Run {
   // Time limits between two actions, such as 30 seconds from suction to breath.
   #judgeWindows(id) {
     for (const w of this.st.WINDOWS ?? []) {
-      if (w.to !== id || !this.acted.has(w.from) || this.acted.has(id) || this.windowsSeen.has(w)) continue;
+      if (w.to !== id || this.acted.has(id)) continue;
+      this.#judge(w, this.stepsFor(id)[0]);
+    }
+  }
+
+  #judge(w, step) {
+    if (this.acted.has(w.from) && !this.windowsSeen.has(w)) {
       this.windowsSeen.add(w);
       const took = Math.round(this.clock - this.acted.get(w.from));
-      if (took <= w.max) continue;
+      if (took <= w.max) return;
       const text = `${w.what} took ${took} seconds. The limit is ${w.max}.`;
       if (this.mode === 'exam') this.#critical(w.code, text);
       else {
         this.warn = text;
-        const step = this.stepsFor(id)[0];
         if (this.st.STEP[step]) this.missed.add(step);
       }
     }
@@ -211,7 +230,7 @@ export class Run {
 
   // The limit running right now, for the countdown in Practice.
   window() {
-    const w = (this.st.WINDOWS ?? []).find((x) => this.acted.has(x.from) && !this.acted.has(x.to) && !this.windowsSeen.has(x));
+    const w = (this.st.WINDOWS ?? []).find((x) => this.acted.has(x.from) && !this.acted.has(x.to) && !this.isEarned(x.step) && !this.windowsSeen.has(x));
     return w && { label: w.label, left: w.max - (this.clock - this.acted.get(w.from)) };
   }
 
@@ -227,12 +246,14 @@ export class Run {
     for (const s of steps) {
       if (this.isEarned(s) || (only && !only.includes(s))) continue;
       const pool = this.poolOf(s);
-      if (pool || this.accept(s).some((alt) => alt.every((x) => this.acted.has(x)))) {
+      if (pool || this.accept(s).some((alt) => alt.every((x) => this.acted.has(x) && !this.flawed.has(x)))) {
         this.earned.set(s, this.clock);
         if (pool) this.by.set(s, id);
         got.push(s);
       }
     }
+    // Some limits run until the step is right, not until you start it.
+    for (const w of this.st.WINDOWS ?? []) if (got.includes(w.step)) this.#judge(w, w.step);
     if (id === 'approach') this.view = 'patient';
     if (id === 'roll') this.view = 'back';
     return got.filter((s) => !s.startsWith('@'));
@@ -299,7 +320,7 @@ export class Run {
       if (a.measure || a.form || a.skill) {
         if (!input) return { kind: 'open', action: a };
         if (a.skill && !input.skip) {
-          const g = GRADE[a.skill](input, a);
+          const g = GRADE[a.skill](input, a, this.sc);
           const open = useful.filter((s) => g.earn !== true && !g.earn.includes(s));
           if (open.length) {
             // Keep what was right, and leave the rest to do again.
@@ -322,7 +343,7 @@ export class Run {
     if (useful.length || (info && !this.isEarned(info))) {
       return this.#miss(cur, { kind: 'order', text: `Right step, wrong time. ${this.#nudge(cur)}` });
     }
-    if (a.soft || info) {
+    if (this.#soft(a) || info) {
       // A fair question or check that this patient does not need.
       if (cur.index < SEQUENCE.findIndex((g) => g.zone) && !info) {
         return this.#miss(cur, { kind: 'order', text: `Not yet. ${this.#nudge(cur)}` });
@@ -401,7 +422,7 @@ export class Run {
       this.clock += a.cost;
       return { kind: 'note', text: `The examiner asks: \u201cWhat are you treating?\u201d ${this.sc.findNote ?? 'You have not found that injury yet.'}` };
     }
-    if (useful.length || info || a.free || a.soft || (a.after && !this.sc.bad?.[actionId])) {
+    if (useful.length || info || a.free || this.#soft(a) || (a.after && !this.sc.bad?.[actionId])) {
       const need = this.#unmet(actionId);
       if (need?.block) return { kind: 'note', text: `The examiner says: \u201c${need.block}\u201d` };
       if ((a.measure || a.form || a.skill) && !input) return { kind: 'open', action: a };
@@ -411,10 +432,17 @@ export class Run {
         this.#critical(need.code ?? (need.danger && codes.danger), `${a.label}: ${need.why}`);
       }
       if (a.skill) {
-        const g = GRADE[a.skill](input, a);
+        const g = GRADE[a.skill](input, a, this.sc);
         for (const [code, note] of g.crit ?? []) this.#critical(code, note);
         if (g.fix) this.wrong.push({ at: this.clock, action: actionId, why: g.fix });
         if (g.note) this.notes.push(g.note);
+        if (g.retry) {
+          // You can see that it did not work, so you can do it again.
+          this.clock += a.cost;
+          return { kind: 'ok', got: [], ...words, reply: g.reply };
+        }
+        if (g.earn !== true && !g.earn.length) this.flawed.add(id);
+        if (g.reply) words.reply = g.reply;
         return { kind: 'ok', got: this.#apply(actionId, g.earn === true ? null : g.earn), ...words };
       }
       if (a.measure) {
@@ -519,7 +547,7 @@ export class Run {
       lines,
       late: this.#outOfOrder(),
       notes: [...new Set(this.notes)],
-      wrong: this.wrong,
+      wrong: this.wrong.filter((w, i, all) => all.findIndex((v) => v.why === w.why) === i), // each remark once
       transportAt: this.earned.get('transport'),
       time: this.clock,
       endReason: this.endReason,
@@ -542,6 +570,15 @@ export class Run {
     }
     return out;
   }
+}
+
+// A scenario can move an action to another body part, reword it, or drop it (null).
+function fitted(st, sc) {
+  if (!sc.actions) return st;
+  // Both moments of a chain follow their shared button.
+  const shared = ({ of }) => { const { target, label } = sc.actions[of] ?? {}; return target ? { target, label } : {}; };
+  const ACTIONS = st.ACTIONS.filter((a) => sc.actions[a.id] !== null).map((a) => ({ ...a, ...shared(a), ...sc.actions[a.id] }));
+  return { ...st, ACTIONS, ACTION: Object.fromEntries(ACTIONS.map((a) => [a.id, a])) };
 }
 
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);

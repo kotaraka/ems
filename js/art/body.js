@@ -64,6 +64,24 @@ export const ANCHOR = {
   armL: [326, 330], armR: [94, 330], legL: [250, 580], legR: [170, 580], upperback: [210, 226], lowerback: [210, 380],
 };
 
+// Down the middle of each limb: distance from the center line, height, half the width.
+const AXIS = {
+  arm: [[91, 190, 14], [97, 220, 15], [100, 256, 14], [106, 292, 13], [115, 330, 14], [124, 366, 13.5], [132, 398, 11.5], [138, 416, 12], [142, 438, 15.5], [145, 462, 15], [145, 484, 11], [146, 497, 8], [148, 550, 8]],
+  leg: [[44, 440, 39], [43, 480, 39], [42, 526, 35], [38, 574, 28], [37, 606, 23.5], [38, 636, 24], [38, 668, 27.5], [37, 706, 25.5], [35, 748, 18.5], [33, 786, 12.5], [33, 806, 11], [36, 826, 14], [38, 857, 16], [38, 900, 16]],
+};
+// The middle of a limb at a height, half its width there, and the direction across it.
+export function limbAt(limb, side, y) {
+  const ax = AXIS[limb];
+  const s = side === 'L' ? 1 : -1;
+  const v = Math.max(ax[0][1], Math.min(ax.at(-1)[1], y));
+  const i = Math.max(1, ax.findIndex((p) => p[1] >= v));
+  const [a, b] = [ax[i - 1], ax[i]];
+  const k = (v - a[1]) / (b[1] - a[1]);
+  const d = [s * (b[0] - a[0]), b[1] - a[1]];
+  const len = Math.hypot(...d);
+  return { x: C + s * (a[0] + (b[0] - a[0]) * k), y: v, w: a[2] + (b[2] - a[2]) * k, n: [(s * d[1]) / len, (-s * d[0]) / len] };
+}
+
 const DETAIL_FRONT = `
   <path d="M188 73h14M218 73h14"/><path d="M210 78v13q-3 4 -6 3"/><path d="M199 108h22"/>
   <path d="M150 172q32 -4 53 5M270 172q-32 -4 -53 5"/>
@@ -84,4 +102,14 @@ export function manikinSvg({ back = false } = {}) {
     .map(([id, d]) => `<path class="region" data-region="${id}" d="${d}"/>`).join('');
   return `<g class="mk-line">${all}</g><g class="mk-fill">${all}</g>
     <g class="mk-detail">${back ? DETAIL_BACK : DETAIL_FRONT}</g>${regions}`;
+}
+
+// The same outline from the waist up, with the left forearm across the chest.
+const BENT = [['M298 197L311 262L315 306', 30], ['M315 306L250 292L196 283', 26], ['M196 283L166 277', 21]];
+export function shoulderSvg() {
+  const parts = [side(ARM, 'R'), side(THUMB, 'R'), both(TORSO), both(HEAD)].map((d) => `<path d="${d}"/>`).join('');
+  const arm = (cls, extra) => `<g class="${cls}">${BENT.map(([d, w]) => `<path d="${d}" style="stroke-width:${w + extra}"/>`).join('')}</g>`;
+  return `<g class="mk-line">${parts}</g><g class="mk-fill">${parts}</g>
+    <g class="mk-detail"><path d="M188 73h14M218 73h14"/><path d="M210 78v13q-3 4 -6 3"/><path d="M199 108h22"/><path d="M150 172q32 -4 53 5M270 172q-32 -4 -53 5"/><path d="M141 232q16 20 43 17q18 -2 26 -10q8 8 26 10"/></g>
+    ${arm('bent-line', 6)}${arm('bent-fill', 0)}`;
 }

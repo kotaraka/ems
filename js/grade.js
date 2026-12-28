@@ -154,4 +154,91 @@ export function pads({ at }) {
   return { earn: [], fix, crit: [['C6', 'The pads were in the wrong place.']] };
 }
 
-export const GRADE = { check, suction, firstBreaths, minute, cpr, pads };
+// ---- tourniquet, splint and sling. Heights are in the manikin's own units. ----
+export const INCH = 12; // the outline is 5 feet 9 inches tall
+const JOINT = { arm: { elbow: [300, 330], wrist: [404, 430] }, leg: { knee: [598, 648], ankle: [790, 830] } };
+
+// Where a tourniquet sits. "Above" is toward the heart.
+export function tqSpot(y, { limb, wound }) {
+  const over = Object.keys(JOINT[limb]).find((j) => y >= JOINT[limb][j][0] - 4 && y <= JOINT[limb][j][1] + 4);
+  if (y >= wound - INCH * 0.5) return { at: 'below' };
+  if (over) return { at: 'joint', joint: over };
+  const inches = (wound - y) / INCH;
+  if (inches < 1.5) return { at: 'close' };
+  const between = Object.values(JOINT[limb]).some(([a, b]) => a > y && b < wound);
+  return { at: 'ok', inches, far: inches > 4.5 && !between };
+}
+
+export function tourniquet({ y, stopped }, _, sc) {
+  const spot = tqSpot(y, sc);
+  const bad = {
+    below: 'That is not above the wound. The tourniquet goes between the wound and the heart, or the artery keeps pumping.',
+    joint: `That is over the ${spot.joint}. Around a joint the bones shield the artery, so the bleeding does not stop. Move it just above the joint.`,
+    close: 'That is too close to the wound. Leave 2 to 3 inches.',
+  }[spot.at] ?? (!stopped && 'You locked the rod while the wound was still bleeding. Keep turning until it stops.');
+  if (bad) return { earn: [], fix: bad, retry: true, reply: 'The wound continues to bleed.' };
+  if (spot.far) return { earn: true, note: `You put the tourniquet about ${Math.round(spot.inches)} inches above the wound. It works, but Connecticut\u2019s protocol asks for 2 to 3.` };
+  return { earn: true };
+}
+
+// A splint has to reach past the joints it holds.
+export const FIT = {
+  arm: { top: [292, 344], bottom: [452, 560], ideal: [318, 512] },
+  leg: { top: [440, 574], bottom: [838, 900], ideal: [500, 872] },
+};
+export function splintends({ top, bottom }, _, { limb }) {
+  const f = FIT[limb];
+  const fix = [];
+  if (top > f.top[1]) fix.push(limb === 'arm' ? 'The splint is too short at the top. Start it at the elbow.' : 'The splint is too short at the top. It has to start well above the knee, or the knee can still bend.');
+  if (top < f.top[0]) fix.push(limb === 'arm' ? 'The splint runs past the elbow. A straight board cannot follow a bent elbow. Start it at the elbow; the sling holds the elbow later.' : 'The splint starts too high. It would press into the groin.');
+  if (bottom < f.bottom[0]) fix.push(limb === 'arm' ? 'The splint is too short at the bottom. It has to pass the wrist and support the hand.' : 'The splint is too short at the bottom. It has to reach past the heel, or the ankle can still move.');
+  return fix.length ? { earn: [], fix: fix.join(' '), reply: 'Noted.' } : { earn: true };
+}
+
+export const TIES = { arm: [342, 392, 446], leg: [556, 660, 745, 806] };
+export function ties({ ys }, _, { limb, injury }) {
+  const has = (a, b) => ys.some((y) => y >= a && y <= b);
+  const note = ys.some((y) => Math.abs(y - injury) < INCH) ? 'One tie sits right on the break. Keep them above and below it.' : undefined;
+  if (limb === 'arm') {
+    const high = has(326, injury - INCH);
+    const low = has(404, 505);
+    const fix = [!high && 'Nothing holds the splint between the elbow and the break.', !low && 'Nothing holds the wrist and hand, so the wrist can still move.'].filter(Boolean);
+    return fix.length ? { earn: [], fix: fix.join(' '), note, reply: 'Noted.' } : { earn: true, note };
+  }
+  const knee = has(440, 600);
+  const ankle = has(778, 862);
+  const fix = [!knee && 'No tie above the knee, so the knee can still bend.', !ankle && 'No tie at the ankle or foot, so the ankle can still move.'].filter(Boolean);
+  return { earn: [knee && 'above', ankle && 'below'].filter(Boolean), fix: fix.join(' '), note, ...(fix.length && { reply: 'Noted.' }) };
+}
+
+// Position of function: how the hand or foot rests by itself.
+export const REST = { wrist: [10, 40], curl: [0.22, 0.7], ankle: [80, 103] };
+export function position(input, _, { limb }) {
+  const inside = (k) => input[k] >= REST[k][0] && input[k] <= REST[k][1];
+  if (limb === 'leg') {
+    if (inside('ankle')) return { earn: true };
+    return { earn: [], fix: input.ankle > 90 ? 'The toes point down too far. Bring the foot to a right angle with the leg.' : 'The foot is bent up too far. Bring it to a right angle with the leg.', reply: 'Noted.' };
+  }
+  const fix = [];
+  if (!inside('wrist')) fix.push(input.wrist < REST.wrist[0] ? 'The wrist should be bent back a little, about 20 to 30 degrees.' : 'The wrist is bent back too far. About 20 to 30 degrees is right.');
+  if (!inside('curl')) fix.push(input.curl < REST.curl[0] ? 'The fingers should not be straight. Let them curl around a roll of gauze.' : 'That is a fist. Let the fingers curl loosely around a roll of gauze.');
+  return fix.length ? { earn: [], fix: fix.join(' '), reply: 'Noted.' } : { earn: true };
+}
+
+export const SLING = { elbow: [317, 310], knots: [[180, 150], [240, 150]], swathe: [214, 288] };
+export function sling({ point, knot }) {
+  const near = ([x, y], [a, b], r) => Math.hypot(x - a, y - b) <= r;
+  const fix = [];
+  if (!near(point, SLING.elbow, 32)) fix.push('The point of the triangle goes at the elbow, so that it can cradle it.');
+  if (!SLING.knots.some((k) => near(knot, k, 22))) fix.push('The knot goes at the side of the neck, not on the throat, the spine or the injured shoulder.');
+  return fix.length ? { earn: [], fix: fix.join(' '), reply: 'Noted.' } : { earn: true };
+}
+export function swathe({ y, under }) {
+  const fix = [];
+  if (y < SLING.swathe[0]) fix.push('That is over the injured shoulder itself. Put the swathe lower, across the upper arm.');
+  if (y > SLING.swathe[1]) fix.push('That holds only the forearm. The swathe has to press the upper arm against the chest.');
+  if (!under) fix.push('Leave the good arm free. The swathe goes under it, around the chest.');
+  return fix.length ? { earn: [], fix: fix.join(' '), reply: 'Noted.' } : { earn: true };
+}
+
+export const GRADE = { check, suction, firstBreaths, minute, cpr, pads, tourniquet, splintends, ties, position, sling, swathe };

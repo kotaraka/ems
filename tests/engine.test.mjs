@@ -2,12 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Run } from '../js/engine.js';
 import { STATIONS } from '../js/stations/index.js';
-import { GRADE, PADS, cycles } from '../js/grade.js';
+import { GRADE, PADS, FIT, TIES, SLING, cycles } from '../js/grade.js';
 
 const T = STATIONS.trauma;
 const M = STATIONS.medical;
 const B = STATIONS.bvm;
 const C = STATIONS.cardiac;
+const X = STATIONS.bleeding;
+const L = STATIONS.longbone;
+const J = STATIONS.joint;
 
 // A CPR log: cycles of compressions at a rate, then breaths.
 function cprLog({ n = 5, count = 30, rate = 110, press = 0.2, puffs = 2, puff = 1, gap = 1.2 } = {}) {
@@ -30,6 +33,12 @@ const GOOD = {
   minute: () => bagged(11, 5.5),
   cpr: () => cprLog(),
   pads: () => ({ at: PADS.map((p) => [p.x + 8, p.y - 6]) }),
+  tourniquet: (sc) => ({ y: sc.id === 'shin' ? 582 : sc.wound - 30, stopped: true }),
+  splintends: (sc) => ({ top: FIT[sc.limb].ideal[0], bottom: FIT[sc.limb].ideal[1] }),
+  ties: (sc) => ({ ys: TIES[sc.limb] }),
+  position: (sc) => (sc.limb === 'leg' ? { ankle: 92 } : { wrist: 25, curl: 0.45 }),
+  sling: () => ({ point: [312, 316], knot: [236, 152] }),
+  swathe: () => ({ y: 250, under: true }),
 };
 
 // What a careful candidate would measure and report.
@@ -38,7 +47,7 @@ function inputFor(run, action) {
   if (action.measure === 'bp') return { sys: sys + 4, dia: dia - 4 };
   if (action.measure === 'hr') return { value: hr + 4 };
   if (action.measure === 'rr') return { value: rr - 2 };
-  if (action.skill) return GOOD[action.skill]();
+  if (action.skill) return GOOD[action.skill](run.sc);
   if (action.form) return { wrong: [], text: 'My report.' };
   return undefined;
 }
@@ -64,9 +73,12 @@ const SHAPE = {
   medical: { scene: 6, primary: 9, transport: 1, history: 13, exam: 9, treat: 4 },
   bvm: { start: 4, clear: 5, breathe: 7 },
   cardiac: { start: 6, cpr: 6, aed: 5 },
+  bleeding: { stop: 3, shock: 4 },
+  longbone: { start: 3, splint: 6, after: 1 },
+  joint: { start: 3, splint: 5, after: 1 },
 };
 
-for (const st of [T, M, B, C]) {
+for (const st of Object.values(STATIONS)) {
   const { id } = st.META;
   const { total } = st.META;
   test(`${id}: ${total} points in the printed proportions`, () => {
@@ -96,8 +108,11 @@ for (const st of [T, M, B, C]) {
       assert.ok(!a.bag || st.BAGS.includes(a.bag), `${a.id}: ${a.bag}`);
     }
     assert.equal(new Set(st.ACTIONS.map((a) => a.id)).size, st.ACTIONS.length);
-    for (const x of [...Object.keys(st.NEEDS ?? {}), ...Object.values(st.NEEDS ?? {}).flat().map((n) => n.need), ...(st.WINDOWS ?? []).flatMap((w) => [w.from, w.to])]) assert.ok(st.ACTION[x], x);
+    for (const x of [...Object.keys(st.NEEDS ?? {}), ...Object.values(st.NEEDS ?? {}).flat().map((n) => n.need), ...(st.WINDOWS ?? []).flatMap((w) => [w.from, w.to ?? w.step])]) assert.ok(st.ACTION[x], x);
     for (const c of [...Object.values(st.META.codes), ...(st.WINDOWS ?? []).map((w) => w.code), ...st.STEPS.map((s) => s.crit).filter(Boolean), ...st.ACTIONS.map((a) => a.crit).filter(Boolean)]) assert.ok(st.CRITICALS[c], c);
+    for (const a of st.ACTIONS) for (const k of ['from', 'until', 'seen']) if (a[k]) assert.ok(st.ACTION[a[k]], `${a.id}: ${k}`);
+    for (const a of st.ACTIONS) if (a.before) assert.ok(st.STEP[a.before], a.id);
+    for (const sc of st.SCENARIOS) for (const x of Object.keys(sc.actions ?? {})) assert.ok(st.ACTION[x], `${sc.id}: ${x}`);
     for (const a of st.ACTIONS) { if (a.of) assert.ok(st.ACTION[a.of].chain.includes(a.id), a.id); if (a.skill) assert.ok(GRADE[a.skill], a.skill); }
     for (const p of Object.keys(st.RECALL)) assert.ok(st.ORDER_SETS.some((o) => o.id === st.RECALL[p]), p);
   });
@@ -155,7 +170,7 @@ for (const st of [T, M, B, C]) {
       const stops = st.SEQUENCE.map((g) => g.steps[0]);
       for (const mode of ['learn', 'practice', 'exam']) {
         for (const stop of [...stops, undefined]) {
-          for (const a of st.ACTIONS) {
+          for (const a of new Run(st, sc.id, mode, 3).st.ACTIONS) {
             const run = new Run(st, sc.id, mode, 3);
             walk(run, { stopAt: stop });
             const r = act(run, a.id);
@@ -541,5 +556,143 @@ test('no two scenarios of a station share a name or a threat', () => {
     assert.equal(st.SCENARIOS.length, 6);
     assert.equal(new Set(st.SCENARIOS.map((x) => x.name)).size, 6);
     assert.equal(new Set(st.SCENARIOS.map((x) => x.threat)).size, 6);
+  }
+});
+
+// ---- bleeding, long bone, joint ----
+const twistIn = (st, id, change, opts) => twist({ ...st, SCENARIOS: [st.SCENARIO[id]] }, change, opts);
+
+test('tourniquet: above the wound, off the joint, tight', () => {
+  const arm = X.SCENARIO.forearm; const shin = X.SCENARIO.shin;
+  const at = (sc, inches, stopped = true) => GRADE.tourniquet({ y: sc.wound - inches * 12, stopped }, null, sc);
+  assert.ok(all(at(arm, 2)) && all(at(arm, 3)));
+  assert.match(at(arm, 1).fix, /too close/);
+  assert.match(at(arm, -3).fix, /between the wound and the heart/);
+  assert.match(at(arm, 5.9).fix, /over the elbow/);
+  assert.match(at(arm, 2.5, false).fix, /still bleeding/);
+  assert.match(at(shin, 3).fix, /over the knee/);
+  assert.ok(all(at(shin, 6.5)) && !at(shin, 6.5).note, 'just above the knee is right for this wound');
+  assert.ok(all(at(X.SCENARIO.thigh, 2.5)) && !at(X.SCENARIO.thigh, 2.5).note);
+  assert.match(at(X.SCENARIO.thigh, 7).note, /asks for 2 to 3/);
+});
+
+test('bleeding control automatic fails', () => {
+  for (const { id } of X.SCENARIOS) assert.deepEqual(codes(twistIn(X, id, {})), []);
+  assert.deepEqual(codes(twist(X, { ppe: null })), ['A1']);
+  assert.deepEqual(codes(twist(X, { oxygen: null })), ['A2']);
+  assert.deepEqual(codes(twist(X, { tourniquet: null })), ['A3']);
+  assert.deepEqual(codes(twist(X, { transport: null })), ['A4']);
+  assert.deepEqual(codes(twist(X, {}, { wait: { tourniquet: 70 } })), ['A3']);
+  assert.deepEqual(codes(twist(X, {}, { wait: { tourniquet: 50 } })), []);
+  assert.deepEqual(codes(twist(X, { position: null, warm: null })), [], 'five points still pass');
+  assert.deepEqual(codes(twist(X, { position: null, warm: null, pressure: null })), ['A8']);
+});
+
+test('a tourniquet that does not hold can be done again, against the clock', () => {
+  const run = new Run(X, 'forearm', 'exam', 1);
+  walk(run, { stopAt: 'tourniquet' });
+  const bad = run.do('tourniquet', { y: 380, stopped: true });
+  assert.equal(bad.reply, 'The wound continues to bleed.');
+  assert.ok(!run.isEarned('tourniquet'));
+  run.tick(20);
+  assert.deepEqual(act(run, 'tourniquet').got, ['tourniquet']);
+  walk(run);
+  run.finish();
+  assert.deepEqual(codes(run.report()), []);
+  assert.equal(run.report().wrong.length, 1);
+});
+
+test('dressings and pressure points only cost time, until the bleeding has stopped', () => {
+  const run = new Run(X, 'thigh', 'practice', 1);
+  walk(run, { stopAt: 'tourniquet' });
+  const r = run.do('dressing');
+  assert.equal(r.kind, 'extra');
+  assert.equal(r.reply, 'The wound continues to bleed.');
+  assert.ok(!run.missed.has('tourniquet'));
+  assert.ok(!run.actionsFor('legR').some((a) => a.id === 'loosen'));
+  act(run, 'tourniquet');
+  assert.match(run.do('gauze').text, /already controlled/);
+  assert.ok(run.actionsFor('legR').some((a) => a.id === 'loosen'));
+  assert.equal(run.do('loosen').crit, 'A7');
+});
+
+test('long bone automatic fails, arm and leg', () => {
+  for (const id of ['forearm', 'lowerleg']) {
+    const t = (change) => codes(twistIn(L, id, change));
+    assert.deepEqual(t({}), [], id);
+    assert.deepEqual(t({ hold: null }), ['E1'], id);
+    assert.deepEqual(t({ position: null }), ['E4'], id);
+    assert.deepEqual(t({ feel1: null }), ['E5'], id);
+    assert.deepEqual(t({ move2: null }), ['E5'], id);
+    assert.deepEqual(t({ ties: { ys: [id === 'forearm' ? 340 : 660] } }), ['E3'], id);
+  }
+  assert.deepEqual(codes(twistIn(L, 'forearm', { sling: null })), ['E3']);
+  assert.deepEqual(codes(twistIn(L, 'forearm', { ppe: null, measure: null })), [], 'eight points still pass');
+});
+
+test('the examiner writes each remark once', () => {
+  const r = twistIn(L, 'forearm', { hold: null });
+  assert.equal(r.wrong.filter((w) => /Nobody is holding/.test(w.why)).length, 1);
+});
+
+test('each check of pulse, feeling and movement counts where it belongs', () => {
+  const run = new Run(L, 'forearm', 'exam', 1);
+  walk(run, { stopAt: 'before' });
+  act(run, 'pulse'); act(run, 'pulse');
+  assert.ok(run.acted.has('pulse1') && !run.acted.has('pulse2'), 'twice before the splint is still the first check');
+  walk(run, { skip: ['feel1', 'move1'], stopAt: 'after' });
+  act(run, 'feel');
+  assert.ok(run.acted.has('feel2') && !run.acted.has('feel1'), 'after the splint it is the second check');
+  run.finish();
+  assert.ok(codes(run.report()).includes('E5'));
+});
+
+test('splint length and ties hold both joints', () => {
+  const [arm, leg] = L.SCENARIOS;
+  assert.match(GRADE.splintends({ top: 360, bottom: 512 }, null, arm).fix, /elbow/);
+  assert.match(GRADE.splintends({ top: 240, bottom: 512 }, null, arm).fix, /past the elbow/);
+  assert.match(GRADE.splintends({ top: 318, bottom: 420 }, null, arm).fix, /wrist/);
+  assert.match(GRADE.splintends({ top: 640, bottom: 870 }, null, leg).fix, /knee/);
+  assert.match(GRADE.splintends({ top: 500, bottom: 800 }, null, leg).fix, /heel/);
+  assert.deepEqual(GRADE.ties({ ys: [560, 700] }, null, leg).earn, ['above']);
+  assert.match(GRADE.ties({ ys: [560, 700, 806] }, null, leg).note, /right on the break/);
+  assert.deepEqual(GRADE.position({ wrist: 0, curl: 0 }, null, arm).earn, []);
+  assert.ok(all(GRADE.position({ wrist: 20, curl: 0.4 }, null, arm)) && all(GRADE.position({ ankle: 90 }, null, leg)));
+  assert.match(GRADE.position({ ankle: 130 }, null, leg).fix, /point down/);
+});
+
+test('joint automatic fails', () => {
+  assert.deepEqual(codes(twist(J, {})), []);
+  assert.deepEqual(codes(twist(J, { hold: null })), ['D1']);
+  assert.deepEqual(codes(twist(J, { pulse1: null })), ['D4']);
+  assert.deepEqual(codes(twist(J, { pulse2: null })), ['D4']);
+  assert.deepEqual(codes(twist(J, { swathe: { y: 190, under: true } })), ['D3', 'D8']);
+  assert.deepEqual(codes(twist(J, { sling: { point: [200, 200], knot: [236, 150] } })), ['D3', 'D8']);
+  assert.deepEqual(codes(twist(J, { ppe: null, select: null })), [], 'seven points still pass');
+  const run = new Run(J, 'shoulder', 'exam', 1);
+  walk(run, { stopAt: 'before' });
+  run.do('reduce');
+  walk(run);
+  run.finish();
+  assert.deepEqual(codes(run.report()), ['D7']);
+});
+
+test('sling and swathe: where the point, the knot and the band go', () => {
+  assert.ok(all(GRADE.sling({ point: SLING.elbow, knot: SLING.knots[0] })));
+  assert.match(GRADE.sling({ point: SLING.elbow, knot: [210, 150] }).fix, /side of the neck/);
+  assert.match(GRADE.sling({ point: SLING.elbow, knot: [292, 185] }).fix, /side of the neck/);
+  assert.match(GRADE.swathe({ y: 250, under: false }).fix, /good arm free/);
+  assert.match(GRADE.swathe({ y: 305, under: true }).fix, /only the forearm/);
+});
+
+test('the leg patient is never asked about fingers', () => {
+  const { st } = new Run(L, 'lowerleg', 'exam', 1);
+  for (const a of st.ACTIONS) assert.doesNotMatch(`${a.label} ${a.say ?? ''} ${a.reply ?? ''} ${a.no ?? ''}`, /finger|wrist|hand still|\barm\b|elbow|sling|palm/i, a.id);
+  for (const a of st.ACTIONS.filter((x) => x.of)) assert.equal(a.target, st.ACTION[a.of].target, a.id);
+});
+
+test('every hands-on ghost in Learn is a right answer', () => {
+  for (const st of [X, L, J]) for (const sc of st.SCENARIOS) for (const a of st.ACTIONS) {
+    if (a.skill && sc.actions?.[a.id] !== null) assert.ok(all(GRADE[a.skill](GOOD[a.skill](sc), a, sc)) || a.skill === 'ties', `${sc.id}: ${a.id}`);
   }
 });

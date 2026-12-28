@@ -3,21 +3,17 @@ import { manikinSvg } from '../art/body.js';
 import { STATIONS } from '../stations/index.js';
 import { runs } from '../store.js';
 
-// Points and passing marks from the CT 2020 skill sheets.
-const RANDOM = [
-  { name: 'Bleeding control and shock', pts: 7, pass: 5 },
-  { name: 'Long bone immobilization', pts: 10, pass: 8 },
-  { name: 'Joint immobilization', pts: 9, pass: 7 },
-];
-const Row = ({ s }) => html`<li class="soon"><strong>${s.name}</strong><span>${s.pts} points, ${s.pass} to pass</span><em>Coming next</em></li>`;
+const all = Object.values(STATIONS);
+const CORE = all.filter((s) => !s.META.random);
+const RANDOM = all.filter((s) => s.META.random);
 
 function Open({ st: { META } }) {
-  const all = runs(META.id);
-  const exams = all.filter((r) => r.mode === 'exam');
+  const mine = runs(META.id);
+  const exams = mine.filter((r) => r.mode === 'exam');
   return html`<a class="open" href=${`#/${META.id}`}>
     <h2>${META.name}</h2><p>${META.blurb}</p>
     <p class="small">${META.total} points, ${META.pass} to pass, ${META.limit / 60} minutes.${exams.length > 0 ? ` Exams passed: ${exams.filter((r) => r.pass).length} of ${exams.length}.` : ''}</p>
-    <span class="btn primary">${all.length ? 'Continue' : 'Start'}</span></a>`;
+    <span class="btn primary">${mine.length ? 'Continue' : 'Start'}</span></a>`;
 }
 
 export function Home() {
@@ -27,9 +23,10 @@ export function Home() {
     <div class="cols">
       <section class="feature" aria-label="Ready to train">
         <svg class="manikin" viewBox="0 0 420 880" aria-hidden="true" dangerouslySetInnerHTML=${{ __html: manikinSvg() }}></svg>
-        <div class="opens">${Object.values(STATIONS).map((st) => html`<${Open} key=${st.META.id} st=${st} />`)}</div>
+        <div class="opens">${CORE.map((st) => html`<${Open} key=${st.META.id} st=${st} />`)}</div>
       </section>
-      <div class="rest"><h2>The fifth station is one of these, picked that day</h2><ul>${RANDOM.map((s) => html`<${Row} key=${s.name} s=${s} />`)}</ul></div>
+      <section class="fifth"><h2>The fifth station is one of these three, picked that day</h2>
+        <div class="opens">${RANDOM.map((st) => html`<${Open} key=${st.META.id} st=${st} />`)}</div></section>
     </div>
     <footer><p>A study aid built on the Connecticut OEMS 2020 skill sheets. Not affiliated with the state. It trains the sequence, the decisions and the words. Practice the hands-on part with a partner and real equipment, and follow your instructor and local protocols.</p></footer>
   </main>`;
