@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { clips } from '../js/clips.js';
 import { Run } from '../js/engine.js';
 import { STATIONS } from '../js/stations/index.js';
-import { GRADE, PADS, FIT, TIES, SLING, cycles } from '../js/grade.js';
+import { GRADE, pace, PADS, FIT, TIES, SLING, cycles } from '../js/grade.js';
 
 const T = STATIONS.trauma;
 const M = STATIONS.medical;
@@ -835,4 +835,15 @@ test('a slow moment inside a set is fine when the 30 come in time', () => {
   const g = GRADE.cpr(log);
   assert.ok(g.earn.includes('cprrate') && g.earn.includes('startcpr'), g.fix);
   assert.ok(!GRADE.cpr(cprLog({ rate: 85 })).earn.includes('cprrate'));
+});
+
+test('the live hint waits for a few slow presses', () => {
+  const at = (gaps) => { let t = 0; return [[0, 0.2], ...gaps.map((g) => { t += g; return [t, t + 0.2]; })]; };
+  const ok = Array(8).fill(0.55);
+  assert.equal(pace(at(ok)), 'ok');
+  assert.equal(pace(at([...ok, 1.4])), 'ok', 'one slow press');
+  assert.equal(pace(at([...ok, 0.8, 0.8])), 'ok', 'two');
+  assert.equal(pace(at([...ok, 0.8, 0.8, 0.8])), 'slow', 'three');
+  assert.equal(pace(at([...ok, 0.4, 0.4, 0.4])), 'fast');
+  assert.equal(pace(at([...Array(22).fill(0.55), 5])), 'slow', 'a set that is about to miss the average');
 });

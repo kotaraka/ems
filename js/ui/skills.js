@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from '../../vendor/preact-htm.js';
 import { html, clock } from './common.js';
 import { Hold, ChestWall, useFrames, thump, now } from './live.js';
-import { cycles, setRate, LIMIT, PADS } from '../grade.js';
+import { cycles, setRate, pace, LIMIT, PADS } from '../grade.js';
 import { manikinSvg } from '../art/body.js';
 import { LIMB_SKILLS, LIMB_TITLES } from './limb.js';
 import { SUCTION_SKILLS, SUCTION_TITLES } from './suction.js';
@@ -122,7 +122,7 @@ function Cpr({ mode, onDone }) {
   const r = recent.length >= 4 ? Math.round(setRate(cur.presses)) : null;
   const shallow = recent.filter(([a, b]) => b - a < LIMIT.press).length;
   const lean = recent.slice(1).filter((p, i) => p[0] - recent[i][1] < LIMIT.recoil).length;
-  const tip = r === null ? null : shallow > 2 ? 'Press deeper: hold a moment' : lean > 2 ? 'Let the chest come all the way up' : r < 100 ? 'Faster' : r > 120 ? 'Slower' : 'Good';
+  const tip = r === null ? null : shallow > 2 ? 'Press deeper: hold a moment' : lean > 2 ? 'Let the chest come all the way up' : { slow: 'Faster', fast: 'Slower', ok: 'Good' }[pace(cur.presses)];
   return html`<p>${mode === 'exam'
     ? 'Five rounds. Count for yourself.'
     : html`${mode === 'learn' ? 'One round' : 'Five rounds, about 2 minutes'}: 30 compressions, then 2 breaths. Press down, then let go completely.`}</p>

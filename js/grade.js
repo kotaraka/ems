@@ -145,6 +145,20 @@ export function cycles({ presses, breaths }) {
 
 export const setRate = (presses) => (presses.length < 2 ? 0 : (60 * (presses.length - 1)) / (presses.at(-1)[0] - presses[0][0]));
 
+// The live hint in a set. One slow press says nothing; three of the last five do.
+// Near the end the average decides, because that is what gets scored.
+export function pace(presses) {
+  const gaps = presses.slice(1).map((p, i) => p[0] - presses[i][0]).slice(-5);
+  const [lo, hi] = LIMIT.cpr;
+  const slow = gaps.filter((g) => g > 60 / lo).length;
+  const fast = gaps.filter((g) => g < 60 / hi).length;
+  const avg = Math.round(setRate(presses));
+  const late = presses.length >= 24;
+  if (slow >= 3 || (late && avg < lo)) return 'slow';
+  if (fast >= 3 || (late && avg > hi)) return 'fast';
+  return 'ok';
+}
+
 export function cpr(log) {
   const cs = cycles(log);
   const { share } = LIMIT;
