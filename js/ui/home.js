@@ -42,7 +42,7 @@ function Credits() {
 
 export function Home() {
   return html`<main class="home">
-    <header><h1>EMS Skills Trainer <span class="by">by Kotarak</span></h1>
+    <header><h1>EMS Skills Trainer <span class="by">by Kotarak (BETA)</span></h1>
       <p class="lede">Rehearse the Connecticut EMT psychomotor exam, one station at a time.</p></header>
     <div class="cols">
       <section class="feature" aria-label="Ready to train">
