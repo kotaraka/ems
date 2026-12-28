@@ -2,7 +2,7 @@
 
 Rehearse the Connecticut EMT psychomotor exam in your browser, one station at a time.
 
-**Open it: https://kotaraka.github.io/ems/**
+**Open it: https://ems.kotarak.net/**
 
 You work on a manikin. The app plays the examiner: it reads the setup, answers what you ask, and scores you on the state skill sheet. It runs on a phone or a computer, and it keeps working offline after the first visit. Progress stays in your browser.
 

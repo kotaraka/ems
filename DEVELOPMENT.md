@@ -93,3 +93,5 @@ List them in `sw.js` and raise the `CACHE` name, or they will be missing offline
 `js/version.js` compares the commit a tab started with to the newest `version.txt` and reloads on the start page or a station page, never during a run. The footer shows the commit the tab is running.
 
 Only the openings are recorded. Everything said during a run uses the voice of the device; `SAY` in `js/ui/common.js` respells words it reads wrong.
+
+The site is served at https://ems.kotarak.net/. `CNAME` holds that name; do not delete it.
