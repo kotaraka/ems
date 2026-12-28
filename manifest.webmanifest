@@ -1,0 +1,14 @@
+{
+  "name": "EMS Skills Trainer",
+  "short_name": "EMS Trainer",
+  "description": "Rehearse the Connecticut EMT psychomotor exam on a virtual manikin.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e6ecee",
+  "theme_color": "#1d2b35",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,264 @@
+// One attempt: briefing, the manikin, the examiner, and the skill sheet filling in.
+import { useEffect, useMemo, useReducer, useRef, useState } from '../../vendor/preact-htm.js';
+import { html, Icon, clock, speak, hush, useWide } from './common.js';
+import { Stage, Tools, toolsIn, findingsOf } from './stage.js';
+import { Order } from './order.js';
+import { Debrief } from './debrief.js';
+import { Run } from '../engine.js';
+import { META, PHASES, STEPS, STEP, ACTION, TARGETS, ORDER_SETS, INSTRUCTIONS, READY } from '../stations/trauma.js';
+import { SCENARIOS } from '../stations/trauma-scenarios.js';
+import { settings, setSetting, recordStep, recordRun } from '../store.js';
+
+const MODE = {
+  learn: { name: 'Learn', rules: ['The next step is always marked in yellow.', 'You still do every step yourself, and you see the words to say out loud.'] },
+  practice: { name: 'Practice', rules: ['You decide what comes next. Wrong picks are corrected right away.', 'Hints are there if you are stuck. Steps you miss come back in Quick review.'] },
+  exam: { name: 'Exam', rules: ['No hints and no corrections until the end.', 'Every action uses a few seconds of the clock, as it would on a real patient.'] },
+};
+// Learn stops after these phases and asks for them back from memory.
+const RECALL = { scene: 'scene', transport: 'primary', secondary: 'secondary' };
+
+export function RunScreen({ mode, scenario, leave, go }) {
+  const [round, again] = useReducer((n) => n + 1, 0);
+  return html`<${Attempt} key=${`${mode}-${scenario}-${round}`} mode=${mode} scenario=${scenario} leave=${leave} go=${go} again=${again} />`;
+}
+
+function Attempt({ mode, scenario, leave, go, again }) {
+  const run = useMemo(() => {
+    const id = scenario === 'any' ? SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)].id : scenario;
+    return new Run(id, mode);
+  }, []);
+  const [, redraw] = useReducer((n) => n + 1, 0);
+  const [stage, setStage] = useState('brief'); // brief | live | recall | done
+  const [target, setTarget] = useState(null);
+  const [last, setLast] = useState(null);
+  const [hint, setHint] = useState(null);
+  const [leaving, setLeaving] = useState(false);
+  const [ending, setEnding] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const [recall, setRecall] = useState(null);
+  const recalled = useRef(new Set());
+  const panel = useRef(null);
+  const wide = useWide();
+
+  const finish = () => {
+    run.finish();
+    hush();
+    const r = run.report();
+    if (mode !== 'learn') for (const l of r.lines) recordStep('trauma', l.id, mode === 'exam' ? l.ok : l.ok && !l.missed);
+    recordRun({ station: 'trauma', mode, scenario: run.sc.id, points: mode === 'exam' ? r.points : r.firstTry, pass: r.pass, crits: r.crits.map((c) => c.code) });
+    setStage('done');
+    scrollTo(0, 0);
+  };
+
+  // The clock runs only while you work.
+  useEffect(() => {
+    if (stage !== 'live' || mode === 'learn') return undefined;
+    let t = performance.now();
+    const id = setInterval(() => {
+      const n = performance.now();
+      if (!document.hidden) run.tick((n - t) / 1000);
+      t = n;
+      if (run.finished) finish(); else redraw();
+    }, 500);
+    return () => clearInterval(id);
+  }, [stage]);
+  useEffect(() => hush, []);
+  useEffect(() => { panel.current?.scrollTo({ top: 0 }); }, [last, target, hint]);
+
+  if (stage === 'done') return html`<${Debrief} run=${run} leave=${leave} again=${again} go=${go} />`;
+  if (stage === 'brief') {
+    return html`<${Briefing} run=${run} mode=${mode} leave=${leave} start=${() => { hush(); setStage('live'); scrollTo(0, 0); }} />`;
+  }
+
+  const guide = mode === 'learn' ? run.nextAction() : null;
+  // If the next step sits on the other side of the patient, point at nothing on the body.
+  const visible = (t) => run.targetsInView().includes(t);
+  const point = guide ? (visible(guide.action.target) ? guide.action.target : null) : hint?.target ?? null;
+  const pointAction = guide ? guide.action.id : hint?.action ?? null;
+
+  const choose = (t) => { setTarget(t === target ? null : t); };
+  const flip = () => { run.view = run.view === 'back' ? 'patient' : 'back'; setTarget(null); redraw(); };
+  const act = (id) => {
+    if (id === 'roll' && run.acted.has('roll')) { flip(); return; }
+    const view = run.view;
+    const res = run.do(id);
+    if (!res) return;
+    setLast({ id, n: run.log.length, ...res });
+    if (res.reply && res.kind !== 'order') speak(res.reply); else if (mode === 'exam') speak(res.text ?? '');
+    if (res.kind === 'ok') setHint(null);
+    if (run.view !== view) setTarget(null);
+    redraw();
+    if (run.finished) { finish(); return; }
+    if (mode === 'exam') return;
+    if (!run.current()) { setTimeout(finish, 1400); return; }
+    if (mode === 'learn' && res.got?.length) {
+      const phase = STEP[res.got[0]].phase;
+      const open = STEPS.some((s) => s.phase === phase && !run.isEarned(s.id));
+      if (!open && RECALL[phase] && !recalled.current.has(phase)) {
+        recalled.current.add(phase);
+        setRecall(ORDER_SETS.find((o) => o.id === RECALL[phase]));
+      }
+    }
+  };
+  const askHint = () => {
+    const lv = Math.min(3, (hint?.level ?? 0) + 1);
+    setHint({ level: lv, ...run.hint(lv) });
+    redraw();
+  };
+
+  const points = mode === 'exam' ? null : run.points();
+  const props = { run, target, point, onTarget: choose, wide };
+  return html`<div class=${`run mode-${mode} view-${run.view}`}>
+    <header class="bar">
+      <button class="barbtn" onClick=${() => (mode === 'exam' ? setLeaving(true) : leave())} aria-label="Leave"><${Icon} name="close" /></button>
+      <div class="bar-title"><strong>${wide ? 'Trauma assessment' : 'Trauma'}</strong><span>${MODE[mode].name}</span></div>
+      ${points !== null && html`<p class="score"><strong>${points}</strong><span>of ${META.total}</span></p>`}
+      ${mode !== 'learn' && html`<p class=${`clock ${mode === 'exam' && META.limit - run.clock < 120 ? 'low' : ''}`} aria-label="Clock">${clock(mode === 'exam' ? META.limit - run.clock : run.clock)}</p>`}
+      <${VoiceButton} redraw=${redraw} />
+      ${mode !== 'exam' && !wide && html`<button class="barbtn" onClick=${() => setSheet(true)} aria-label="Skill sheet"><${Icon} name="sheet" /></button>`}
+      ${mode === 'exam' && html`<button class="btn small" onClick=${() => setEnding(true)}>I am finished</button>`}
+    </header>
+    ${mode !== 'exam' && html`<${PhaseStrip} run=${run} />`}
+    <div class="run-body">
+      ${wide && mode !== 'exam' && html`<aside class="rail"><${Sheet} run=${run} mode=${mode} /></aside>`}
+      <section class="work" aria-label="Patient">
+        <${Stage} ...${props} onView=${flip} />
+        <${Tools} ...${props} />
+      </section>
+      <section class="panel" ref=${panel} aria-label="Examiner and actions">
+        ${guide && html`<${Coach} guide=${guide} run=${run} visible=${visible(guide.action.target)} />`}
+        ${(last || !guide) && html`<${Exchange} last=${last} mode=${mode} />`}
+        ${hint && html`<p class="hintbox" role="status">${hint.text}</p>`}
+        <${Actions} run=${run} target=${target} act=${act} pointAction=${pointAction} mode=${mode} />
+        ${mode === 'practice' && html`<div class="panel-foot">
+          <button class="btn" onClick=${askHint} disabled=${hint?.level === 3}>${hint ? 'More help' : 'Hint'}</button>
+          <label class="toggle"><input type="checkbox" checked=${settings().hideWords} onChange=${(e) => { setSetting('hideWords', e.target.checked); redraw(); }} /> Hide my words until I say them</label>
+        </div>`}
+      </section>
+    </div>
+    ${leaving && html`<${Ask} title="Leave the exam?" text="This attempt will not be scored." yes="Leave" no="Keep going" onYes=${leave} onNo=${() => setLeaving(false)} />`}
+    ${ending && html`<${Ask} title="Are you finished?" text="The examiner scores what you have done so far." yes="Score my exam" no="Keep going" onYes=${finish} onNo=${() => setEnding(false)} />`}
+    ${sheet && html`<${Modal} title="Skill sheet" close=${() => setSheet(false)}>
+      ${findingsOf(run).length > 0 && html`<h3>Found so far</h3><ul class="found">${findingsOf(run).map((m) => html`<li key=${m.id}><strong>${TARGETS[m.region].name}:</strong> ${m.text}</li>`)}</ul>`}
+      <${Sheet} run=${run} mode=${mode} /></${Modal}>`}
+    ${recall && html`<${Modal} title=${`From memory: ${recall.name.toLowerCase()}`}>
+      <p>You just did these. Put them back in order.</p>
+      <${Order} set=${recall} onDone=${() => setRecall(null)} onSkip=${() => setRecall(null)} doneLabel="Back to the patient" /></${Modal}>`}
+  </div>`;
+}
+
+function VoiceButton({ redraw }) {
+  const on = settings().voice;
+  return html`<button class="barbtn" aria-pressed=${on} aria-label=${on ? 'Turn the examiner\u2019s voice off' : 'Turn the examiner\u2019s voice on'}
+    title=${on ? 'Examiner\u2019s voice is on' : 'Examiner\u2019s voice is off'}
+    onClick=${() => { setSetting('voice', !on); if (on) hush(); redraw(); }}><${Icon} name=${on ? 'sound' : 'mute'} /></button>`;
+}
+
+function Briefing({ run, mode, leave, start }) {
+  const text = [...INSTRUCTIONS, run.sc.setup, READY];
+  return html`<main class="brief">
+    <button class="btn quiet" onClick=${leave}><${Icon} name="back" size=${20} /> Trauma station</button>
+    <h1>The examiner reads:</h1>
+    <blockquote>
+      ${INSTRUCTIONS.map((t) => html`<p key=${t}>${t}</p>`)}
+      <p class="call">${run.sc.setup}</p>
+      <p>${READY}</p>
+    </blockquote>
+    <div class="brief-go">
+      <button class="btn primary big" onClick=${start}>${mode === 'exam' ? 'Begin and start the clock' : 'Begin'}</button>
+      ${'speechSynthesis' in window && html`<button class="btn" onClick=${() => speak(text.join(' '), true)}><${Icon} name="sound" size=${20} /> Read it to me</button>`}
+    </div>
+    <div class="brief-mode"><h2>${MODE[mode].name}</h2><ul>${MODE[mode].rules.map((r) => html`<li key=${r}>${r}</li>`)}</ul></div>
+  </main>`;
+}
+
+function PhaseStrip({ run }) {
+  const cur = run.current();
+  const curPhase = cur ? STEP[cur.open[0]]?.phase ?? (cur.open[0] === '@approach' ? 'primary' : 'secondary') : null;
+  return html`<ol class="phases">${PHASES.map((p) => {
+    const all = STEPS.filter((s) => s.phase === p.id);
+    const got = all.filter((s) => run.isEarned(s.id)).length;
+    return html`<li key=${p.id} class=${`${p.id === curPhase ? 'now' : ''} ${got === all.length ? 'full' : ''}`} style=${`flex-grow:${Math.max(4, all.length)}`}>
+      <span class="fill" style=${`width:${(100 * got) / all.length}%`}></span><span class="pname">${p.short}</span><span class="pcount">${got}/${all.length}</span></li>`;
+  })}</ol>`;
+}
+
+// Earned lines are written in. In Practice the rest stay blank: that is the test.
+function Sheet({ run, mode }) {
+  const now = useRef(null);
+  const cur = run.current()?.open[0];
+  useEffect(() => { now.current?.scrollIntoView({ block: 'nearest' }); }, [cur]);
+  return html`<div class="sheet">${PHASES.map((p) => html`<section key=${p.id}><h3>${p.name}</h3><ol>
+    ${STEPS.filter((s) => s.phase === p.id).map((s) => {
+    const ok = run.isEarned(s.id);
+    const show = ok || mode === 'learn';
+    return html`<li key=${s.id} ref=${s.id === cur ? now : null} class=${`${ok ? 'ok' : ''} ${ok && run.missed.has(s.id) ? 'was-missed' : ''} ${s.id === cur && mode === 'learn' ? 'now' : ''}`}>
+      <span class="num">${STEP[s.id].n}</span><span class="line">${show ? s.title : html`<i class="blank" aria-label="Not done yet"></i>`}</span>
+      <span class="tick">${ok && html`<${Icon} name="check" size=${18} />`}</span></li>`;
+  })}</ol></section>`)}</div>`;
+}
+
+function Coach({ guide, run, visible }) {
+  const s = STEP[guide.step];
+  const where = TARGETS[guide.action.target].name;
+  const isTool = toolsIn(run.view).includes(guide.action.target);
+  return html`<div class="coach">
+    <h2>${s ? html`<span class="num">${s.n}</span> ${s.title}` : guide.action.label}</h2>
+    <p>${visible
+    ? html`${isTool ? 'Open' : 'Tap'} <strong>${where === 'Patient' ? 'the manikin' : where}</strong>, then choose <strong>${guide.action.label}</strong>.`
+    : 'Roll the patient back first.'}</p>
+  </div>`;
+}
+
+function Exchange({ last, mode }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => setShown(false), [last?.n]);
+  if (!last) {
+    return html`<div class="exchange empty"><p>${mode === 'exam' ? 'The examiner is waiting. The clock is running.' : 'The manikin is across the room. What do you do first?'}</p></div>`;
+  }
+  const hide = mode === 'practice' && settings().hideWords && !shown && last.kind === 'ok';
+  const good = last.kind === 'ok' || last.kind === 'again';
+  return html`<div class=${`exchange ${last.kind}`} key=${last.n} role="status">
+    ${good && last.say && html`<div class="you"><span class="who">You say</span>
+      ${hide ? html`<button class="reveal" onClick=${() => setShown(true)}>Say it out loud, then tap to check</button>` : html`<p>${last.say}</p>`}</div>`}
+    ${good && html`<div class="ex"><span class="who">Examiner</span><p>${last.reply}</p></div>`}
+    ${last.kind === 'again' && html`<p class="aside">You already have this one.</p>`}
+    ${last.kind === 'note' && html`<div class="ex"><span class="who">${ACTION[last.id].label}</span><p>${last.text}</p></div>`}
+    ${last.text && last.kind !== 'note' && html`<p class="fix">${last.text}</p>`}
+    ${last.crit && html`<p class="critline">On exam day this fails the station.</p>`}
+    ${mode !== 'exam' && last.got?.map((g) => html`<div class="got" key=${g}><strong><${Icon} name="check" size=${20} /> ${STEP[g].title}</strong><p>${STEP[g].why}</p></div>`)}
+    ${mode !== 'exam' && last.partial && html`<p class="aside">Good start. This point needs one more action.</p>`}
+  </div>`;
+}
+
+function Actions({ run, target, act, pointAction, mode }) {
+  if (!target) {
+    return html`<p class="prompt">${run.view === 'scene'
+      ? 'Use the tools below the manikin, or go to the patient.'
+      : 'Tap a body part, or use the tools below the manikin.'}</p>`;
+  }
+  const list = run.actionsFor(target);
+  const item = (a) => html`<li key=${a.id}><button class=${`action ${a.id === pointAction ? 'point' : ''} ${run.done(a.id) ? 'done' : ''}`} onClick=${() => act(a.id)}>
+    <${Icon} name=${a.verb} size=${24} /><span>${a.label}</span>${run.done(a.id) && html`<${Icon} name="check" size=${20} />`}</button></li>`;
+  const bags = [...new Set(list.map((a) => a.bag ?? ''))].sort((a, b) => BAG.indexOf(a) - BAG.indexOf(b));
+  const title = target === 'victim' ? 'Patient' : TARGETS[target].name;
+  return html`<div class="actions"><h2>${title}</h2>
+    ${bags.map((b) => html`<div key=${b}>${b && html`<h3>${b}</h3>`}<ul>${list.filter((a) => (a.bag ?? '') === b).map(item)}</ul></div>`)}
+  </div>`;
+}
+const BAG = ['', 'Airway', 'Breathing', 'Bleeding and wounds', 'Bones and shock'];
+
+export function Modal({ title, close, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const d = ref.current;
+    d.showModal();
+    return () => d.close();
+  }, []);
+  return html`<dialog ref=${ref} class="modal" onCancel=${(e) => { e.preventDefault(); close?.(); }}>
+    <header><h2>${title}</h2>${close && html`<button class="barbtn" onClick=${close} aria-label="Close"><${Icon} name="close" /></button>`}</header>
+    <div class="modal-body">${children}</div></dialog>`;
+}
+function Ask({ title, text, yes, no, onYes, onNo }) {
+  return html`<${Modal} title=${title} close=${onNo}><p>${text}</p><div class="row"><button class="btn primary" onClick=${onYes}>${yes}</button><button class="btn" onClick=${onNo}>${no}</button></div></${Modal}>`;
+}

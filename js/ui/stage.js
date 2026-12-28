@@ -1,0 +1,107 @@
+// The manikin in the middle of the room, and everything you can tap around it.
+import { useEffect, useMemo, useRef, useState } from '../../vendor/preact-htm.js';
+import { html, Icon, calm } from './common.js';
+import { manikinSvg, ZOOM, ANCHOR } from '../art/body.js';
+import { TARGETS } from '../stations/trauma.js';
+
+const TOOL_ICON = { examiner: 'examiner', look: 'look', talk: 'talk', partner: 'partner', radio: 'radio', kit: 'kit' };
+export const toolsIn = (view) => (view === 'scene' ? ['examiner', 'partner', 'radio', 'kit'] : ['look', 'talk', 'partner', 'radio', 'kit']);
+
+export function Tools({ run, target, point, onTarget }) {
+  return html`<nav class="tools" aria-label="Tools">
+    ${toolsIn(run.view).map((t) => html`<button key=${t} class=${`tool ${target === t ? 'on' : ''} ${point === t ? 'point' : ''}`}
+      aria-pressed=${target === t} onClick=${() => onTarget(t)}><${Icon} name=${TOOL_ICON[t]} size=${26} /><span>${TARGETS[t].name}</span></button>`)}
+  </nav>`;
+}
+
+export function Stage({ run, target, point, onTarget, onView, wide }) {
+  const far = run.view === 'scene';
+  const back = run.view === 'back';
+  const box = useRef(null);
+  const svg = useRef(null);
+  const now = useRef(ZOOM.all);
+  const [size, setSize] = useState([0, 0]);
+  const region = !far && ZOOM[target] && (TARGETS[target].view === 'back') === back ? target : null;
+  const art = useMemo(() => manikinSvg({ back }), [back]);
+
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => setSize([e.contentRect.width, e.contentRect.height]));
+    ro.observe(box.current);
+    return () => ro.disconnect();
+  }, []);
+
+  // Glide to the region instead of jumping, so you keep your bearings.
+  useEffect(() => {
+    const to = ZOOM[region ?? 'all'];
+    const from = now.current;
+    const set = (b) => { now.current = b; svg.current?.setAttribute('viewBox', b.map((v) => v.toFixed(1)).join(' ')); };
+    if (calm()) { set(to); return undefined; }
+    let raf; let t0;
+    const step = (t) => {
+      t0 ??= t;
+      const k = Math.min(1, (t - t0) / 300);
+      const e = 1 - (1 - k) ** 3;
+      set(from.map((v, i) => v + (to[i] - v) * e));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [region]);
+
+  const click = (e) => {
+    if (far) { onTarget('victim'); return; }
+    const r = e.target.closest?.('[data-region]');
+    if (r) onTarget(r.dataset.region);
+  };
+  const list = far ? [] : Object.keys(TARGETS).filter((t) => ZOOM[t] && TARGETS[t].view === (back ? 'back' : 'patient'));
+
+  return html`<div class=${`stage ${far ? 'far' : ''}`} ref=${box} data-focus=${region ?? ''} data-point=${point ?? ''}>
+    <div class="sr-list">${list.map((t) => html`<button key=${t} onClick=${() => onTarget(t)}>${TARGETS[t].name}</button>`)}</div>
+    <svg ref=${svg} class="manikin" viewBox="0 0 420 880" onClick=${click} role="img"
+      aria-label=${back ? 'The manikin, seen from the back' : 'The manikin, seen from the front'}
+      dangerouslySetInnerHTML=${{ __html: art }}></svg>
+    ${far && html`<button class=${`approach ${point === 'victim' ? 'point' : ''}`} onClick=${() => onTarget('victim')}>Go to the patient</button>`}
+    ${!region && html`<${Findings} run=${run} size=${size} back=${back} wide=${wide} />`}
+    ${run.acted.has('vitals') && !region && html`<dl class="monitor">
+      <div><dt>BP</dt><dd>${run.sc.vitals.bp}</dd></div>
+      <div><dt>Pulse</dt><dd>${run.sc.vitals.hr}</dd></div>
+      <div><dt>Resp</dt><dd>${run.sc.vitals.rr}</dd></div></dl>`}
+    ${!far && html`<div class="stage-btns">
+      ${region && html`<button class="mini" onClick=${() => onTarget(null)}><${Icon} name="zoomout" size=${20} /> Whole body</button>`}
+      ${run.acted.has('roll') && html`<button class="mini" onClick=${onView}><${Icon} name="turn" size=${20} /> ${back ? 'Roll back' : 'See the back'}</button>`}
+    </div>`}
+    ${!region && !back && !far && wide && html`<p class="sides"><span>Patient\u2019s right</span><span>Patient\u2019s left</span></p>`}
+  </div>`;
+}
+
+// What you have found so far. A treated injury replaces the untreated one.
+export function findingsOf(run) {
+  const marks = run.sc.marks;
+  const hidden = new Set(Object.keys(marks).filter((k) => run.acted.has(k)).flatMap((k) => marks[k].over ?? []));
+  return Object.keys(marks).filter((k) => run.acted.has(k) && !hidden.has(k)).map((k) => ({ id: k, ...marks[k] }));
+}
+
+function Findings({ run, size: [w, h], back, wide }) {
+  if (back || !w) return null;
+  const scale = Math.min(w / 420, h / 880);
+  const ox = (w - 420 * scale) / 2;
+  const oy = (h - 880 * scale) / 2;
+  const items = findingsOf(run).map((m) => ({ ...m, x: ox + ANCHOR[m.region][0] * scale, y: oy + ANCHOR[m.region][1] * scale }));
+  if (!wide) return html`${items.map((m) => html`<span key=${m.id} class="pin" style=${`left:${m.x}px;top:${m.y}px`}></span>`)}`;
+  const side = { left: [], right: [] };
+  for (const m of [...items].sort((a, b) => a.y - b.y)) {
+    const s = m.region.endsWith('R') ? 'left' : m.region.endsWith('L') ? 'right'
+      : side.left.length <= side.right.length ? 'left' : 'right';
+    side[s].push(m);
+  }
+  for (const s of ['left', 'right']) {
+    let min = s === 'left' && run.acted.has('vitals') ? 150 : 36;
+    for (const m of side[s]) { m.ly = Math.max(min, m.y); min = m.ly + 62; }
+  }
+  const gap = Math.max(120, ox - 4);
+  return html`<svg class="leaders" width=${w} height=${h} aria-hidden="true">
+      ${side.left.map((m) => html`<g key=${m.id}><path d=${`M${gap - 6} ${m.ly}L${m.x} ${m.y}`} /><circle cx=${m.x} cy=${m.y} r="4.500" /></g>`)}
+      ${side.right.map((m) => html`<g key=${m.id}><path d=${`M${w - gap + 6} ${m.ly}L${m.x} ${m.y}`} /><circle cx=${m.x} cy=${m.y} r="4.500" /></g>`)}
+    </svg>
+    ${['left', 'right'].map((s) => side[s].map((m) => html`<p key=${m.id} class=${`callout ${s}`} style=${`top:${m.ly}px;width:${gap - 24}px`}>${m.text}</p>`))}`;
+}
