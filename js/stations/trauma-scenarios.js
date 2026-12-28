@@ -8,9 +8,87 @@
 // must      life-threat care that has to happen at some point (G7)
 // rush      care Learn points at early: { step, after }
 // spineReq  spinal protection is indicated (G4)
+// odds      how often "Surprise me" picks it, 1 if left out
 // find      after this action the injury is known, so its care makes sense
 
 export const SCENARIOS = [
+  {
+    // Modeled on the sample in the National Registry's guide for examiners.
+    id: 'eject',
+    name: 'Thrown from a car',
+    odds: 2,
+    setup: 'You are called to a highway for a car that rolled over. It is early evening.',
+    threat: 'A flail chest, with shock',
+    lesson: 'Three or more ribs broken in two places make a loose section that moves the wrong way. Oxygen alone does not fix that, and taping the chest makes it worse. Help him breathe with the bag-valve mask, keep him flat and warm, and call for transport early.',
+    spineReq: true,
+    accept: { oxygen: [['bvm'], ['nrb']], ventilation: [['bvm']], chestinj: [['bvm']], wounds: [['splint']] },
+    rush: { step: 'chestinj', after: 'breathing' },
+    first: ['bvm', 'blanket'],
+    must: ['bvm', 'blanket'],
+    vitals: { bp: '78/54', hr: 138, rr: 28 },
+    find: { splint: 'legR' },
+    marks: {
+      breathing: { region: 'chest', text: 'Loose ribs, right chest' },
+      bvm: { region: 'chest', text: 'Breathing assisted', over: ['breathing'] },
+      pulse: { region: 'armL', text: 'Pulse 138, barely there' },
+      eyes: { region: 'head', text: 'Pupils slow, equal' },
+      legR: { region: 'legR', text: 'Bent, swollen lower leg' },
+      splint: { region: 'legR', text: 'Leg splinted', over: ['legR'] },
+    },
+    bad: {
+      tilt: { why: 'He was thrown from a car. A head tilt moves an injured neck, and his airway is already open.', crit: 'G12' },
+      jaw: { why: 'The airway is already open, and he gags. Keep holding the head in line.' },
+      opa: { why: 'He has a gag reflex. An oral airway would make him vomit.', crit: 'G12' },
+      npa: { why: 'He may have a skull fracture, and the airway is open without it.' },
+      ventok: { why: 'Look at the chest again. A loose section on the right sinks in when the rest rises, so he is not moving enough air.' },
+      chestclear: { why: 'Look at the chest again. A section on the right moves the wrong way.' },
+      seal: { why: 'There is no open wound. The ribs are broken under closed skin.' },
+      bulky: { why: 'Connecticut\u2019s protocol says not to splint a flail chest. Support his breathing instead.' },
+      dress: { why: 'The scrapes can wait. The broken leg is what still needs care.' },
+    },
+    say: {
+      impression: 'Man in his twenties, on his back, moaning, pale, breathing fast. He is critical.',
+      loc: 'Can you hear me? No answer, so I am checking for a response to pain.',
+      complaint: 'He cannot tell me. The apparent life threats are his breathing and shock.',
+      noadjunct: 'The airway is open and he has a gag reflex. No oral airway is indicated.',
+      bvm: 'I am assisting his breathing with a bag-valve mask at 15 liters, timed with his own breaths, because a section of the chest is loose.',
+      transport: 'High priority: flail chest and signs of shock. I am calling for immediate transport.',
+      sample: 'He cannot answer, so I am asking the witness: symptoms, allergies, medications, history, last meal, events.',
+      splint: 'I am splinting the right lower leg. Pulse, motor and sensation before and after.',
+    },
+    reply: {
+      safe: 'Police have closed the lane and the car is stable. Your scene is safe.',
+      moi: 'The car rolled over. The driver was thrown about 50 feet and is lying on the grass.',
+      patients: 'You have one patient. The car is empty.',
+      impression: 'You see a man in his twenties, on his back, moaning and breathing fast.',
+      loc: 'He does not answer you. He moans and pulls away when you pinch him. He responds to pain.',
+      complaint: 'He only moans. He is breathing fast and he looks pale.',
+      airwaycheck: 'Air is moving. The mouth is clear, and he gags when you touch the back of his throat.',
+      noadjunct: 'Agreed. The airway stays open.',
+      breathing: 'Rate 28, shallow and labored. A section of the right chest sinks in when the rest of the chest rises.',
+      nrb: 'Oxygen is flowing. He still breathes shallowly, and the loose section still moves the wrong way.',
+      bvm: 'Both sides rise better with each squeeze.',
+      reassure: 'He moans. Keep talking to him anyway.',
+      pulse: 'Radial pulse 138, barely there.',
+      skin: 'Pale, cool and moist.',
+      sweep: 'No major external bleeding. The right lower leg is bent.',
+      vitals: 'Blood pressure 78 over 54, pulse 138, respirations 28.',
+      sample: 'Nobody here knows him, and he wears no medical tag. The witness says he was driving fast and lost control.',
+      scalp: 'Scrapes on the forehead. No soft spots. Ears are clear.',
+      eyes: 'Equal, and slow to react.',
+      cspine: 'No deformity. He moans when you touch it, so precautions stay on.',
+      chestlook: 'The loose section on the right still moves the wrong way. No open wounds.',
+      chestfeel: 'Broken ribs move under your hand on the right.',
+      chestlisten: 'Clear on the left. Decreased on the right.',
+      abdomen: 'Soft.',
+      pelvis: 'Stable.',
+      legR: 'The right lower leg is bent and swollen, skin is closed. He pulls away from touch. Foot pulse is present.',
+      legL: 'No injury. He pulls away from touch. Foot pulse is present.',
+      armL: 'No injury. He pulls away from touch. Pulse is present.',
+      armR: 'No injury. He pulls away from touch. Pulse is present.',
+      splint: 'The leg is splinted. The foot pulse is unchanged.',
+    },
+  },
   {
     id: 'moto',
     name: 'Motorcycle crash',
@@ -68,8 +146,11 @@ export const SCENARIOS = [
     },
   },
   {
+    // The Registry's guide wants a patient who at least moans, so this one is
+    // harder than the exam. It is here to train the blocked airway.
     id: 'roof',
     name: 'Fall from a roof',
+    odds: 0.5,
     setup: 'You are called to a house under construction for a worker who fell from the roof.',
     threat: 'A blocked airway and failing breathing',
     lesson: 'He could not hold his own airway, and six shallow breaths a minute do not move enough air. A mask gives oxygen, but only a bag-valve mask breathes for him.',
@@ -269,10 +350,71 @@ export const SCENARIOS = [
   },
 ];
 
+SCENARIOS.push({
+  // Connecticut's exam manual describes how to stage a stab wound.
+  id: 'stab',
+  name: 'Stab wound',
+  setup: 'You are called to a parking lot for a man who was assaulted.',
+  threat: 'Bleeding inside the abdomen, and a second wound on his back',
+  lesson: 'A small hole in the belly with signs of shock means the bleeding is inside. Cover the wound, do not pack it, and go. Then look at the back: the second wound was under him the whole time.',
+  spineReq: false,
+  accept: { spine: [['spineno'], ['spinehold']], bleeding: [['sweep', 'pressure']] },
+  first: ['pressure', 'nrb', 'blanket'],
+  must: ['pressure', 'blanket'],
+  vitals: { bp: '92/60', hr: 126, rr: 26 },
+  find: { pressure: 'sweep', dress: 'backlow' },
+  marks: {
+    sweep: { region: 'belly', text: 'Stab wound, upper left' },
+    pressure: { region: 'belly', text: 'Wound covered', over: ['sweep'] },
+    abdomen: { region: 'belly', text: 'Wound covered, belly firm', over: ['sweep', 'pressure'] },
+    backlow: { region: 'lowerback', text: 'Second wound, lower back' },
+    dress: { region: 'lowerback', text: 'Back wound dressed', over: ['backlow'] },
+    pulse: { region: 'armL', text: 'Pulse 126, weak' },
+  },
+  bad: {
+    tilt: { why: 'He is talking, so his airway is already open.' },
+    collar: { why: 'This is a stab wound with no fall and no neck pain. A collar is not indicated and slows you down.' },
+    tourniquet: { why: 'A tourniquet works on limbs. This wound is in the abdomen.', crit: 'G12' },
+    seal: { why: 'The chest has no wound. Cover the belly with a dressing.' },
+    splint: { why: 'No broken bones. The threat is the bleeding inside.' },
+  },
+  say: {
+    spineno: 'This is a stab wound. He did not fall, has no neck pain, and moves his arms and legs. Spinal precautions are not indicated.',
+    impression: 'Man about 40, on his back, awake, pale and sweaty, holding his belly. He looks sick.',
+    pressure: 'I am covering the wound with a dressing and holding pressure. I am not packing it.',
+    transport: 'High priority: stab wound to the abdomen with signs of shock. I am calling for immediate transport.',
+    dress: 'I am dressing the second wound on his back and the cut on his hand.',
+  },
+  reply: {
+    safe: 'Police are here and the attacker is in custody. Your scene is safe.',
+    moi: 'He was stabbed with a knife about 5 inches long. He lowered himself to the ground.',
+    spineno: 'Reasonable. No fall, no neck pain.',
+    spinehold: 'Your partner is holding the head. With a stab wound, no fall and no neck pain, you could also say it is not indicated.',
+    impression: 'You see a man about 40, on his back, awake, pale and holding his belly.',
+    loc: 'He tells you his name is Luis. He is alert and restless.',
+    complaint: 'He says he was stabbed in the belly and that he feels cold.',
+    airwaycheck: 'He speaks in full sentences. The mouth is clear.',
+    breathing: 'Rate 26, a little shallow, equal chest rise. No wounds on the chest.',
+    pulse: 'Radial pulse 126, weak.',
+    skin: 'Pale, cool and sweaty.',
+    sweep: 'A small stab wound in the upper left abdomen, oozing slowly. Your glove comes back bloody from under his left side.',
+    pressure: 'The oozing slows. The belly feels firm.',
+    vitals: 'Blood pressure 92 over 60, pulse 126, respirations 26.',
+    sample: 'Belly pain and feeling cold. No allergies, no medications, healthy. Ate dinner an hour ago. An argument turned into a fight.',
+    abdomen: 'One wound, upper left, covered. The belly is firm and tender.',
+    armL: 'A shallow cut across the palm. Moves, feels, pulse present.',
+    backlow: 'A second stab wound in the left lower back, oozing slowly.',
+    dress: 'Both wounds are covered.',
+  },
+});
+
 export const SCENARIO = Object.fromEntries(SCENARIOS.map((s) => [s.id, s]));
 
 // Quick review: situations with one right move. f = the reply used as the question.
 export const DECIDE = [
+  { step: 'ventilation', sc: 'eject', f: 'breathing', right: 'bvm', wrong: ['nrb', 'seal', 'bulky'] },
+  { step: 'chestinj', sc: 'eject', text: 'A section of ribs moves the wrong way, and the patient breathes 28 shallow breaths a minute. What helps?', right: 'bvm', wrong: ['bulky', 'seal', 'nc'] },
+  { step: 'bleeding', sc: 'stab', f: 'sweep', right: 'pressure', wrong: ['tourniquet', 'seal', 'dress'] },
   { step: 'chestinj', sc: 'moto', f: 'breathing', right: 'seal', wrong: ['pressure', 'bvm', 'chestclear'] },
   { step: 'adjunct', sc: 'moto', f: 'airwaycheck', right: 'noadjunct', wrong: ['opa', 'npa', 'suction'] },
   { step: 'airway', sc: 'roof', f: 'airwaycheck', right: 'jaw', wrong: ['tilt', 'npa', 'nrb'] },

@@ -82,11 +82,13 @@ export function findingsOf(run) {
 }
 
 function Findings({ run, size: [w, h], back, wide }) {
-  if (back || !w) return null;
+  if (!w) return null;
   const scale = Math.min(w / 420, h / 880);
   const ox = (w - 420 * scale) / 2;
   const oy = (h - 880 * scale) / 2;
-  const items = findingsOf(run).map((m) => ({ ...m, x: ox + ANCHOR[m.region][0] * scale, y: oy + ANCHOR[m.region][1] * scale }));
+  // A wound on the back shows only when you see the back.
+  const here = findingsOf(run).filter((m) => (run.st.TARGETS[m.region].view === 'back') === back);
+  const items = here.map((m) => ({ ...m, x: ox + ANCHOR[m.region][0] * scale, y: oy + ANCHOR[m.region][1] * scale }));
   if (!wide) return html`${items.map((m) => html`<span key=${m.id} class="pin" style=${`left:${m.x}px;top:${m.y}px`}></span>`)}`;
   const rows = run.st.monitor(run).length;
   const side = { left: [], right: [] };

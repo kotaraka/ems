@@ -8,9 +8,9 @@ You work on a manikin. The app plays the examiner: it reads the setup, answers w
 
 ## Stations
 
-**Trauma assessment** has four scenarios, each with a different hidden life threat.
+**Trauma assessment** has six scenarios, each with a different hidden life threat.
 
-**Medical assessment** has four scenarios with different complaints. The patient answers your questions, you take the vital signs yourself (a pressure gauge you pump and release, a pulse and breaths you count), and you finish with a verbal report.
+**Medical assessment** has six scenarios with different complaints. The patient answers your questions, you take the vital signs yourself (a pressure gauge you pump and release, a pulse and breaths you count), and you finish with a verbal report.
 
 **Bag-valve mask ventilation** is about timing. You hold the pulse check, clear the mouth with suction, give the first breath inside 30 seconds, and bag at 10 to 12 breaths for a full minute.
 
@@ -33,5 +33,6 @@ The other stations (bleeding and shock, long bone, joint) are coming.
 - Connecticut DPH OEMS, *2020 EMR and EMT Psychomotor Skill Sheets*: points, margins and critical criteria
 - Connecticut DPH OEMS, *EMT Psychomotor Exam Manual* (2018-12-06): how the stations are run
 - Connecticut Statewide EMS Protocols v2025.2: treatments used in the scenarios
+- National Registry of EMTs, *EMT Users Guide* for psychomotor exams: how examiners choose and build scenarios
 
 This is a study aid and is not affiliated with the State of Connecticut. It trains the sequence, the decisions and the words. Practice the hands-on part with a partner and real equipment, and follow your instructor and local protocols.

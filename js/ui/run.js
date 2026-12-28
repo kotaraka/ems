@@ -15,6 +15,11 @@ const MODE = {
   practice: { name: 'Practice', rules: ['You decide what comes next. Wrong picks are corrected right away.', 'Hints are there if you are stuck. Steps you miss come back in Quick review.'] },
   exam: { name: 'Exam', rules: ['No hints and no corrections until the end.'] },
 };
+// Likelier exam scenarios come up more often.
+function surprise(list) {
+  let x = Math.random() * list.reduce((n, s) => n + (s.odds ?? 1), 0);
+  return (list.find((s) => { x -= s.odds ?? 1; return x < 0; }) ?? list[0]).id;
+}
 const FORM = { bp: 'Blood pressure', hr: 'Pulse', rr: 'Respirations' };
 
 export function RunScreen({ st, mode, scenario, leave, go }) {
@@ -25,7 +30,7 @@ export function RunScreen({ st, mode, scenario, leave, go }) {
 function Attempt({ st, mode, scenario, leave, go, again }) {
   const { META, STEPS, STEP, TARGETS } = st;
   const run = useMemo(() => {
-    const id = scenario === 'any' ? st.SCENARIOS[Math.floor(Math.random() * st.SCENARIOS.length)].id : scenario;
+    const id = scenario === 'any' ? surprise(st.SCENARIOS) : scenario;
     return new Run(st, id, mode);
   }, []);
   const [, redraw] = useReducer((n) => n + 1, 0);

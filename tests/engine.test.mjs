@@ -83,7 +83,7 @@ for (const st of [T, M, B, C]) {
     for (const sc of st.SCENARIOS) {
       const ids = [
         ...Object.values(sc.accept ?? {}).flat(2), ...Object.values(sc.pools ?? {}).flat(), ...Object.keys(sc.info ?? {}),
-        ...sc.first.flatMap((x) => x.split('|')), ...sc.must, ...Object.keys(sc.needs ?? {}), ...Object.values(sc.needs ?? {}).flat().map((n) => n.need),
+        ...sc.first.flatMap((x) => x.split('|')), ...sc.must.flatMap((x) => x.split('|')), ...Object.keys(sc.needs ?? {}), ...Object.values(sc.needs ?? {}).flat().map((n) => n.need),
         ...Object.keys(sc.bad ?? {}), ...Object.keys(sc.say ?? {}), ...Object.keys(sc.reply ?? {}), ...Object.keys(sc.marks ?? {}),
       ];
       for (const x of ids) assert.ok(st.ACTION[x], `${sc.id}: ${x}`);
@@ -496,4 +496,49 @@ test('clearing means twice', () => {
   assert.equal(run.do('clear').kind, 'ok');
   assert.ok(run.done('clear'));
   assert.deepEqual(run.do('shock').got, ['shock']);
+});
+
+test('flail chest: a mask earns oxygen, only the bag fixes the breathing', () => {
+  const run = new Run(T, 'eject', 'practice', 1);
+  walk(run, { stopAt: 'oxygen' });
+  assert.deepEqual(run.do('nrb').got, ['oxygen']);
+  assert.equal(run.do('ventok').kind, 'wrong');
+  assert.equal(run.do('bulky').kind, 'wrong');
+  assert.deepEqual(run.do('bvm').got, ['ventilation', 'chestinj']);
+  assert.deepEqual(codes(examWithout(T, 'eject', ['bvm'])), ['G5', 'G6', 'G7', 'G9']);
+});
+
+test('stab wound: the second wound is found only on the back', () => {
+  const run = new Run(T, 'stab', 'practice', 1);
+  walk(run, { stopAt: '@roll' });
+  assert.notEqual(run.do('dress').kind, 'ok');
+  walk(run, { stopAt: 'wounds' });
+  assert.equal(run.do('dress').kind, 'ok');
+  assert.deepEqual(codes(examWithout(T, 'stab', ['pressure'])), ['G7', 'G9']);
+});
+
+test('stroke: last normal time and glucose before the alert, and never aspirin', () => {
+  const run = new Run(M, 'stroke', 'practice', 1);
+  walk(run, { stopAt: 'treat', skip: ['qlastwell'] });
+  assert.match(run.do('strokealert').text, /last normal/);
+  run.do('qlastwell');
+  assert.equal(run.do('strokealert').kind, 'ok');
+  assert.equal(run.do('aspirin').crit, 'F8');
+  assert.equal(run.do('headup').kind, 'ok');
+});
+
+test('COPD: oxygen is never held back', () => {
+  const run = new Run(M, 'copd', 'practice', 1);
+  walk(run, { stopAt: 'oxygen' });
+  assert.equal(run.do('noox').kind, 'wrong');
+  assert.equal(run.do('nc').kind, 'ok');
+  assert.deepEqual(codes(examWithout(M, 'copd', ['nc', 'nrb'])), ['F4', 'F5', 'F7']);
+});
+
+test('no two scenarios of a station share a name or a threat', () => {
+  for (const st of [T, M]) {
+    assert.equal(st.SCENARIOS.length, 6);
+    assert.equal(new Set(st.SCENARIOS.map((x) => x.name)).size, 6);
+    assert.equal(new Set(st.SCENARIOS.map((x) => x.threat)).size, 6);
+  }
 });

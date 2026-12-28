@@ -178,6 +178,7 @@ export const ACTIONS = [
   A('emsno', 'radio', 'say', 'Say that no extra help is needed', { in: 'scene', no: 'You do not know that yet. Ask early, you can always cancel.' }),
   A('transport', 'radio', 'say', 'Set high priority and call for transport now', { in: 'both', say: 'This patient is high priority. I am calling for transport and will continue my assessment on the way.', reply: 'Transport has been called. Continue your assessment.' }),
   A('stay', 'radio', 'say', 'Finish the full interview here before transport', { no: 'This patient is seriously ill. Call now, and do the interview while transport is arranged.', crit: 'F6' }),
+  A('strokealert', 'radio', 'say', 'Call a stroke alert with the time last normal', { say: 'Stroke alert.', no: 'Nothing here points to a stroke.' }),
   A('report', 'radio', 'say', 'Give your verbal report', { form: 'report', cost: 20, reply: 'Thank you. We are ready for your patient.' }),
 
   // Partner
@@ -196,6 +197,7 @@ export const ACTIONS = [
     ['allergic', 'Severe allergic reaction (anaphylaxis)'],
     ['sugar', 'Low blood sugar'],
     ['stroke', 'Stroke'],
+    ['copd', 'COPD flare-up'],
     ['heartfail', 'Heart failure with fluid in the lungs'],
   ].map(([id, label]) => A(`imp_${id}`, 'look', 'say', label, { bag: 'Field impression', once: 'fieldimp', say: `My field impression is ${label.charAt(0).toLowerCase()}${label.slice(1)}.`, reply: 'Noted.', no: 'Go back over what you found. It points somewhere else.' })),
 
@@ -217,6 +219,7 @@ export const ACTIONS = [
   Q('qtaken', 'Have you taken anything for it yet?', { soft: true, reply: '\u201cNo, nothing.\u201d' }),
   Q('qed', 'Any medicine for erectile dysfunction in the last 48 hours?', { soft: true, reply: '\u201cNo.\u201d' }),
   Q('qlastwell', 'When were you last completely normal?', { soft: true, reply: '\u201cThis morning.\u201d' }),
+  Q('qpillows', 'Do you sleep propped up, or wake up short of breath?', { soft: true, reply: '\u201cNo.\u201d' }),
   Q('qfall', 'Did you fall or hit your head?', { soft: true, reply: '\u201cNo.\u201d' }),
   Q('allergies', 'Are you allergic to anything?', { bag: 'Background' }),
   Q('meds', 'What medications do you take?', { bag: 'Background' }),
@@ -271,10 +274,11 @@ export const ACTIONS = [
   A('bvm', 'kit', 'treat', 'Bag-valve mask, 15 L/min', { bag: 'Airway and oxygen', no: 'This patient is awake and moving enough air alone.' }),
   A('aspirin', 'kit', 'treat', 'Aspirin, 324 mg chewed', { bag: 'Medications', say: 'Aspirin, 324 milligrams, chewed.', no: 'Aspirin is for suspected heart attack. Nothing here points to one.', crit: 'F8' }),
   A('nitro', 'kit', 'treat', 'Assist with nitroglycerin, 0.4 mg under the tongue', { bag: 'Medications', say: 'I am helping the patient take their own nitroglycerin, 0.4 milligrams under the tongue. I can repeat it every 3 to 5 minutes, up to 3 doses, while systolic stays above 100.', no: 'Nitroglycerin is for heart-related chest pain. Here it would only drop the pressure.', crit: 'F8' }),
-  A('mdi', 'kit', 'treat', 'Assist with the patient\u2019s inhaler, 4 to 6 puffs', { bag: 'Medications', say: 'I am helping the patient use their own rescue inhaler, 4 to 6 puffs. I can repeat it every 5 minutes.', no: 'This patient has no rescue inhaler and no asthma.' }),
+  A('mdi', 'kit', 'treat', 'Assist with the patient\u2019s inhaler, 4 to 6 puffs', { bag: 'Medications', say: 'I am helping the patient use their own rescue inhaler, 4 to 6 puffs. I can repeat it every 5 minutes.', no: 'This patient has no inhaler of their own.' }),
   A('epi', 'kit', 'treat', 'Epinephrine auto-injector, 0.3 mg in the thigh', { bag: 'Medications', say: 'Epinephrine auto-injector, 0.3 milligrams, into the outer thigh.', no: 'Epinephrine is for anaphylaxis. This patient does not have it.', crit: 'F8' }),
   A('glucose', 'kit', 'treat', 'Oral glucose gel, one tube', { bag: 'Medications', say: 'The patient is awake and can swallow. Oral glucose, one tube.', no: 'The blood sugar is not low. Glucose does nothing here.' }),
   A('narcan', 'kit', 'treat', 'Naloxone, 4 mg in the nose', { bag: 'Medications', no: 'Naloxone is for opioid overdose with slow breathing. Nothing here fits.' }),
+  A('headup', 'kit', 'treat', 'Raise the head 15 to 30 degrees', { bag: 'Position', say: 'I am raising the head of the stretcher 15 to 30 degrees and keeping the head and neck straight.', no: 'This patient does not need that position.' }),
   A('position', 'kit', 'treat', 'Position the patient', { bag: 'Position', cost: 2, free: true, say: 'I am helping the patient into a position of comfort.', reply: 'The patient settles.' }),
 ];
 

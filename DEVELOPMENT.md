@@ -46,6 +46,15 @@ npm test     # scoring and content tests (Node 20 or newer)
 - Suction: the 2020 sheet fails over 30 seconds. The 2018 manual says 15. The app fails at 30 and warns at 15.
 - CPR length: 1 cycle in Learn, 2 in Practice, 5 in Exam. A tap cannot measure force, so depth is judged by how long the press lasts.
 
+## Which scenarios
+
+Connecticut does not publish its exam scenarios. Its manual asks for a different mechanism and a different chief complaint on every test day, and follows the National Registry's method. The Registry's guide says:
+
+- Trauma: a mechanism that suggests multisystem trauma, a patient who at least moans, one airway, breathing or circulation problem, and one more soft tissue or bone injury. Its sample is a person thrown from a car with a flail chest, shock and a broken lower leg (`eject`).
+- Medical: eight types. Respiratory, cardiac, neurological (stroke, altered mental status, fainting), allergic reaction, poisoning or overdose, environmental, childbirth, abdominal pain. The patient stays able to communicate. Its sample is a man with emphysema on home oxygen (`copd`).
+
+Not covered yet: poisoning or overdose, heat and cold, childbirth, abdominal pain.
+
 ## Adding a scenario
 
 Copy one in the station's scenario file and change it. The tests walk every scenario in every mode and fail on a missing reply, an unreachable step or a wrong score.
