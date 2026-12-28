@@ -59,7 +59,7 @@ export function Hold({ label, hint, code = 'Space', onDown, onUp, big = false, t
     <strong>${label}</strong>${hint && html`<span>${hint}</span>`}</button>`;
 }
 
-// The chest from the side. --k moves it: 0 flat, 1 a full breath, below 0 compressed.
+// The chest seen from the feet, with a dip at the sternum. --k moves it: 0 flat, 1 a full breath, below 0 compressed.
 export const ChestWall = ({ refTo, label }) => html`<div class="feel chestbox" ref=${refTo}>
   <svg viewBox="0 0 300 150" role="img" aria-label=${label}><path class="floor" d="M10 128H290" />
-    <g class="chestwall"><path d="M10 128Q22 74 92 66Q150 58 208 72Q276 86 290 128" /></g></svg></div>`;
+    <g class="chestwall"><path d="M10 128C16 84 50 60 100 59C126 58.500 134 65 150 65C166 65 174 58.500 200 59C250 60 284 84 290 128" /></g></svg></div>`;
