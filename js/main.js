@@ -28,4 +28,4 @@ function App() {
 }
 
 render(html`<${App} />`, document.getElementById('app'));
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
