@@ -65,7 +65,7 @@ export const ANCHOR = {
 };
 
 const DETAIL_FRONT = `
-  <path d="M188 74q7 -5 14 0M218 74q7 -5 14 0"/><path d="M210 78v13q-3 4 -6 3"/><path d="M199 107q11 6 22 0"/>
+  <path d="M188 73h14M218 73h14"/><path d="M210 78v13q-3 4 -6 3"/><path d="M199 108h22"/>
   <path d="M150 172q32 -4 53 5M270 172q-32 -4 -53 5"/>
   <path d="M141 232q16 20 43 17q18 -2 26 -10q8 8 26 10q27 3 43 -17"/>
   <path d="M154 298q18 -17 56 -14q38 -3 56 14"/><path d="M210 336q-3 5 0 9q3 -4 0 -9Z"/>
