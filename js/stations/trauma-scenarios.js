@@ -270,3 +270,18 @@ export const SCENARIOS = [
 ];
 
 export const SCENARIO = Object.fromEntries(SCENARIOS.map((s) => [s.id, s]));
+
+// Quick review: situations with one right move. f = the reply used as the question.
+export const DECIDE = [
+  { step: 'chestinj', sc: 'moto', f: 'breathing', right: 'seal', wrong: ['pressure', 'bvm', 'chestclear'] },
+  { step: 'adjunct', sc: 'moto', f: 'airwaycheck', right: 'noadjunct', wrong: ['opa', 'npa', 'suction'] },
+  { step: 'airway', sc: 'roof', f: 'airwaycheck', right: 'jaw', wrong: ['tilt', 'npa', 'nrb'] },
+  { step: 'ventilation', sc: 'roof', f: 'breathing', right: 'bvm', wrong: ['nrb', 'nc', 'ventok'] },
+  { step: 'bleeding', sc: 'saw', f: 'pressure', right: 'tourniquet', wrong: ['dress', 'legsup', 'blanket'], q: 'You press hard on a thigh wound. ' },
+  { step: 'shock', sc: 'tree', f: 'skin', right: 'blanket', wrong: ['legsup', 'pressure', 'nc'], q: 'Fast, weak pulse. ' },
+  { step: 'wounds', sc: 'tree', f: 'pelvis', right: 'binder', wrong: ['pelvisrock', 'splint', 'legsup'], q: 'You press on the pelvis. ' },
+  { step: 'transport', sc: 'tree', f: 'sweep', right: 'transport', wrong: ['stay', 'pelvisrock', 'roll'], q: 'The patient is in shock. ' },
+  { step: 'reassess', sc: 'moto', text: 'The patient is unstable. How often do you reassess?', right: 'reassess5', wrong: ['reassess15'] },
+  { step: 'ppe', sc: 'moto', text: 'The examiner says you may begin. What is first?', right: 'ppe', wrong: ['safe', 'moi', 'approach'] },
+  { step: 'safe', sc: 'moto', text: 'PPE is on. What has to happen before you approach?', right: 'safe', wrong: ['approach', 'impression', 'airwaycheck'] },
+];

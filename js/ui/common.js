@@ -1,4 +1,4 @@
-import { html, useState, useEffect } from '../../vendor/preact-htm.js';
+import { html, useState, useEffect, useRef } from '../../vendor/preact-htm.js';
 import { settings } from '../store.js';
 
 export { html };
@@ -29,11 +29,12 @@ export const Icon = ({ name, size = 24 }) => html`<svg class="icon" width=${size
 
 export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export function speak(text, force = false) {
+export function speak(text, force = false, patient = false) {
   if ((!settings().voice && !force) || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/[\u201c\u201d]/g, ''));
   u.lang = 'en-US';
+  if (patient) u.pitch = 1.35;
   speechSynthesis.speak(u);
 }
 export const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
@@ -48,6 +49,17 @@ export function useWide(px = 1000) {
     return () => m.removeEventListener('change', on);
   }, [q]);
   return wide;
+}
+export function Modal({ title, close, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const d = ref.current;
+    d.showModal();
+    return () => d.close();
+  }, []);
+  return html`<dialog ref=${ref} class="modal" onCancel=${(e) => { e.preventDefault(); close?.(); }}>
+    <header><h2>${title}</h2>${close && html`<button class="barbtn" onClick=${close} aria-label="Close"><${Icon} name="close" /></button>`}</header>
+    <div class="modal-body">${children}</div></dialog>`;
 }
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

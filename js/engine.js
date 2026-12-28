@@ -3,69 +3,110 @@
 // mode 'learn'    wrong picks are explained, nothing is held against you
 // mode 'practice' same rules, and every first miss is recorded for review
 // mode 'exam'     nothing is blocked or corrected; the sheet is scored at the end
-
-import {
-  META, STEPS, STEP, ACTIONS, ACTION, ACCEPT, SEQUENCE, CRITICALS, TARGETS,
-} from './stations/trauma.js';
-import { SCENARIO } from './stations/trauma-scenarios.js';
-
-const AFTER_ABC = new Set(['history', 'secondary']);
+//
+// Everything that differs between stations lives in js/stations/.
 
 export class Run {
-  constructor(scenarioId, mode, seed = Math.floor(Math.random() * 1e9)) {
-    this.sc = SCENARIO[scenarioId];
+  constructor(station, scenarioId, mode, seed = Math.floor(Math.random() * 1e9)) {
+    this.st = station;
+    this.sc = station.SCENARIO[scenarioId];
     this.mode = mode;
     this.seed = seed;
     this.view = 'scene'; // scene | patient | back
     this.clock = 0; // seconds of exam time
     this.finished = false;
     this.acted = new Map(); // action id -> clock when first done
+    this.tried = new Map(); // measurements reported, right or wrong
     this.earned = new Map(); // step id -> clock when earned
+    this.by = new Map(); // pool step id -> action that earned it
+    this.voided = new Set(); // one-shot answers already given wrong
     this.missed = new Set(); // steps with at least one miss before they were earned
-    this.hinted = new Set();
     this.missCount = 0; // misses since the last correct action
     this.crits = new Map(); // code -> note
     this.notes = []; // order remarks for the debrief
+    this.wrong = [];
     this.log = [];
+    this.actual = healthyVitals(seed);
   }
 
   // ---- lookups ----
   accept(stepId) {
-    return this.sc.accept?.[stepId] ?? ACCEPT[stepId];
+    return this.sc.accept?.[stepId] ?? this.st.ACCEPT[stepId];
+  }
+
+  // A pool is a set of steps earned by any of a list of actions, one point each
+  // (the five focused-exam points on the medical sheet, for example).
+  poolOf(stepId) {
+    return Object.keys(this.st.POOLS ?? {}).find((p) => this.st.POOLS[p].includes(stepId));
   }
 
   canonical(actionId) {
-    return ACTION[actionId].same ?? actionId;
+    return this.st.ACTION[actionId].same ?? actionId;
   }
 
   done(actionId) {
-    return this.acted.has(this.canonical(actionId));
+    const id = this.canonical(actionId);
+    return this.acted.has(id) || this.tried.has(id);
   }
 
   reply(actionId) {
+    const { ACTION } = this.st;
     const a = ACTION[actionId];
     return this.sc.reply?.[actionId] ?? this.sc.reply?.[a.same] ?? a.reply ?? (a.same && ACTION[a.same].reply) ?? 'Noted.';
   }
 
   say(actionId) {
+    const { ACTION } = this.st;
     const a = ACTION[actionId];
     return this.sc.say?.[actionId] ?? this.sc.say?.[a.same] ?? a.say ?? (a.same && ACTION[a.same].say) ?? '';
+  }
+
+  // Who answers: the examiner, the patient, or a relative.
+  who(actionId) {
+    const a = this.st.ACTION[actionId];
+    if (!a.asks) return 'Examiner';
+    return (a.asks === 'history' && this.sc.speaker) || 'Patient';
+  }
+
+  title(stepId) {
+    const by = this.by.get(stepId);
+    return by ? this.st.ACTION[by].done ?? this.st.ACTION[by].label : this.st.STEP[stepId].title;
+  }
+
+  groupOf(stepId) {
+    return this.st.SEQUENCE.findIndex((g) => g.steps.includes(stepId));
+  }
+
+  // Entries like 'nc|nrb' mean either one will do.
+  #left(list) {
+    return list.filter((x) => !x.split('|').some((y) => this.acted.has(y)));
+  }
+
+  #names(list) {
+    return list.map((x) => lower(this.st.ACTION[x.split('|')[0]].label)).join('; ');
   }
 
   // Steps this action can count toward, whether or not they are due yet.
   stepsFor(actionId) {
     const id = this.canonical(actionId);
     const out = [];
-    for (const g of SEQUENCE) {
+    for (const [pool, steps] of Object.entries(this.st.POOLS ?? {})) {
+      if (this.sc.pools[pool].includes(id) && !this.acted.has(id)) {
+        const open = steps.find((s) => !this.isEarned(s));
+        if (open) out.push(open);
+      }
+    }
+    for (const g of this.st.SEQUENCE) {
       for (const s of g.steps) {
-        if (this.accept(s).some((alt) => alt.includes(id))) out.push(s);
+        if (!this.poolOf(s) && this.accept(s).some((alt) => alt.includes(id))) out.push(s);
       }
     }
     return out;
   }
 
   infoStep(actionId) {
-    return this.sc.info?.[this.canonical(actionId)];
+    const id = this.canonical(actionId);
+    return this.sc.info?.[id] ?? this.st.INFO?.[id];
   }
 
   isEarned(stepId) {
@@ -74,6 +115,7 @@ export class Run {
 
   // The first unfinished group in the sequence.
   current() {
+    const { SEQUENCE } = this.st;
     for (let i = 0; i < SEQUENCE.length; i += 1) {
       const open = SEQUENCE[i].steps.filter((s) => !this.isEarned(s));
       if (open.length) return { index: i, group: SEQUENCE[i], open };
@@ -85,18 +127,21 @@ export class Run {
   nextAction() {
     const cur = this.current();
     if (!cur) return null;
-    // Some injuries jump the line: seal a chest wound before oxygen, stop
-    // spurting blood as soon as you know about it.
+    // Some care jumps the line: seal a chest wound before oxygen, stop
+    // spurting blood or give epinephrine as soon as you know.
     const rush = this.sc.rush && this.isEarned(this.sc.rush.after) && !this.isEarned(this.sc.rush.step);
     const step = rush ? this.sc.rush.step : cur.open[0];
+    const pool = this.poolOf(step);
+    if (pool) return { step, action: this.st.ACTION[this.sc.pools[pool].find((a) => !this.acted.has(a))] };
     const alts = this.accept(step);
     const started = alts.find((alt) => alt.some((a) => this.acted.has(a))) ?? alts[0];
     const id = started.find((a) => !this.acted.has(a)) ?? started[0];
-    return { step, action: ACTION[id] };
+    return { step, action: this.st.ACTION[id] };
   }
 
   targetsInView() {
     const v = this.view;
+    const { TARGETS } = this.st;
     return Object.keys(TARGETS).filter((t) => {
       const w = TARGETS[t].view;
       if (v === 'scene') return w === 'scene' || w === 'both';
@@ -108,41 +153,45 @@ export class Run {
   // Shuffled once per run, so position in the list is never a clue.
   actionsFor(target) {
     const scene = this.view === 'scene';
-    const list = ACTIONS.filter((a) => a.target === target
+    const list = this.st.ACTIONS.filter((a) => a.target === target
       && (scene ? a.in !== 'patient' && a.in !== 'back' : a.in !== 'scene'));
-    // The PPE choice needs its wrong neighbor only at the scene.
     return shuffle(list, this.seed + hash(target));
   }
 
   // ---- acting ----
-  do(actionId) {
+  // input carries a reading { value } / { sys, dia } / { skip } or report answers.
+  do(actionId, input) {
     if (this.finished) return null;
-    const res = this.mode === 'exam' ? this.#exam(actionId) : this.#coach(actionId);
+    const res = this.mode === 'exam' ? this.#exam(actionId, input) : this.#coach(actionId, input);
+    if (res.kind === 'open') return res; // needs a reading or a report first
     this.log.push({ at: this.clock, action: actionId, ...res });
-    if (this.mode === 'exam' && this.clock >= META.limit) this.finish('time');
+    if (this.mode === 'exam' && this.clock >= this.st.META.limit) this.finish('time');
     return res;
   }
 
   tick(seconds) {
     if (this.finished) return;
     this.clock += seconds;
-    if (this.mode === 'exam' && this.clock >= META.limit) {
-      this.clock = META.limit;
+    if (this.mode === 'exam' && this.clock >= this.st.META.limit) {
+      this.clock = this.st.META.limit;
       this.finish('time');
     }
   }
 
   // Marks the action done, earns whatever it completes, applies side effects.
   #apply(actionId) {
-    const a = ACTION[actionId];
+    const a = this.st.ACTION[actionId];
     const id = this.canonical(actionId);
+    const steps = this.stepsFor(actionId);
     this.clock += this.mode === 'exam' ? a.cost : 0;
     if (!this.acted.has(id)) this.acted.set(id, this.clock);
     const got = [];
-    for (const s of this.stepsFor(actionId)) {
+    for (const s of steps) {
       if (this.isEarned(s)) continue;
-      if (this.accept(s).some((alt) => alt.every((x) => this.acted.has(x)))) {
+      const pool = this.poolOf(s);
+      if (pool || this.accept(s).some((alt) => alt.every((x) => this.acted.has(x)))) {
         this.earned.set(s, this.clock);
+        if (pool) this.by.set(s, id);
         got.push(s);
       }
     }
@@ -152,7 +201,7 @@ export class Run {
   }
 
   #why(actionId) {
-    const a = ACTION[actionId];
+    const a = this.st.ACTION[actionId];
     const bad = this.sc.bad?.[actionId] ?? this.sc.bad?.[this.canonical(actionId)];
     if (bad) return bad;
     if (a.no) return { why: a.no, crit: a.crit };
@@ -165,57 +214,95 @@ export class Run {
     return need && !this.isEarned(need) && !this.acted.has(need);
   }
 
-  #coach(actionId) {
+  // Checks that have to come before a treatment, such as a pressure before nitro.
+  #unmet(actionId) {
+    return (this.sc.needs?.[this.canonical(actionId)] ?? []).find((n) => !this.done(n.need));
+  }
+
+  #coach(actionId, input) {
+    const { ACTION, STEP, SEQUENCE, FLOAT } = this.st;
     const a = ACTION[actionId];
     const cur = this.current();
-    const words = { say: this.say(actionId), reply: this.reply(actionId) };
+    const words = { say: this.say(actionId), reply: this.reply(actionId), who: this.who(actionId) };
 
     if (a.free) {
       if (this.view === 'scene') return { kind: 'wait', text: 'Go to the patient first.' };
       this.#apply(actionId);
       return { kind: 'ok', got: [], ...words };
     }
-    if (this.done(actionId) && actionId !== 'roll') return { kind: 'again', ...words };
+    if (this.acted.has(this.canonical(actionId)) && actionId !== 'roll') return { kind: 'again', ...words };
     if (!cur) return { kind: 'again', ...words };
 
     const useful = this.stepsFor(actionId).filter((s) => !this.isEarned(s));
     const info = this.infoStep(actionId);
     const due = (s) => cur.open.includes(s)
+      || (cur.group.zone && SEQUENCE[this.groupOf(s)].zone === cur.group.zone)
       || (this.sc.early?.includes(s) && this.view !== 'scene')
-      || (s === 'wounds' && STEP[cur.open[0]]?.phase === 'secondary');
+      || (FLOAT?.[s] && STEP[cur.open[0]]?.phase === FLOAT[s]);
 
-    if (actionId === 'collar') {
-      if (this.sc.bad?.collar) return this.#miss(cur, { kind: 'wrong', text: this.sc.bad.collar.why });
-      if (!this.isEarned('cspine')) {
-        return { kind: 'wait', text: 'Not yet. You cannot examine a neck that is already inside a collar.' };
-      }
+    if (a.after) {
+      if (this.sc.bad?.[actionId]) return this.#miss(cur, { kind: 'wrong', text: this.sc.bad[actionId].why });
+      if (!this.isEarned(a.after)) return { kind: 'wait', text: a.afterWhy };
       this.#apply(actionId);
       return { kind: 'ok', got: [], ...words };
     }
 
     if (useful.length && this.#notFoundYet(actionId)) {
-      return this.#miss(cur, { kind: 'wrong', text: 'You have not found an injury that calls for that yet.' });
+      return this.#miss(cur, { kind: 'wrong', text: this.sc.findWhy ?? 'You have not found an injury that calls for that yet.' });
     }
-    if (useful.some(due) || (info && !this.isEarned(info) && due(info))) {
+    const infoDue = info && !this.isEarned(info) && (due(info) || STEP[info].phase === STEP[cur.open[0]]?.phase);
+    if (useful.some(due) || infoDue) {
+      const need = this.#unmet(actionId);
+      if (need) return this.#miss(cur, { kind: need.danger ? 'danger' : 'wrong', text: need.why, crit: need.danger && this.st.META.codes.danger }, useful[0]);
+      if (a.measure || a.form) {
+        if (!input) return { kind: 'open', action: a };
+        const bad = a.measure ? this.#reading(a, input) : null;
+        if (bad) return this.#miss(cur, { kind: 'wrong', text: bad }, useful[0]);
+        if (this.mode === 'practice' && (input.skip || input.misses)) this.missed.add(useful[0]);
+      }
       const got = this.#apply(actionId);
       this.missCount = 0;
-      return { kind: 'ok', got, partial: got.length === 0 && useful.some((s) => !s.startsWith('@')), ...words };
+      const reported = a.measure && !input.skip ? this.#reported(a, input) : null;
+      return { kind: 'ok', got, partial: got.length === 0 && useful.some((s) => !s.startsWith('@')), ...words, ...(reported && { say: reported }), ...(a.form && { say: input.text }) };
     }
-    if (useful.length || info) {
+    if (useful.length || (info && !this.isEarned(info))) {
       return this.#miss(cur, { kind: 'order', text: `Right step, wrong time. ${this.#nudge(cur)}` });
+    }
+    if (a.soft || info) {
+      // A fair question or check that this patient does not need.
+      if (cur.index < SEQUENCE.findIndex((g) => g.zone) && !info) {
+        return this.#miss(cur, { kind: 'order', text: `Not yet. ${this.#nudge(cur)}` });
+      }
+      this.#apply(actionId);
+      return { kind: 'extra', ...words };
     }
     const bad = this.#why(actionId);
     return this.#miss(cur, { kind: bad.crit ? 'danger' : 'wrong', text: bad.why, crit: bad.crit });
+  }
+
+  // Null when the reading is inside the sheet's margin.
+  #reading(a, input) {
+    if (input.skip) return null;
+    const { sys, dia, hr, rr } = this.actual;
+    if (a.measure === 'bp') {
+      const ok = Math.abs(input.sys - sys) <= 10 && Math.abs(input.dia - dia) <= 10;
+      return ok ? null : `You reported ${input.sys} over ${input.dia}. The examiner measured ${sys} over ${dia}. You have to be within 10 on both numbers. Take it again.`;
+    }
+    if (a.measure === 'hr') return Math.abs(input.value - hr) <= 10 ? null : `You reported ${input.value}. The examiner counted ${hr}. You have to be within 10. Count again.`;
+    return Math.abs(input.value - rr) <= 5 ? null : `You reported ${input.value}. The examiner counted ${rr}. You have to be within 5. Count again.`;
+  }
+
+  #reported(a, input) {
+    if (a.measure === 'bp') return `Blood pressure is ${input.sys} over ${input.dia}.`;
+    return `${a.measure === 'hr' ? 'Pulse' : 'Respirations'}: ${input.value} a minute.`;
   }
 
   #nudge(cur) {
     return this.missCount === 0 ? cur.group.ask : cur.group.tell;
   }
 
-  #miss(cur, res) {
-    if (this.mode === 'practice') {
-      for (const s of cur.open.slice(0, 1)) if (STEP[s]) this.missed.add(s);
-    }
+  #miss(cur, res, step = cur.open[0]) {
+    if (this.mode === 'practice' && this.st.STEP[step]) this.missed.add(step);
     this.missCount += 1;
     return res;
   }
@@ -225,21 +312,20 @@ export class Run {
     const cur = this.current();
     if (!cur) return null;
     const next = this.nextAction();
-    if (this.mode === 'practice' && level >= 2 && STEP[next.step]) {
-      this.hinted.add(next.step);
-      this.missed.add(next.step);
-    }
+    if (this.mode === 'practice' && level >= 2 && this.st.STEP[next.step]) this.missed.add(next.step);
     if (level === 1) return { text: cur.group.ask };
     if (level === 2) return { text: cur.group.tell, target: next.action.target };
     return { text: `${next.action.label}.`, target: next.action.target, action: next.action.id };
   }
 
-  #exam(actionId) {
+  #exam(actionId, input) {
+    const { ACTION, META } = this.st;
+    const { codes } = META;
     const a = ACTION[actionId];
     const id = this.canonical(actionId);
-    const words = { say: this.say(actionId), reply: this.reply(actionId) };
+    const words = { say: this.say(actionId), reply: this.reply(actionId), who: this.who(actionId) };
 
-    if (this.done(actionId) && id !== 'roll') {
+    if (this.acted.has(id) && id !== 'roll') {
       this.clock += 1;
       return { kind: 'ok', got: [], ...words };
     }
@@ -247,53 +333,78 @@ export class Run {
       this.clock += a.cost;
       return { kind: 'note', text: 'The examiner asks: \u201cWhat is your patient\u2019s condition?\u201d You have not assessed anyone yet.' };
     }
+    if ((a.once && (this.isEarned(a.once) || this.voided.has(a.once))) || (a.form && this.voided.has(id))) {
+      return { kind: 'note', text: 'The examiner already wrote down your answer.' };
+    }
     if (id === 'approach') {
-      if (!this.isEarned('ppe')) this.#critical('G2', 'You reached the patient before stating PPE.');
-      if (!this.isEarned('safe')) this.#critical('G3', 'You reached the patient before asking if the scene was safe.');
+      if (!this.isEarned('ppe')) this.#critical(codes.ppe, 'You reached the patient before stating PPE.');
+      if (!this.isEarned('safe')) this.#critical(codes.safe, 'You reached the patient before asking if the scene was safe.');
     }
     const useful = this.stepsFor(actionId);
     const info = this.infoStep(actionId);
-    const isCollar = id === 'collar';
 
     if (useful.length && this.#notFoundYet(actionId)) {
       this.clock += a.cost;
-      return { kind: 'note', text: 'The examiner asks: \u201cWhat are you treating?\u201d You have not found that injury yet.' };
+      return { kind: 'note', text: `The examiner asks: \u201cWhat are you treating?\u201d ${this.sc.findNote ?? 'You have not found that injury yet.'}` };
     }
-    if (useful.length || info || a.free || (isCollar && !this.sc.bad?.collar)) {
-      this.#orderCheck(actionId, useful);
+    if (useful.length || info || a.free || a.soft || (a.after && !this.sc.bad?.[actionId])) {
+      if ((a.measure || a.form) && !input) return { kind: 'open', action: a };
+      this.#orderCheck(a, useful);
+      const need = this.#unmet(actionId);
+      if (need) {
+        this.wrong.push({ at: this.clock, action: actionId, why: need.why });
+        if (need.danger) this.#critical(codes.danger, `${a.label}: ${need.why}`);
+      }
+      if (a.measure) {
+        const bad = this.#reading(a, input);
+        this.tried.set(id, this.clock);
+        if (bad) {
+          this.clock += a.cost;
+          this.wrong = this.wrong.filter((w) => w.action !== actionId);
+          this.wrong.push({ at: this.clock, action: actionId, why: bad.replace(/ (Take it|Count) again\.$/, '') });
+          return { kind: 'ok', got: [], ...words, say: this.#reported(a, input) };
+        }
+        this.wrong = this.wrong.filter((w) => w.action !== actionId);
+        return { kind: 'ok', got: this.#apply(actionId), ...words, say: this.#reported(a, input) };
+      }
+      if (a.form && input.wrong.length > 1) {
+        this.clock += a.cost;
+        this.voided.add(id);
+        this.wrong.push({ at: this.clock, action: actionId, why: `Wrong in your report: ${input.wrong.map(lower).join(', ')}.` });
+        this.#critical(codes.report, `${input.wrong.length} parts of your report were wrong: ${input.wrong.map(lower).join(', ')}.`);
+        return { kind: 'ok', got: [], ...words, say: input.text };
+      }
+      if (a.form && input.wrong.length) this.wrong.push({ at: this.clock, action: actionId, why: `One part of your report was wrong: ${lower(input.wrong[0])}.` });
       const got = this.#apply(actionId);
-      return { kind: 'ok', got, ...words };
+      return { kind: 'ok', got, ...words, ...(a.form && { say: input.text }) };
     }
 
     // Wrong for this patient. The examiner acknowledges the order and moves on.
     this.clock += a.cost;
     const bad = this.#why(actionId);
-    this.wrong = this.wrong ?? [];
     this.wrong.push({ at: this.clock, action: actionId, why: bad.why, crit: bad.crit });
-    if (bad.crit === 'G12') this.#critical('G12', `${a.label}: ${bad.why}`);
-    return { kind: 'note', text: 'The examiner writes something down.' };
+    if (a.once) this.voided.add(a.once);
+    if (bad.crit === codes.danger) this.#critical(codes.danger, `${a.label}: ${bad.why}`);
+    return { kind: 'note', text: a.once ? 'The examiner writes down your answer.' : 'The examiner writes something down.' };
   }
 
-  #orderCheck(actionId, useful) {
-    const phase = useful.map((s) => STEP[s]?.phase).find(Boolean);
+  #orderCheck(a, useful) {
+    const { STEP, AFTER_ABC, META } = this.st;
     if (this.view === 'scene') return;
-    if (phase && AFTER_ABC.has(phase) && !this.g9checked) {
-      this.g9checked = true;
-      const left = this.sc.first.filter((x) => !this.acted.has(x));
+    const phase = useful.map((s) => STEP[s]?.phase).find(Boolean);
+    if (phase && AFTER_ABC.includes(phase) && !this.firstChecked) {
+      this.firstChecked = true;
+      const left = this.#left(this.sc.first);
       if (left.length) {
-        this.#critical('G9', `You started \u201c${STEP[useful[0]]?.title ?? ACTION[actionId].label}\u201d before: ${left.map((x) => lower(ACTION[x].label)).join('; ')}.`);
+        this.#critical(META.codes.first, `You started \u201c${a.label}\u201d before: ${this.#names(left)}.`);
       }
     }
-    if (this.canonical(actionId) === 'collar' && !this.isEarned('cspine')) {
-      this.notes.push('The collar went on before you examined the neck.');
-    }
-    if (this.canonical(actionId) === 'tourniquet' && !this.acted.has('pressure')) {
-      this.notes.push('You went straight to a tourniquet. Connecticut\u2019s bleeding sheet expects direct pressure first.');
-    }
+    if (a.after && !this.isEarned(a.after)) this.notes.push(a.afterNote);
+    if (a.prefer && !this.acted.has(a.prefer)) this.notes.push(a.preferNote);
   }
 
   #critical(code, note) {
-    if (!this.crits.has(code)) this.crits.set(code, note);
+    if (code && !this.crits.has(code)) this.crits.set(code, note);
   }
 
   finish(reason = 'done') {
@@ -304,34 +415,38 @@ export class Run {
   }
 
   #score() {
+    const { codes, pass } = this.st.META;
     const has = (s) => this.isEarned(s);
     const did = (x) => this.acted.has(x);
-    if (!has('transport')) this.#critical('G1', 'Transport was never called.');
-    if (!has('ppe')) this.#critical('G2', 'You never stated PPE.');
-    if (!has('safe')) this.#critical('G3', 'You never asked if the scene was safe.');
-    if (this.sc.spineReq && !did('spinehold')) this.#critical('G4', 'This mechanism calls for holding the head and neck.');
-    if (!has('oxygen')) this.#critical('G5', 'The patient never got the oxygen this condition needs.');
-    if (!has('breathing') || !has('ventilation')) {
-      this.#critical('G6', !has('breathing') ? 'You never assessed breathing.' : 'You never made sure the breaths were adequate.');
+    if (!has('transport')) this.#critical(codes.late, 'Transport was never called.');
+    if (!has('ppe')) this.#critical(codes.ppe, 'You never stated PPE.');
+    if (!has('safe')) this.#critical(codes.safe, 'You never asked if the scene was safe.');
+    if (this.sc.spineReq && !did('spinehold')) this.#critical(codes.spine, 'This mechanism calls for holding the head and neck.');
+    if (!has('oxygen') && this.sc.o2Req !== false) this.#critical(codes.oxygen, 'The patient never got the oxygen this condition needs.');
+    if (codes.vent && (!has('breathing') || !has('ventilation'))) {
+      this.#critical(codes.vent, !has('breathing') ? 'You never assessed breathing.' : 'You never made sure the breaths were adequate.');
     }
-    const left = this.sc.must.filter((x) => !did(x));
-    if (left.length) this.#critical('G7', `Never done: ${left.map((x) => lower(ACTION[x].label)).join('; ')}.`);
-    if (!has('transport')) this.#critical('G8', 'You never set the priority.');
-    if (this.points() < META.pass) this.#critical('G13', `You earned ${this.points()} points.`);
+    const left = this.#left(this.sc.must);
+    if (left.length) this.#critical(codes.must, `Never done: ${this.#names(left)}.`);
+    if (!has('transport')) this.#critical(codes.priority, 'You never set the priority.');
+    if (codes.report && !has('report')) this.#critical(codes.report, 'You never gave a verbal report.');
+    if (this.points() < pass) this.#critical(codes.points, `You earned ${this.points()} points.`);
   }
 
   points() {
-    return STEPS.filter((s) => this.isEarned(s.id)).length;
+    return this.st.STEPS.filter((s) => this.isEarned(s.id)).length;
   }
 
   // Everything the debrief shows.
   report() {
+    const { STEPS, STEP, META, CRITICALS } = this.st;
     const lines = STEPS.map((s) => ({
-      ...s, n: STEP[s.id].n, ok: this.isEarned(s.id), at: this.earned.get(s.id), missed: this.missed.has(s.id),
+      ...s, title: this.title(s.id), n: STEP[s.id].n, ok: this.isEarned(s.id), at: this.earned.get(s.id), missed: this.missed.has(s.id),
     }));
     const crits = [...this.crits].sort((a, b) => +a[0].slice(1) - +b[0].slice(1))
       .map(([code, note]) => ({ code, text: CRITICALS[code], note }));
     return {
+      station: META.id,
       scenario: this.sc.id,
       mode: this.mode,
       points: this.points(),
@@ -341,7 +456,7 @@ export class Run {
       lines,
       late: this.#outOfOrder(),
       notes: [...new Set(this.notes)],
-      wrong: this.wrong ?? [],
+      wrong: this.wrong,
       transportAt: this.earned.get('transport'),
       time: this.clock,
       endReason: this.endReason,
@@ -351,17 +466,16 @@ export class Run {
 
   // Steps done after something that belongs to a later group.
   #outOfOrder() {
-    const order = [...this.earned.keys()];
-    const groupOf = (s) => SEQUENCE.findIndex((g) => g.steps.includes(s));
+    const { SEQUENCE, STEP, FLOAT } = this.st;
     const out = [];
     let max = -1;
     let maxStep = null;
-    for (const s of order) {
-      const g = groupOf(s);
-      if (g < max && STEP[s] && STEP[maxStep] && !(this.sc.early?.includes(maxStep))) {
-        out.push({ step: s, after: maxStep });
-      }
-      if (g > max && !(this.sc.early?.includes(s)) && s !== 'wounds') { max = g; maxStep = s; }
+    for (const s of this.earned.keys()) {
+      const g = this.groupOf(s);
+      const early = this.sc.early?.includes(s);
+      const sameZone = max >= 0 && SEQUENCE[g].zone && SEQUENCE[g].zone === SEQUENCE[max].zone;
+      if (g < max && !sameZone && STEP[s] && STEP[maxStep]) out.push({ step: s, after: maxStep });
+      if (g > max && !early && !FLOAT?.[s]) { max = g; maxStep = s; }
     }
     return out;
   }
@@ -369,10 +483,19 @@ export class Run {
 
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
+// The person playing the patient is healthy. These are the numbers you measure;
+// the examiner then gives you the numbers that fit the scenario.
+function healthyVitals(seed) {
+  const pick = (salt, lo, hi, step = 1) => lo + step * (hash(`${seed}${salt}`) % (Math.floor((hi - lo) / step) + 1));
+  const sys = pick('sys', 108, 136, 2);
+  return { sys, dia: pick('dia', 64, Math.min(86, sys - 36), 2), hr: pick('hr', 60, 92), rr: pick('rr', 12, 20) };
+}
+
 export function hash(str) {
   let h = 2166136261;
   for (let i = 0; i < str.length; i += 1) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
-  return h >>> 0;
+  h ^= h >>> 15;
+  return Math.imul(h, 2246822507) >>> 0;
 }
 
 export function shuffle(list, seed = Math.floor(Math.random() * 1e9)) {

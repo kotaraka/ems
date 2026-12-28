@@ -6,9 +6,16 @@
 export const META = {
   id: 'trauma',
   name: 'Trauma assessment',
+  short: 'Trauma',
+  blurb: 'From PPE to reassessment, with a hidden life threat to find.',
   total: 42,
   pass: 33,
   limit: 600, // seconds
+  toPass: 'earn at least 33 of 42 points and call for transport within 10 minutes. Some mistakes fail you at once, whatever your score, such as skipping PPE or missing a life threat.',
+  // which critical criterion covers what (see CRITICALS)
+  codes: {
+    late: 'G1', ppe: 'G2', safe: 'G3', spine: 'G4', oxygen: 'G5', vent: 'G6', must: 'G7', priority: 'G8', first: 'G9', danger: 'G12', points: 'G13',
+  },
 };
 
 // Read by the examiner before the clock starts. Paraphrased from the candidate
@@ -100,6 +107,17 @@ export const CRITICALS = {
 // The app cannot see how you treat people, so these two stay with a human observer.
 export const HUMAN_ONLY = ['G10', 'G11'];
 
+// Vitals, history and head-to-toe wait until life threats are managed.
+export const AFTER_ABC = ['history', 'secondary'];
+// Steps that may be done at any point inside a phase, once there is something to treat.
+export const FLOAT = { wounds: 'secondary' };
+// Which phase the unscored moves belong to.
+export const MOVES = { '@approach': 'primary', '@roll': 'secondary' };
+// After these phases Learn asks for them back from memory.
+export const RECALL = { scene: 'scene', transport: 'primary', secondary: 'secondary' };
+export const monitor = (run) => (run.acted.has('vitals')
+  ? [['BP', run.sc.vitals.bp], ['Pulse', run.sc.vitals.hr], ['Resp', run.sc.vitals.rr]] : []);
+
 // Order used by Learn and Practice. Steps inside one group can go in any order.
 // '@' entries are moves that score nothing but have to happen.
 // ask = first nudge. tell = shown after a second miss.
@@ -177,7 +195,7 @@ export const ACTIONS = [
   // Partner
   A('spinehold', 'partner', 'say', 'Hold manual stabilization of the head and neck', { in: 'both', say: 'Partner, hold manual stabilization of the head and neck.', reply: 'Your partner is holding the head in line.' }),
   A('spineno', 'partner', 'say', 'Say that spinal precautions are not indicated', { in: 'both', no: 'This mechanism can injure the spine. Hold the head and neck until you know more.' }),
-  A('collar', 'partner', 'treat', 'Apply a cervical collar', { say: 'Neck is assessed. Partner, apply the collar and keep holding.', reply: 'The collar is on. Your partner keeps holding the head.' }),
+  A('collar', 'partner', 'treat', 'Apply a cervical collar', { after: 'cspine', afterWhy: 'Not yet. You cannot examine a neck that is already inside a collar.', afterNote: 'The collar went on before you examined the neck.', say: 'Neck is assessed. Partner, apply the collar and keep holding.', reply: 'The collar is on. Your partner keeps holding the head.' }),
   A('vitals', 'partner', 'say', 'Get blood pressure, pulse and respirations', { cost: 12, say: 'Partner, get me a blood pressure, a pulse and respirations.' }),
 
   // Look over
@@ -246,7 +264,7 @@ export const ACTIONS = [
   A('bvm', 'kit', 'treat', 'Bag-valve mask, 15 L/min', { bag: 'Breathing', say: 'I am ventilating with a bag-valve mask at 15 liters, one breath every 5 to 6 seconds, watching the chest rise.', no: 'This patient is moving enough air alone. Give oxygen by mask and keep watching.' }),
   A('seal', 'kit', 'treat', 'Occlusive chest dressing', { bag: 'Bleeding and wounds', say: 'I am covering the wound with an occlusive dressing, sealed on three sides.', no: 'There is no open chest wound to seal.' }),
   A('pressure', 'kit', 'treat', 'Direct pressure with a dressing', { bag: 'Bleeding and wounds', say: 'I am applying firm direct pressure with a dressing.', no: 'You have not found major bleeding that needs pressure.' }),
-  A('tourniquet', 'kit', 'treat', 'Tourniquet', { bag: 'Bleeding and wounds', say: 'Tourniquet 2 to 3 inches above the wound, not over a joint, tight until the bleeding stops. I am noting the time.', no: 'A tourniquet is for major limb bleeding that you cannot control. There is none here.', crit: 'G12' }),
+  A('tourniquet', 'kit', 'treat', 'Tourniquet', { prefer: 'pressure', preferNote: 'You went straight to a tourniquet. Connecticut\u2019s bleeding sheet expects direct pressure first.', bag: 'Bleeding and wounds', say: 'Tourniquet 2 to 3 inches above the wound, not over a joint, tight until the bleeding stops. I am noting the time.', no: 'A tourniquet is for major limb bleeding that you cannot control. There is none here.', crit: 'G12' }),
   A('dress', 'kit', 'treat', 'Dress a minor wound', { bag: 'Bleeding and wounds', say: 'I am dressing and bandaging the minor wound.', no: 'You have not found a minor wound that needs a dressing.' }),
   A('splint', 'kit', 'treat', 'Splint an injured limb', { bag: 'Bones and shock', cost: 8, say: 'I am splinting the injury, and checking pulse, motor and sensation before and after.', no: 'You have not found a limb injury that needs a splint.' }),
   A('binder', 'kit', 'treat', 'Pelvic binder', { bag: 'Bones and shock', cost: 6, say: 'The pelvis is unstable. I am applying a pelvic binder.', no: 'You have not found an unstable pelvis.' }),
@@ -272,6 +290,9 @@ Object.assign(ACCEPT, {
   '@approach': [['approach']],
   '@roll': [['roll']],
 });
+
+// Headings inside a tool's list, in this order.
+export const BAGS = ['', 'Airway', 'Breathing', 'Bleeding and wounds', 'Bones and shock'];
 
 // Chunks for the "put it in order" drills.
 export const ORDER_SETS = [

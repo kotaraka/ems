@@ -2,12 +2,12 @@
 import { useEffect, useMemo, useRef, useState } from '../../vendor/preact-htm.js';
 import { html, Icon, calm } from './common.js';
 import { manikinSvg, ZOOM, ANCHOR } from '../art/body.js';
-import { TARGETS } from '../stations/trauma.js';
 
 const TOOL_ICON = { examiner: 'examiner', look: 'look', talk: 'talk', partner: 'partner', radio: 'radio', kit: 'kit' };
 export const toolsIn = (view) => (view === 'scene' ? ['examiner', 'partner', 'radio', 'kit'] : ['look', 'talk', 'partner', 'radio', 'kit']);
 
 export function Tools({ run, target, point, onTarget }) {
+  const { TARGETS } = run.st;
   return html`<nav class="tools" aria-label="Tools">
     ${toolsIn(run.view).map((t) => html`<button key=${t} class=${`tool ${target === t ? 'on' : ''} ${point === t ? 'point' : ''}`}
       aria-pressed=${target === t} onClick=${() => onTarget(t)}><${Icon} name=${TOOL_ICON[t]} size=${26} /><span>${TARGETS[t].name}</span></button>`)}
@@ -15,6 +15,8 @@ export function Tools({ run, target, point, onTarget }) {
 }
 
 export function Stage({ run, target, point, onTarget, onView, wide }) {
+  const { TARGETS } = run.st;
+  const vitals = run.st.monitor(run);
   const far = run.view === 'scene';
   const back = run.view === 'back';
   const box = useRef(null);
@@ -62,10 +64,7 @@ export function Stage({ run, target, point, onTarget, onView, wide }) {
       dangerouslySetInnerHTML=${{ __html: art }}></svg>
     ${far && html`<button class=${`approach ${point === 'victim' ? 'point' : ''}`} onClick=${() => onTarget('victim')}>Go to the patient</button>`}
     ${!region && html`<${Findings} run=${run} size=${size} back=${back} wide=${wide} />`}
-    ${run.acted.has('vitals') && !region && html`<dl class="monitor">
-      <div><dt>BP</dt><dd>${run.sc.vitals.bp}</dd></div>
-      <div><dt>Pulse</dt><dd>${run.sc.vitals.hr}</dd></div>
-      <div><dt>Resp</dt><dd>${run.sc.vitals.rr}</dd></div></dl>`}
+    ${vitals.length > 0 && !region && html`<dl class="monitor">${vitals.map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>`}
     ${!far && html`<div class="stage-btns">
       ${region && html`<button class="mini" onClick=${() => onTarget(null)}><${Icon} name="zoomout" size=${20} /> Whole body</button>`}
       ${run.acted.has('roll') && html`<button class="mini" onClick=${onView}><${Icon} name="turn" size=${20} /> ${back ? 'Roll back' : 'See the back'}</button>`}
@@ -88,6 +87,7 @@ function Findings({ run, size: [w, h], back, wide }) {
   const oy = (h - 880 * scale) / 2;
   const items = findingsOf(run).map((m) => ({ ...m, x: ox + ANCHOR[m.region][0] * scale, y: oy + ANCHOR[m.region][1] * scale }));
   if (!wide) return html`${items.map((m) => html`<span key=${m.id} class="pin" style=${`left:${m.x}px;top:${m.y}px`}></span>`)}`;
+  const rows = run.st.monitor(run).length;
   const side = { left: [], right: [] };
   for (const m of [...items].sort((a, b) => a.y - b.y)) {
     const s = m.region.endsWith('R') ? 'left' : m.region.endsWith('L') ? 'right'
@@ -95,7 +95,7 @@ function Findings({ run, size: [w, h], back, wide }) {
     side[s].push(m);
   }
   for (const s of ['left', 'right']) {
-    let min = s === 'left' && run.acted.has('vitals') ? 150 : 36;
+    let min = s === 'left' && rows ? 50 + rows * 30 : 36;
     for (const m of side[s]) { m.ly = Math.max(min, m.y); min = m.ly + 62; }
   }
   const gap = Math.max(120, ox - 4);
