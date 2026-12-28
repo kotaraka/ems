@@ -83,9 +83,10 @@ function Breaths({ mode, what, onDone }) {
 
 // ---- 30 to 2, in real time ----
 const GOAL = 5;
+const RESUME = 4;
 const BEAT = 60 / 110;
 function Cpr({ mode, what, onDone }) {
-  const again = what === 'resume'; // after the shock: one set of 30, not scored
+  const again = what === 'resume'; // after the shock: a few compressions end the station, not scored
   const goal = again ? 1 : GOAL;
   const s = useRef({ presses: [], breaths: [], down: 0, sq: 0, d: 0, k: 0, over: false, beat: 0 });
   const [, draw] = useState(0);
@@ -99,7 +100,7 @@ function Cpr({ mode, what, onDone }) {
   const puffs = cur?.breaths.length ?? 0;
   const check = () => {
     const all = cycles(c);
-    if (again && !c.over && c.presses.length >= 30) { c.over = true; setTimeout(() => onDone({ presses: c.presses }), 500); }
+    if (again && !c.over && c.presses.length >= RESUME) { c.over = true; setTimeout(() => onDone({ presses: c.presses }), 500); }
     if (!c.over && (all.length > goal || (all.length === goal && all.at(-1).breaths.length >= 2))) {
       c.over = true;
       if (all.length > goal) c.presses.pop();
@@ -131,7 +132,7 @@ function Cpr({ mode, what, onDone }) {
   const tip = taps ? 'Press deeper: hold a moment' : r === null ? null : shallow > 2 ? 'Press deeper: hold a moment' : lean > 2 ? 'Let the chest come all the way up' : { slow: 'Faster', fast: 'Slower', ok: 'Good' }[pace(cur.presses)];
   const led = mode !== 'exam' ? lights(cur && !puffs ? cur.presses : []) : null;
   return html`<p>${again
-    ? 'Straight back on the chest. No pulse check. Give 30 compressions.'
+    ? 'Straight back on the chest. No pulse check.'
     : mode === 'exam'
     ? 'Five rounds. Count for yourself.'
     : html`Five rounds, about 2 minutes: 30 compressions, then 2 breaths. Hold each press for a moment${mode === 'practice' ? ', until it clicks' : ''}, then let go completely. A quick tap is too shallow and keeps the lights dark. Two green lights: 100 to 120 a minute.`}</p>
@@ -141,7 +142,7 @@ function Cpr({ mode, what, onDone }) {
       ${mode !== 'exam' && html`<div class="depth" ref=${needle} aria-hidden="true"><i class="band"></i><i class="mark"></i><span>2 in</span></div>`}</div>
     ${mode !== 'exam' && html`<div class="cprinfo" role="status">
       <p class="tally"><strong>${puffs ? puffs : count}</strong> ${puffs ? 'of 2 breaths' : 'compressions'}</p>
-      ${again ? html`<p class="tally">of <strong>30</strong></p>` : html`<p class="tally">Round <strong>${Math.max(1, Math.min(goal, cs.length))}</strong> of ${goal}</p>`}
+      ${!again && html`<p class="tally">Round <strong>${Math.max(1, Math.min(goal, cs.length))}</strong> of ${goal}</p>`}
       <p class=${`tip ${tip === 'Good' ? 'good' : ''}`}>${tip ? `${tip}${r === null ? '' : `. Average ${r} a minute`}` : ''}</p></div>`}
     <div class=${`cprbtns ${again ? 'one' : ''}`}>
       <${Hold} big label="Compress" hint="space bar" onDown=${(x) => { c.down = x; c.clicked = false; thump(80, 0.07, 0.3); }}
