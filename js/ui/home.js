@@ -34,9 +34,9 @@ function Credits() {
   useEffect(() => {
     fetch('version.txt').then((r) => r.text()).then((t) => setCommit(t.trim().match(/^[0-9a-f]{7}$/)?.[0] ?? '')).catch(() => {});
   }, []);
-  return html`<div class="credits"><p>Version ${VERSION}${commit && ` (${commit})`}</p>
-    <p>Special Thanks to Brookfield, CT EMS</p>
+  return html`<div class="credits"><p>Special Thanks to Brookfield, CT EMS</p>
     <p>Free software under the <a href="https://github.com/kotaraka/ems/blob/main/LICENSE">GNU GPL v3</a>, provided as is, without warranty.</p>
+    <p>Version ${VERSION}${commit && ` (${commit})`}</p>
     <p>December 2026 \u00a9 Kotarak</p></div>`;
 }
 
