@@ -3,25 +3,7 @@
 import { useEffect, useRef } from '../../vendor/preact-htm.js';
 import { html } from './common.js';
 
-let audio;
-export function thump(freq = 95, dur = 0.09, gain = 0.5) {
-  try {
-    audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') audio.resume();
-    const t = audio.currentTime;
-    const o = audio.createOscillator();
-    const g = audio.createGain();
-    o.type = 'triangle';
-    o.frequency.setValueAtTime(freq * 1.5, t);
-    o.frequency.exponentialRampToValueAtTime(freq, t + dur);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(gain, t + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(audio.destination);
-    o.start(t);
-    o.stop(t + dur + 0.02);
-  } catch { /* no sound here: the picture shows it too */ }
-}
+export { thump } from './sound.js';
 
 // Calls tick(seconds) on every frame while mounted.
 export function useFrames(tick) {

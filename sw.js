@@ -1,6 +1,6 @@
 // Offline support. Online, files always come fresh from the server;
 // the saved copy is used only when the network is not there.
-const CACHE = 'ems-v10';
+const CACHE = 'ems-v11';
 const FILES = [
   './', 'index.html', 'version.txt', 'manifest.webmanifest', 'css/app.css', 'vendor/preact-htm.js',
   'js/main.js', 'js/version.js', 'js/clips.js', 'js/engine.js', 'js/grade.js', 'js/store.js', 'js/art/body.js',
@@ -9,7 +9,7 @@ const FILES = [
   'js/stations/bvm.js', 'js/stations/cardiac.js',
   'js/stations/bleeding.js', 'js/stations/longbone.js', 'js/stations/joint.js',
   'js/ui/common.js', 'js/ui/home.js', 'js/ui/station.js', 'js/ui/run.js', 'js/ui/stage.js',
-  'js/ui/order.js', 'js/ui/live.js', 'js/ui/measure.js', 'js/ui/skills.js', 'js/ui/limb.js', 'js/ui/suction.js', 'js/ui/oral.js', 'js/ui/oxygen.js', 'js/ui/handoff.js', 'js/ui/review.js', 'js/ui/debrief.js',
+  'js/ui/order.js', 'js/ui/live.js', 'js/ui/sound.js', 'js/ui/measure.js', 'js/ui/skills.js', 'js/ui/limb.js', 'js/ui/suction.js', 'js/ui/oral.js', 'js/ui/oxygen.js', 'js/ui/handoff.js', 'js/ui/review.js', 'js/ui/debrief.js',
   'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2',
   'fonts/barlow-latin-600-normal.woff2', 'fonts/barlow-latin-700-normal.woff2',
   'fonts/barlow-condensed-latin-500-normal.woff2', 'fonts/barlow-condensed-latin-600-normal.woff2',
@@ -20,6 +20,7 @@ const FILES = [
   'audio/bvm-apneic.mp3', 'audio/cardiac.mp3', 'audio/cardiac-arrest.mp3', 'audio/bleeding.mp3',
   'audio/bleeding-forearm.mp3', 'audio/bleeding-thigh.mp3', 'audio/bleeding-shin.mp3', 'audio/longbone.mp3',
   'audio/longbone-forearm.mp3', 'audio/longbone-lowerleg.mp3', 'audio/joint.mp3', 'audio/joint-shoulder.mp3',
+  'sounds/charging.mp3',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
 ];
 self.addEventListener('install', (e) => {

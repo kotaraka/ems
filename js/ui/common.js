@@ -1,3 +1,4 @@
+import { charge, loadCharge, stopCharge } from './sound.js';
 import { html, useState, useEffect, useRef } from '../../vendor/preact-htm.js';
 import { settings } from '../store.js';
 
@@ -34,17 +35,34 @@ export const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).
 const SAY = { apneic: 'app nick' };
 export const spoken = (text) => Object.entries(SAY).reduce((t, [w, s]) => t.replace(new RegExp(`\\b${w}\\b`, 'gi'), s), text.replace(/[\u201c\u201d]/g, ''));
 
-export function speak(text, force = false, patient = false) {
+let turn = 0; // goes up whenever the voice is cut off
+let saying = null; // kept, or Chrome may drop it before it ends
+export async function speak(text, force = false, patient = false) {
   if (!settings().voice && !force) return;
   hush();
   if (!('speechSynthesis' in window)) return;
+  const mine = turn;
+  const still = () => mine === turn;
+  // The AED says "Charging.", charges, and goes on.
+  const cut = text.indexOf('Charging.') + 9;
+  if (cut < 9) { say(text, patient); return; }
+  loadCharge();
+  await new Promise((done) => { say(text.slice(0, cut), patient, done); });
+  if (still()) await charge(still);
+  if (still()) say(text.slice(cut).trim(), patient);
+}
+function say(text, patient, done) {
   const u = new SpeechSynthesisUtterance(spoken(text));
   u.lang = 'en-US';
   if (patient) u.pitch = 1.35;
-  speechSynthesis.speak(u);
+  u.onend = done;
+  saying = u;
+  speechSynthesis.speak(saying);
 }
 let player = null;
 export const hush = () => {
+  turn += 1;
+  stopCharge();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   if (player) { player.onended = null; player.onerror = null; player.pause(); player = null; }
 };

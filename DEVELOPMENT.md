@@ -95,3 +95,5 @@ List them in `sw.js` and raise the `CACHE` name, or they will be missing offline
 Only the openings are recorded. Everything said during a run uses the voice of the device; `SAY` in `js/ui/common.js` respells words it reads wrong.
 
 The site is served at https://ems.kotarak.net/. `CNAME` holds that name; do not delete it.
+
+The AED charging tone is `sounds/charging.mp3`, made by `tools/charging.py`. It plays after the voice says "Charging.", only with voices on.
