@@ -180,7 +180,7 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
       </section>
     </div>
     ${form?.measure && html`<${Modal} title=${FORM[form.measure]} close=${() => setForm(null)}><${Measure} action=${form} run=${run} onDone=${(x) => act(form.id, x)} /></${Modal}>`}
-    ${form?.skill && html`<${Modal} title=${TITLES[form.skill]} close=${form.skill === 'cpr' && mode === 'practice' ? undefined : () => setForm(null)}><${Skill} key=${form.id} action=${form} run=${run} onDone=${(x) => act(form.id, x)} /></${Modal}>`}
+    ${form?.skill && html`<${Modal} title=${TITLES[form.skill]} close=${form.skill === 'cpr' && mode !== 'exam' ? undefined : () => setForm(null)}><${Skill} key=${form.id} action=${form} run=${run} onDone=${(x) => act(form.id, x)} /></${Modal}>`}
     ${form?.form && html`<${Modal} title="Verbal report" close=${() => setForm(null)}><${Handoff} run=${run} onDone=${(x) => act(form.id, x)} /></${Modal}>`}
     ${leaving && html`<${Ask} title="Leave the exam?" text="This attempt will not be scored." yes="Leave" no="Keep going" onYes=${leave} onNo=${() => setLeaving(false)} />`}
     ${ending && html`<${Ask} title="Are you finished?" text="The examiner scores what you have done so far." yes="Score my exam" no="Keep going" onYes=${finish} onNo=${() => setEnding(false)} />`}

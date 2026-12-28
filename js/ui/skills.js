@@ -82,10 +82,10 @@ function Breaths({ mode, what, onDone }) {
 }
 
 // ---- 30 to 2, in real time ----
-const GOAL = { learn: 1, practice: 5, exam: 5 };
+const GOAL = 5;
 const BEAT = 60 / 110;
 function Cpr({ mode, onDone }) {
-  const goal = GOAL[mode];
+  const goal = GOAL;
   const s = useRef({ presses: [], breaths: [], down: 0, sq: 0, d: 0, k: 0, over: false, beat: 0 });
   const [, draw] = useState(0);
   const [secs, setSecs] = useState(0); // since the first compression
@@ -125,19 +125,20 @@ function Cpr({ mode, onDone }) {
   const r = recent.length >= 4 ? Math.round(setRate(cur.presses)) : null;
   const shallow = recent.filter(([a, b]) => b - a < LIMIT.press).length;
   const lean = recent.slice(1).filter((p, i) => p[0] - recent[i][1] < LIMIT.recoil).length;
-  const tip = r === null ? null : shallow > 2 ? 'Press deeper: hold a moment' : lean > 2 ? 'Let the chest come all the way up' : { slow: 'Faster', fast: 'Slower', ok: 'Good' }[pace(cur.presses)];
-  const led = mode === 'practice' ? lights(cur && !puffs ? cur.presses : []) : null;
+  const taps = recent.length > 1 && recent.slice(-2).every(([a, b]) => b - a < LIMIT.press);
+  const tip = taps ? 'Press deeper: hold a moment' : r === null ? null : shallow > 2 ? 'Press deeper: hold a moment' : lean > 2 ? 'Let the chest come all the way up' : { slow: 'Faster', fast: 'Slower', ok: 'Good' }[pace(cur.presses)];
+  const led = mode !== 'exam' ? lights(cur && !puffs ? cur.presses : []) : null;
   return html`<p>${mode === 'exam'
     ? 'Five rounds. Count for yourself.'
-    : html`${mode === 'learn' ? 'One round' : 'Five rounds, about 2 minutes'}: 30 compressions, then 2 breaths. Press down, then let go completely.${led ? ' A click means you are 2 inches deep. Two green lights mean 100 to 120 a minute.' : ''}`}</p>
-    ${mode === 'practice' && html`<div class="rounds"><ol aria-label="Rounds">${[1, 2, 3, 4, 5].map((n) => { const done = n < cs.length || (n === cs.length && puffs >= 2); return html`<li key=${n} class=${done ? 'done' : n === Math.max(1, cs.length) ? 'now' : ''}>${n}</li>`; })}</ol><p><strong>${clock(secs)}</strong> of 2:00</p></div>`}
+    : html`Five rounds, about 2 minutes: 30 compressions, then 2 breaths. Hold each press for a moment${mode === 'practice' ? ', until it clicks' : ''}, then let go completely. A quick tap is too shallow and keeps the lights dark. Two green lights: 100 to 120 a minute.`}</p>
+    ${mode !== 'exam' && html`<div class="rounds"><ol aria-label="Rounds">${[1, 2, 3, 4, 5].map((n) => { const done = n < cs.length || (n === cs.length && puffs >= 2); return html`<li key=${n} class=${done ? 'done' : n === Math.max(1, cs.length) ? 'now' : ''}>${n}</li>`; })}</ol><p><strong>${clock(secs)}</strong> of 2:00</p></div>`}
     <div class="cprview"><div class="chestled"><${ChestWall} refTo=${wall} label="The chest goes down when you press" />
       ${led && html`<div class=${`leds ${led.flash ? 'flash' : ''}`} role="img" aria-label=${`Manikin lights: ${led.says}`}>${['r', 'y', 'g', 'g'].map((k, i) => html`<i key=${i} class=${`${k} ${led.on[i] ? 'on' : ''}`}></i>`)}</div>`}</div>
       ${mode !== 'exam' && html`<div class="depth" ref=${needle} aria-hidden="true"><i class="band"></i><i class="mark"></i><span>2 in</span></div>`}</div>
     ${mode !== 'exam' && html`<div class="cprinfo" role="status">
       <p class="tally"><strong>${puffs ? puffs : count}</strong> ${puffs ? 'of 2 breaths' : 'compressions'}</p>
       <p class="tally">Round <strong>${Math.max(1, Math.min(goal, cs.length))}</strong> of ${goal}</p>
-      <p class=${`tip ${tip === 'Good' ? 'good' : ''}`}>${tip ? html`${r} a minute. ${tip}` : ''}</p></div>`}
+      <p class=${`tip ${tip === 'Good' ? 'good' : ''}`}>${tip ? `${tip}${r === null ? '' : `. Average ${r} a minute`}` : ''}</p></div>`}
     <div class="cprbtns">
       <${Hold} big label="Compress" hint="space bar" onDown=${(x) => { c.down = x; c.clicked = false; thump(80, 0.07, 0.3); }}
         onUp=${(x) => { if (c.over || !c.down) return; click(x); c.presses.push([c.down, x]); c.down = 0; check(); }} />

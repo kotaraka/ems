@@ -29,7 +29,7 @@ export function useFrames(tick) {
   fn.current = tick;
   useEffect(() => {
     let id; let t = performance.now();
-    const loop = (n) => { fn.current(Math.min(0.1, (n - t) / 1000)); t = n; id = requestAnimationFrame(loop); };
+    const loop = (n) => { fn.current(Math.max(0, Math.min(0.1, (n - t) / 1000))); t = n; id = requestAnimationFrame(loop); };
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
   }, []);
