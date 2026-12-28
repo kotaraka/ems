@@ -27,7 +27,7 @@ export function Station({ go }) {
   return html`<main class="station">
     <a class="btn quiet" href="#/"><${Icon} name="back" size=${20} /> All stations</a>
     <h1>Trauma assessment</h1>
-    <p class="lede">${META.total} points. You need ${META.pass}, no critical criteria, and transport called within 10 minutes.</p>
+    <p class="lede"><strong>To pass:</strong> earn at least ${META.pass} of ${META.total} points and call for transport within 10 minutes. Some mistakes fail you at once, whatever your score, such as skipping PPE or missing a life threat.</p>
     <div class="cols">
       <section class="levels" aria-label="Choose how to work">
         <ol>${modes.map((m) => html`<li key=${m.id}><button class=${`level ${m.id === next ? 'next' : ''}`} onClick=${() => go(`/trauma/${m.id}/${sc}`)}>
