@@ -159,6 +159,27 @@ export function pace(presses) {
   return 'ok';
 }
 
+// The four lights in the shoulder of a Prestan manikin: red, yellow, green, green.
+// They only see presses that are deep enough to click. The rate is the middle one of the
+// last five gaps, kept in step with pace(), so one slow press does not move them.
+export function lights(presses) {
+  const off = { on: [0, 0, 0, 0], flash: false, says: 'off' };
+  if (!presses.length || presses.at(-1)[1] - presses.at(-1)[0] < LIMIT.press) return off;
+  if (presses.length === 1) return { on: [1, 1, 1, 1], flash: false, says: 'all on, ready' };
+  const gaps = presses.slice(1).map((p, i) => p[0] - presses[i][0]).slice(-5).sort((a, b) => a - b);
+  let r = Math.round(60 / gaps[Math.floor((gaps.length - 1) / 2)]);
+  const [lo, hi] = LIMIT.cpr;
+  if (gaps.length >= 3) {
+    const p = pace(presses);
+    r = p === 'slow' ? Math.min(r, lo - 1) : p === 'fast' ? Math.max(r, hi + 1) : Math.min(hi, Math.max(lo, r));
+  }
+  if (r < 60) return { on: [1, 0, 0, 0], flash: false, says: 'red, under 60' };
+  if (r < 80) return { on: [0, 1, 0, 0], flash: false, says: 'yellow, 60 to 79' };
+  if (r < lo) return { on: [0, 0, 1, 0], flash: false, says: 'one green, 80 to 99' };
+  if (r <= hi) return { on: [0, 0, 1, 1], flash: false, says: 'two greens, 100 to 120' };
+  return { on: [0, 1, 1, 1], flash: true, says: 'two greens and flashing yellow, over 120' };
+}
+
 export function cpr(log) {
   const cs = cycles(log);
   const { share } = LIMIT;

@@ -547,8 +547,18 @@ figcaption { font-weight: 600; margin-top: 4px; }
 .btn.ticked { background: var(--go-soft); border-color: var(--go); color: var(--go); opacity: 1; }
 .slide.hot { outline: 4px solid var(--vis); outline-offset: 6px; border-radius: 2px; }
 .rounds { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.rounds ol { display: flex; gap: 6px; }
-.rounds li { display: grid; place-content: center; width: 36px; height: 36px; border: 2px solid var(--ink); border-radius: 4px; font: 600 21px/1 var(--cond); }
+.rounds ol { display: flex; gap: 5px; }
+.rounds p { white-space: nowrap; }
+.rounds li { display: grid; place-content: center; width: 34px; height: 34px; border: 2px solid var(--ink); border-radius: 4px; font: 600 21px/1 var(--cond); }
 .rounds .now { background: var(--vis); }
 .rounds .done { background: var(--go); border-color: var(--go); color: #fff; }
 .rounds strong { font: 600 26px/1 var(--cond); font-variant-numeric: tabular-nums; }
+.chestled { position: relative; display: grid; }
+.leds { position: absolute; top: 10px; right: 10px; display: flex; gap: 7px; padding: 6px 8px; background: var(--ink); border-radius: 4px; }
+.leds i { width: 15px; height: 15px; border-radius: 50%; background: rgba(255,255,255,.16); }
+.leds .r.on { background: #ff4b3e; }
+.leds .y.on { background: #ffd21f; }
+.leds .g.on { background: #35d06a; }
+.leds.flash .y { animation: led .4s steps(1) infinite; }
+@keyframes led { 50% { background: rgba(255,255,255,.16); } }
+@media (prefers-reduced-motion: reduce) { .leds.flash .y { animation: none; } }

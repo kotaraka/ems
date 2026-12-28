@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from '../../vendor/preact-htm.js';
 import { html, clock } from './common.js';
 import { Hold, ChestWall, useFrames, thump, now } from './live.js';
-import { cycles, setRate, pace, LIMIT, PADS } from '../grade.js';
+import { cycles, setRate, pace, lights, LIMIT, PADS } from '../grade.js';
 import { manikinSvg } from '../art/body.js';
 import { LIMB_SKILLS, LIMB_TITLES } from './limb.js';
 import { SUCTION_SKILLS, SUCTION_TITLES } from './suction.js';
@@ -105,12 +105,15 @@ function Cpr({ mode, onDone }) {
     }
     draw((x) => x + 1);
   };
+  const click = (t) => { if (mode === 'practice' && !c.clicked && t - c.down >= LIMIT.press) { c.clicked = true; thump(1900, 0.025, 0.3); } };
   useFrames((dt) => {
     c.d = c.down ? Math.min(1, c.d + dt / 0.09) : Math.max(0, c.d - dt / 0.11);
     c.k = c.sq ? rise(now() - c.sq) : Math.max(0, c.k - dt * 1.8);
     wall.current?.style.setProperty('--k', (c.k - c.d * 0.95).toFixed(3));
     needle.current?.style.setProperty('--d', c.d.toFixed(3));
     if (c.presses.length && !c.over) setSecs(Math.floor(now() - c.presses[0][0]));
+    // Practice: the manikin clicks once when a press gets deep enough.
+    if (c.down) click(now());
     // Learn: a steady click at 110 while you compress.
     if (mode === 'learn' && !c.over && puffs === 0 && count > 0 && count < 30) {
       c.beat += dt;
@@ -123,19 +126,21 @@ function Cpr({ mode, onDone }) {
   const shallow = recent.filter(([a, b]) => b - a < LIMIT.press).length;
   const lean = recent.slice(1).filter((p, i) => p[0] - recent[i][1] < LIMIT.recoil).length;
   const tip = r === null ? null : shallow > 2 ? 'Press deeper: hold a moment' : lean > 2 ? 'Let the chest come all the way up' : { slow: 'Faster', fast: 'Slower', ok: 'Good' }[pace(cur.presses)];
+  const led = mode === 'practice' ? lights(cur && !puffs ? cur.presses : []) : null;
   return html`<p>${mode === 'exam'
     ? 'Five rounds. Count for yourself.'
-    : html`${mode === 'learn' ? 'One round' : 'Five rounds, about 2 minutes'}: 30 compressions, then 2 breaths. Press down, then let go completely.`}</p>
+    : html`${mode === 'learn' ? 'One round' : 'Five rounds, about 2 minutes'}: 30 compressions, then 2 breaths. Press down, then let go completely.${led ? ' A click means you are 2 inches deep. Two green lights mean 100 to 120 a minute.' : ''}`}</p>
     ${mode === 'practice' && html`<div class="rounds"><ol aria-label="Rounds">${[1, 2, 3, 4, 5].map((n) => { const done = n < cs.length || (n === cs.length && puffs >= 2); return html`<li key=${n} class=${done ? 'done' : n === Math.max(1, cs.length) ? 'now' : ''}>${n}</li>`; })}</ol><p><strong>${clock(secs)}</strong> of 2:00</p></div>`}
-    <div class="cprview"><${ChestWall} refTo=${wall} label="The chest goes down when you press" />
+    <div class="cprview"><div class="chestled"><${ChestWall} refTo=${wall} label="The chest goes down when you press" />
+      ${led && html`<div class=${`leds ${led.flash ? 'flash' : ''}`} role="img" aria-label=${`Manikin lights: ${led.says}`}>${['r', 'y', 'g', 'g'].map((k, i) => html`<i key=${i} class=${`${k} ${led.on[i] ? 'on' : ''}`}></i>`)}</div>`}</div>
       ${mode !== 'exam' && html`<div class="depth" ref=${needle} aria-hidden="true"><i class="band"></i><i class="mark"></i><span>2 in</span></div>`}</div>
     ${mode !== 'exam' && html`<div class="cprinfo" role="status">
       <p class="tally"><strong>${puffs ? puffs : count}</strong> ${puffs ? 'of 2 breaths' : 'compressions'}</p>
       <p class="tally">Round <strong>${Math.max(1, Math.min(goal, cs.length))}</strong> of ${goal}</p>
       <p class=${`tip ${tip === 'Good' ? 'good' : ''}`}>${tip ? html`${r} a minute. ${tip}` : ''}</p></div>`}
     <div class="cprbtns">
-      <${Hold} big label="Compress" hint="space bar" onDown=${(x) => { c.down = x; thump(80, 0.07, 0.3); }}
-        onUp=${(x) => { if (c.over || !c.down) return; c.presses.push([c.down, x]); c.down = 0; check(); }} />
+      <${Hold} big label="Compress" hint="space bar" onDown=${(x) => { c.down = x; c.clicked = false; thump(80, 0.07, 0.3); }}
+        onUp=${(x) => { if (c.over || !c.down) return; click(x); c.presses.push([c.down, x]); c.down = 0; check(); }} />
       <${Hold} label="Squeeze bag" hint="B key" code="KeyB" onDown=${(x) => { c.sq = x; }}
         onUp=${(x) => { if (c.over || !c.sq) return; if (x - c.sq > 0.08 && c.presses.length) c.breaths.push([c.sq, x]); c.sq = 0; check(); }} />
     </div>`;

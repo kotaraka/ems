@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { clips } from '../js/clips.js';
 import { Run } from '../js/engine.js';
 import { STATIONS } from '../js/stations/index.js';
-import { GRADE, pace, PADS, FIT, TIES, SLING, cycles } from '../js/grade.js';
+import { GRADE, pace, lights, PADS, FIT, TIES, SLING, cycles } from '../js/grade.js';
 
 const T = STATIONS.trauma;
 const M = STATIONS.medical;
@@ -846,4 +846,15 @@ test('the live hint waits for a few slow presses', () => {
   assert.equal(pace(at([...ok, 0.8, 0.8, 0.8])), 'slow', 'three');
   assert.equal(pace(at([...ok, 0.4, 0.4, 0.4])), 'fast');
   assert.equal(pace(at([...Array(22).fill(0.55), 5])), 'slow', 'a set that is about to miss the average');
+});
+
+test('the manikin lights follow the Prestan bands', () => {
+  const at = (gaps, len = 0.25) => { let t = 0; return [[0, len], ...gaps.map((g) => { t += g; return [t, t + len]; })]; };
+  const on = (rate) => lights(at(Array(8).fill(60 / rate))).on.join('');
+  assert.equal(lights([]).on.join(''), '0000');
+  assert.equal(lights(at([])).on.join(''), '1111', 'first press');
+  for (const [r, w] of [[50, '1000'], [70, '0100'], [90, '0010'], [99, '0010'], [101, '0011'], [110, '0011'], [119, '0011'], [135, '0111']]) assert.equal(on(r), w, `${r}`);
+  assert.equal(lights(at(Array(8).fill(60 / 135))).flash, true);
+  assert.equal(lights(at([...Array(8).fill(0.55), 1.4])).on.join(''), '0011', 'one slow press');
+  assert.equal(lights([...at(Array(8).fill(0.55)), [5, 5.02]]).on.join(''), '0000', 'too shallow to click');
 });
