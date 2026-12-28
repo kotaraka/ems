@@ -21,9 +21,9 @@ function Open({ st: { META } }) {
     ${open && html`<p class="small left">You left ${open.mode === 'learn' ? 'Learn' : 'Practice'} at ${open.points} of ${META.total} points.</p>`}
     <div class="go">${been && html`<a class="btn primary" href=${`#/${id}${open ? '/continue' : ''}`} aria-label=${`Continue ${META.name}`}>Continue</a>`}
       <button class=${`btn ${been ? '' : 'primary'}`} aria-label=${`Start ${META.name}`} onClick=${() => (been ? setAsking(true) : fresh())}>Start</button></div>
-    ${asking && html`<${Modal} title="Start from zero?" close=${() => setAsking(false)}>
+    ${asking && html`<${Modal} title="Start from the beginning?" close=${() => setAsking(false)}>
       <p>This clears your progress in ${META.name}${open ? ', including the run you left halfway' : ''}. The other stations keep theirs.</p>
-      <div class="row"><button class="btn primary" onClick=${fresh}>Start from zero</button><button class="btn" onClick=${() => setAsking(false)}>Keep my progress</button></div></${Modal}>`}</article>`;
+      <div class="row"><button class="btn primary" onClick=${fresh}>Start from the beginning</button><button class="btn" onClick=${() => setAsking(false)}>Keep my progress</button></div></${Modal}>`}</article>`;
 }
 
 const VERSION = '0.5';

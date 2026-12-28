@@ -34,7 +34,7 @@ Each station works at three levels:
 
 Two short drills go with each station: Quick review and Put it in order.
 
-Leave Learn or Practice at any point, and **Continue** brings you back to the same step. **Start** clears that station and begins from zero. An exam has no pause, so an exam you leave is not kept.
+Leave Learn or Practice at any point, and **Continue** brings you back to the same step. **Start** clears that station and starts from the beginning. An exam has no pause, so an exam you leave is not kept.
 
 ## Sources
 
