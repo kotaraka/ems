@@ -26,7 +26,7 @@ voice = (a * .6 + b * .4).astype(a.dtype)
 SPOKEN = {'AED': 'A-E-D'}  # otherwise it can come out as one word
 # The EMT: a man's voice, with a short pause between sentences.
 EMT = k.get_voice_style('am_fenrir')
-EMT_SPOKEN = {'AED': 'A-E-D', 'BSI': 'B-S-I', 'PPE': 'P-P-E', 'EMS': 'E-M-S', 'CPR': 'C-P-R', '911': 'nine one one'}
+EMT_SPOKEN = {'AED': 'A-E-D', 'BSI': 'B-S-I', 'PPE': 'P-P-E', 'EMS': 'E-M-S', 'ALS': 'A-L-S', 'CPR': 'C-P-R', '911': 'nine one one'}
 
 def spoken(t, words=SPOKEN):
     for x, y in words.items():
