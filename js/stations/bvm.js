@@ -123,7 +123,7 @@ export const ACTIONS = [
   A('responsive', 'talk', 'feel', 'Tap the shoulders and shout', { say: 'Hey, are you all right? Can you hear me?', reply: 'No response.' }),
   A('history', 'talk', 'say', 'Ask bystanders for a history', { no: 'A patient who is not breathing has minutes. History waits.' }),
 
-  A('ems', 'radio', 'say', 'Request additional EMS / Call 911', { say: 'I have an unresponsive adult. I need ALS! Call 911!', reply: 'Additional EMS is on the way.' }),
+  A('ems', 'radio', 'say', 'Request additional EMS help', { say: 'I have an unresponsive adult. I need advanced life support here.', reply: 'Additional EMS is on the way.' }),
 
   A('assistbag', 'partner', 'say', 'Tell the assistant to do everything', { no: 'You have to show the skill yourself. The assistant helps only while you connect the oxygen.' }),
   A('handoff', 'partner', 'say', 'Take over bagging', { say: 'Take over bagging, one breath every 5 to 6 seconds, while I connect the oxygen.', reply: 'The assistant is bagging.' }),

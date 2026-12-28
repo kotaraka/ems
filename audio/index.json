@@ -110,7 +110,7 @@
   "Hey, are you all right? Can you hear me?"
  ],
  "emt-cardiac-ems": [
-  "I have an unresponsive adult. I need ALS! Call 911!"
+  "I have an unresponsive adult. I need more EMS here now. Call 911 now!"
  ],
  "emt-cardiac-aedget": [
   "You, go get the AED and bring it back here."
@@ -158,7 +158,7 @@
   "Hey, are you all right? Can you hear me?"
  ],
  "emt-bvm-ems": [
-  "I have an unresponsive adult. I need ALS! Call 911!"
+  "I have an unresponsive adult. I need advanced life support here."
  ],
  "emt-bvm-handoff": [
   "Take over bagging, one breath every 5 to 6 seconds, while I connect the oxygen."
