@@ -33,6 +33,7 @@ const GOOD = {
   insertopen: () => ({ covered: false }),
   opasize: () => ({ mm: 90, need: 90 }),
   opainsert: () => ({ way: 'up', turned: 1, say: 'Tip up, then turned.' }),
+  oxyset: () => ({ order: ['reg', 'valve', 'check', 'res', 'tubeR', 'tubeB', 'flow'], flow: 15 }),
   suction: () => ({ secs: 9, clear: true }),
   firstBreaths: () => bagged(2, 3),
   minute: () => bagged(11, 5.5),
@@ -442,7 +443,10 @@ test('bag-valve mask automatic fails', () => {
   assert.deepEqual(codes(twist(B, { suction: null })), ['B3']);
   assert.deepEqual(codes(twist(B, {}, { wait: { firstvent: 40 } })), ['B1']);
   assert.deepEqual(codes(twist(B, {}, { wait: { firstvent: 25 } })), []);
-  assert.deepEqual(codes(twist(B, {}, { wait: { oxygen: 40 } })), ['B1']);
+  assert.deepEqual(codes(twist(B, {}, { wait: { handoff: 40 } })), ['B1']);
+  assert.deepEqual(codes(twist(B, {}, { wait: { oxygen: 60 } })), [], 'the assistant is bagging, so setting up may take a while');
+  assert.deepEqual(codes(twist(B, { handoff: null }, { wait: { oxygen: 40 } })), ['B1']);
+  assert.deepEqual(codes(twist(B, { handoff: null }, { wait: { oxygen: 10 } })), []);
   assert.deepEqual(codes(twist(B, { oxygen: null })), ['B6']);
   assert.deepEqual(codes(twist(B, { ventminute: bagged(20, 3) })), ['B7']);
   assert.deepEqual(codes(twist(B, { ventminute: null })), ['B7']);
@@ -760,4 +764,18 @@ test('oral airway in the exam: no size, no airway; the wrong size costs it', () 
   const short = twist(B, { opasize: { mm: 80, need: 90 } });
   assert.deepEqual([short.points, codes(short)], [15, []]);
   assert.equal(twist(B, { opa: { way: 'down', turned: null } }).points, 15);
+});
+
+test('oxygen: it has to flow, at 15, through the reservoir', () => {
+  const good = GOOD.oxyset();
+  const o = (order, flow = 15) => GRADE.oxyset({ order, flow });
+  assert.ok(all(o(good.order)) && !o(good.order).note);
+  assert.match(o(good.order, 10).fix, /flow is at 10/);
+  assert.match(o(good.order, 0).fix, /at zero/);
+  for (const [miss, words] of [['valve', /still closed/], ['tubeR', /both ends/], ['tubeB', /both ends/], ['res', /reservoir is missing/]]) {
+    assert.match(o(good.order.filter((x) => x !== miss)).fix, words);
+  }
+  assert.match(o(['reg', 'tubeR', 'flow', 'valve', 'check', 'tubeB', 'res']).note, /opens the valve first/);
+  assert.match(o(good.order.filter((x) => x !== 'check')).note, /did not check/);
+  assert.deepEqual(codes(twist(B, { oxygen: { ...good, flow: 6 } })), ['B6']);
 });

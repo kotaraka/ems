@@ -44,7 +44,7 @@ export const STEPS = [
   { id: 'opa', phase: 'breathe', title: 'Insert an oral airway', why: 'It keeps the tongue off the throat. In an adult, go in tip up and turn 180 degrees, sideways and turn 90, or straight in over a tongue depressor.' },
   { id: 'firstvent', phase: 'breathe', title: 'Ventilate right away, without oxygen', why: 'Air now beats oxygen later. Do not stop to connect the tank.', crit: 'B1' },
   { id: 'recheck', phase: 'breathe', title: 'Recheck the pulse', why: 'No more than 10 seconds. If the pulse is gone, you start CPR.' },
-  { id: 'oxygen', phase: 'breathe', title: 'Connect oxygen at 15 L/min', why: 'Your assistant keeps bagging while you connect it. The reservoir has to be on.', crit: 'B6' },
+  { id: 'oxygen', phase: 'breathe', title: 'Connect oxygen at 15 L/min', why: 'Tank valve first, then pressure and leaks, tubing from the regulator to the bag, reservoir on, flow at 15. Your assistant bags the whole time.', crit: 'B6' },
   { id: 'vol', phase: 'breathe', title: 'Give enough volume: visible chest rise', why: 'Squeeze over one second and watch the chest. Two bad breaths a minute is the most allowed.', crit: 'B8' },
   { id: 'rate', phase: 'breathe', title: 'Give 10 to 12 breaths a minute, for a full minute', why: 'One every 5 to 6 seconds. Faster is harmful: it pushes air into the stomach and slows blood return.', crit: 'B7' },
 ];
@@ -67,7 +67,7 @@ export const CRITICALS = {
 };
 export const HUMAN_ONLY = ['B10', 'B11'];
 export const AFTER_ABC = [];
-export const MOVES = { '@approach': 'start', '@vacuum': 'clear', '@opasize': 'breathe' };
+export const MOVES = { '@approach': 'start', '@vacuum': 'clear', '@opasize': 'breathe', '@handoff': 'breathe' };
 export const RECALL = { start: 'start', clear: 'clear' };
 export const EXTRA = 'A good habit, but this sheet has no point for it.';
 
@@ -88,7 +88,8 @@ export const SEQUENCE = [
   { steps: ['opa'], ask: 'You have the right size. How do you get it past the tongue?', tell: 'Open the kit and insert the oral airway.' },
   { steps: ['firstvent'], ask: 'Everything is in place. What does the patient need this second?', tell: 'Breaths, right now, without waiting for oxygen. Use the bag-valve mask.' },
   { steps: ['recheck'], ask: 'Air is going in. What could have changed?', tell: 'Recheck the pulse at the neck, 10 seconds at most.' },
-  { steps: ['oxygen'], ask: 'Still a pulse. What is the bag missing?', tell: 'Oxygen at 15 liters, while your assistant keeps bagging.' },
+  { steps: ['@handoff'], ask: 'Still a pulse. The bag needs oxygen, and you need your hands. Who bags?', tell: 'Tell your assistant to take over bagging.' },
+  { steps: ['oxygen'], ask: 'Your assistant is bagging. What is the bag missing?', tell: 'Open the kit and set up the oxygen: 15 liters, with the reservoir on.' },
   { steps: ['vol', 'rate'], ask: 'Oxygen is on. What does the examiner time now?', tell: 'Take the bag back and ventilate for a full minute.' },
 ];
 
@@ -125,7 +126,7 @@ export const ACTIONS = [
   A('ems', 'radio', 'say', 'Request additional EMS help', { say: 'I have an unresponsive adult. I need advanced life support here.', reply: 'Additional EMS is on the way.' }),
 
   A('assistbag', 'partner', 'say', 'Tell the assistant to do everything', { no: 'You have to show the skill yourself. The assistant helps only while you connect the oxygen.' }),
-  A('oxygen', 'partner', 'say', 'You bag while I connect oxygen at 15 L/min', { bag: '', say: 'Take over ventilation. I am connecting oxygen at 15 liters per minute, and the reservoir is filling.', reply: 'The assistant is bagging. Oxygen is flowing and the reservoir is full. You take the bag back.' }),
+  A('handoff', 'partner', 'say', 'Take over bagging', { say: 'Take over bagging, one breath every 5 to 6 seconds, while I connect the oxygen.', reply: 'The assistant is bagging.' }),
 
   A('tilt', 'head', 'feel', TILT, { chain: ['open', 'reopen'] }),
   A('open', 'head', 'feel', TILT, { of: 'tilt', say: 'I am opening the airway with a head tilt and chin lift.', reply: 'The mouth is full of secretions and vomit.' }),
@@ -154,13 +155,12 @@ export const ACTIONS = [
   A('firstvent', 'kit', 'treat', VENT, { of: 'bag', skill: 'firstBreaths', bag: 'Ventilation and oxygen', say: 'I am ventilating with the bag-valve mask, and I see the chest rise.', reply: 'The chest rises with each breath.' }),
   A('ventminute', 'kit', 'treat', VENT, { of: 'bag', skill: 'minute', bag: 'Ventilation and oxygen', say: 'One breath every 5 to 6 seconds. I know the volume is right because the chest rises and falls.', reply: 'Thank you. You may stop.' }),
   A('nrb', 'kit', 'treat', 'Non-rebreather mask, 15 L/min', { bag: 'Ventilation and oxygen', no: 'A mask cannot help a patient who is not breathing. You have to push the air in.' }),
-  A('oxyself', 'kit', 'treat', 'Stop bagging and connect oxygen yourself', { bag: 'Ventilation and oxygen', no: 'Nobody would be breathing for the patient. Have your assistant bag while you connect it.' }),
-  A('oxylow', 'kit', 'treat', 'Connect oxygen at 6 L/min', { bag: 'Ventilation and oxygen', no: 'Six liters does not fill the reservoir. It takes 15 liters to deliver at least 85 percent oxygen.' }),
+  A('oxygen', 'kit', 'treat', 'Set up the oxygen', { bag: 'Ventilation and oxygen', skill: 'oxyset', say: 'The tank is open, the pressure is good and there is no leak. The tubing runs from the regulator to the bag, the reservoir is on, and the flow is at 15 liters per minute.', reply: 'Oxygen is flowing and the reservoir is full. You take the bag back.', note: 'On exam day the regulator is already on the tank, but the tubing is not. If the tank is empty, treat it as full.' }),
 ];
 export const ACTION = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
 
 export const ACCEPT = Object.fromEntries(STEPS.map((s) => [s.id, [[s.id]]]));
-Object.assign(ACCEPT, { vol: [['ventminute']], rate: [['ventminute']], '@approach': [['approach']], '@vacuum': [['vactest']], '@opasize': [['opasize']], opa: [['opasize', 'opa']] });
+Object.assign(ACCEPT, { vol: [['ventminute']], rate: [['ventminute']], '@approach': [['approach']], '@vacuum': [['vactest']], '@opasize': [['opasize']], opa: [['opasize', 'opa']], '@handoff': [['handoff']] });
 
 // Checks that have to come first. code: doing it anyway fails the exam.
 export const NEEDS = {
@@ -176,11 +176,12 @@ export const NEEDS = {
   ],
   opa: [{ need: 'opasize', why: 'Measure it first. The wrong size can block the airway you just cleared.', block: 'Which size is that, and how do you know?' }],
   firstvent: [{ need: 'suction', why: 'The mouth is full of vomit. Suction first, or you blow it into the lungs.', code: 'B3' }],
+  oxygen: [{ need: 'handoff', why: 'Nobody would be breathing for the patient. Have your assistant take over bagging first.' }],
   ventminute: [{ need: 'oxygen', why: 'Connect the oxygen first. The scored minute is with oxygen.' }],
 };
 export const WINDOWS = [
   { from: 'suction', to: 'firstvent', max: 30, code: 'B1', label: 'First breath within', what: 'From the end of suctioning to the first breath' },
-  { from: 'firstvent', to: 'oxygen', max: 30, code: 'B1', label: 'Someone has to bag within', what: 'The break in ventilation' },
+  { from: 'firstvent', to: 'handoff', max: 30, code: 'B1', label: 'Someone has to bag within', what: 'The break in ventilation' },
 ];
 
 export const finalCrits = (run) => {
@@ -190,6 +191,7 @@ export const finalCrits = (run) => {
   if (!did('responsive') || !did('check')) out.push(['B5', !did('check') ? 'You never checked breathing and pulse.' : 'You never checked responsiveness.']);
   if (!did('suction')) out.push(['B3', 'You never suctioned the airway.']);
   if (!did('firstvent')) out.push(['B1', 'You never started ventilating.']);
+  else if (did('oxygen') && !did('handoff') && run.acted.get('oxygen') - run.acted.get('firstvent') > 30) out.push(['B1', 'Nobody was bagging while you set up the oxygen.']);
   if (!has('rate')) out.push(['B7', 'You never ventilated for a full minute at the right rate.']);
   return out;
 };
@@ -205,6 +207,7 @@ export const ORDER_SETS = [
   { id: 'start', name: 'Assess and call', hint: 'Before you touch the airway.', items: ['PPE', 'Responsiveness', 'Request EMS', 'Breathing and pulse together'] },
   { id: 'clear', name: 'Clear the airway', hint: 'Six moves before any air goes in.', items: ['Open the airway', 'Assemble the rigid catheter', 'Pump on', 'Check the vacuum', 'Insert, hole open', 'Cover the hole, out in circles'] },
   { id: 'breathe', name: 'Ventilate', hint: 'The 30-second window starts here.', items: ['Open the airway again', 'Measure the oral airway', 'Insert the oral airway', 'Breaths without oxygen', 'Recheck pulse', 'Oxygen at 15 L/min', 'One minute at 10 to 12'] },
+  { id: 'oxygen', name: 'Oxygen, from a bare tank', hint: 'On exam day the first two are already done.', items: ['Crack the valve', 'Attach the regulator', 'Open the tank valve', 'Check pressure and leaks', 'Tubing on the regulator', 'Tubing on the bag', 'Flow at 15 L/min', 'Reservoir fills'] },
 ];
 
 export const SCENARIOS = [
@@ -245,7 +248,10 @@ export const DECIDE = [
   { step: 'opa', text: 'How does an oral airway go into a small child?', right: 'Tip down, over a tongue depressor', wrong: ['Tip up, then turned 180 degrees', 'Tip down, pushed in without holding the tongue', 'Through the nose, with lubricant'] },
   { step: 'opa', text: 'The patient gags on the oral airway. What do you do?', right: 'Take it out at once', wrong: ['Push it in further', 'Turn it 180 degrees back', 'Hold it until the gagging stops'] },
   { step: 'firstvent', text: 'The oral airway is in. What now?', right: 'Ventilate right away, without oxygen', wrong: ['Connect the oxygen first', 'Recheck the pulse', 'Suction once more'] },
-  { step: 'oxygen', text: 'Time for oxygen. How do you connect it?', right: 'oxygen', wrong: ['oxyself', 'oxylow', 'nrb'] },
+  { step: 'oxygen', text: 'Time for oxygen. Who bags while you connect it?', right: 'Your assistant', wrong: ['You, with one hand', 'Nobody, it only takes a minute', 'A bystander'] },
+  { step: 'oxygen', text: 'The regulator is on the tank. What comes before you set the flow?', right: 'Open the tank valve and check the pressure', wrong: ['Set the mask on the face', 'Crack the valve with the tubing on', 'Fill the reservoir by hand'] },
+  { step: 'oxygen', text: 'You start with a bare tank. What is first?', right: 'Crack the valve, then attach the regulator', wrong: ['Attach the regulator, then crack the valve', 'Set the flow, then attach the regulator', 'Attach the tubing, then the regulator'] },
+  { step: 'oxygen', text: 'How high is the flow for a bag-valve mask with a reservoir?', right: '15 liters per minute', wrong: ['6 liters per minute', '10 liters per minute', '25 liters per minute'] },
   { step: 'vol', text: 'The examiner asks how you know your volumes are adequate. What do you say?', right: 'The chest visibly rises and falls with each breath', wrong: ['The bag empties completely', 'The skin turns pink', 'The oxygen flows at 15 liters'] },
   { step: 'rate', text: 'How often do you squeeze the bag for an adult with a pulse?', right: 'Once every 5 to 6 seconds', wrong: ['Once every 3 seconds', 'Once every 10 seconds', 'Twice after every 30 compressions'] },
 ];

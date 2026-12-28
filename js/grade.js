@@ -65,6 +65,25 @@ export function opainsert({ way, turned }) {
   return { earn: [], fix, reply: 'Noted.' };
 }
 
+// Oxygen on the bag. What has to be right is that it flows, at 15, through the
+// reservoir. The order follows the national oxygen sheet; a slip in it is only noted.
+export function oxyset({ order, flow }) {
+  const at = (x) => order.indexOf(x);
+  const has = (x) => at(x) >= 0;
+  const fix = [];
+  if (!has('valve')) fix.push('The tank valve is still closed, so nothing flows.');
+  if (!has('tubeR') || !has('tubeB')) fix.push('The tubing is not connected at both ends.');
+  if (!has('res')) fix.push('The reservoir is missing. Without it the bag cannot reach 85 percent oxygen.');
+  if (flow !== 15) fix.push(flow ? `The flow is at ${flow}. The sheet asks for 15 liters per minute.` : 'The flow is at zero. Set it to 15 liters per minute.');
+  if (fix.length) return { earn: [], fix: fix.join(' '), reply: 'Noted.' };
+  const note = [
+    at('flow') < at('valve') && 'You set the flow before you opened the valve. The national sheet opens the valve first, with the flow at zero, so that you can read the pressure and hear a leak.',
+    !has('check') && 'You did not check the tank pressure or listen for leaks.',
+    has('check') && at('check') < at('valve') && 'You read the gauge before the valve was open, so it could only show zero.',
+  ].filter(Boolean);
+  return { earn: true, ...(note.length && { note: note.join(' ') }) };
+}
+
 export function suction({ secs, clear }) {
   if (secs > LIMIT.suction) {
     return { earn: [], fix: `You suctioned for ${one(secs)} seconds. Over 30 fails the station, because the patient gets no air meanwhile.`, crit: [['B4', `You suctioned for ${one(secs)} seconds.`]] };
@@ -269,4 +288,4 @@ export function swathe({ y, under }) {
   return fix.length ? { earn: [], fix: fix.join(' '), reply: 'Noted.' } : { earn: true };
 }
 
-export const GRADE = { check, assemble, vacuum, insertopen, opasize, opainsert, suction, firstBreaths, minute, cpr, pads, tourniquet, splintends, ties, position, sling, swathe };
+export const GRADE = { check, assemble, vacuum, insertopen, opasize, opainsert, oxyset, suction, firstBreaths, minute, cpr, pads, tourniquet, splintends, ties, position, sling, swathe };

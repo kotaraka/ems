@@ -8,13 +8,14 @@ import { manikinSvg } from '../art/body.js';
 import { LIMB_SKILLS, LIMB_TITLES } from './limb.js';
 import { SUCTION_SKILLS, SUCTION_TITLES } from './suction.js';
 import { ORAL_SKILLS, ORAL_TITLES } from './oral.js';
+import { OXYGEN_SKILLS, OXYGEN_TITLES } from './oxygen.js';
 
 export const TITLES = {
-  check: 'Breathing and pulse', firstBreaths: 'First breaths', minute: 'One full minute', cpr: 'CPR', pads: 'AED pads', ...LIMB_TITLES, ...SUCTION_TITLES, ...ORAL_TITLES,
+  check: 'Breathing and pulse', firstBreaths: 'First breaths', minute: 'One full minute', cpr: 'CPR', pads: 'AED pads', ...LIMB_TITLES, ...SUCTION_TITLES, ...ORAL_TITLES, ...OXYGEN_TITLES,
 };
 
 export function Skill({ action, run, onDone }) {
-  const C = { check: Check, firstBreaths: Breaths, minute: Breaths, cpr: Cpr, pads: Pads, ...LIMB_SKILLS, ...SUCTION_SKILLS, ...ORAL_SKILLS }[action.skill];
+  const C = { check: Check, firstBreaths: Breaths, minute: Breaths, cpr: Cpr, pads: Pads, ...LIMB_SKILLS, ...SUCTION_SKILLS, ...ORAL_SKILLS, ...OXYGEN_SKILLS }[action.skill];
   return html`<div class="skill"><${C} run=${run} mode=${run.mode} what=${action.skill} onDone=${onDone} />
     ${run.mode !== 'exam' && html`<button class="btn quiet" onClick=${() => onDone({ skip: true })}>${run.mode === 'learn' ? 'Skip this part' : 'Skip, counts as missed'}</button>`}</div>`;
 }

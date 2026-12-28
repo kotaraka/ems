@@ -12,7 +12,7 @@ You work on a manikin. The app plays the examiner: it reads the setup, answers w
 
 **Medical assessment** has six scenarios with different complaints. The patient answers your questions, you take the vital signs yourself (a pressure gauge you pump and release, a pulse and breaths you count), and you finish with a verbal report.
 
-**Bag-valve mask ventilation** is about timing. You hold the pulse check, assemble the suction and prove that it pulls, clear the mouth with your thumb on the control hole, measure and insert an oral airway, give the first breath inside 30 seconds, and bag at 10 to 12 breaths for a full minute.
+**Bag-valve mask ventilation** is about timing. You hold the pulse check, assemble the suction and prove that it pulls, clear the mouth with your thumb on the control hole, measure and insert an oral airway, give the first breath inside 30 seconds, connect the oxygen while your assistant bags, and bag at 10 to 12 breaths for a full minute.
 
 **Cardiac arrest and AED** runs CPR in real time: 30 compressions to 2 breaths, judged on rate, depth, recoil, volume and pauses. Then you place the pads, clear everyone twice, shock, and get compressions going again.
 
