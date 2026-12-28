@@ -1,9 +1,9 @@
 // Offline support. Online, files always come fresh from the server;
 // the saved copy is used only when the network is not there.
-const CACHE = 'ems-v7';
+const CACHE = 'ems-v8';
 const FILES = [
   './', 'index.html', 'version.txt', 'manifest.webmanifest', 'css/app.css', 'vendor/preact-htm.js',
-  'js/main.js', 'js/engine.js', 'js/grade.js', 'js/store.js', 'js/art/body.js',
+  'js/main.js', 'js/clips.js', 'js/engine.js', 'js/grade.js', 'js/store.js', 'js/art/body.js',
   'js/stations/index.js', 'js/stations/trauma.js', 'js/stations/trauma-scenarios.js',
   'js/stations/medical.js', 'js/stations/medical-scenarios.js',
   'js/stations/bvm.js', 'js/stations/cardiac.js',
@@ -13,6 +13,13 @@ const FILES = [
   'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2',
   'fonts/barlow-latin-600-normal.woff2', 'fonts/barlow-latin-700-normal.woff2',
   'fonts/barlow-condensed-latin-500-normal.woff2', 'fonts/barlow-condensed-latin-600-normal.woff2',
+  'audio/trauma.mp3', 'audio/trauma-eject.mp3', 'audio/trauma-moto.mp3', 'audio/trauma-roof.mp3',
+  'audio/trauma-saw.mp3', 'audio/trauma-tree.mp3', 'audio/trauma-stab.mp3', 'audio/ready.mp3',
+  'audio/medical.mp3', 'audio/medical-copd.mp3', 'audio/medical-chest.mp3', 'audio/medical-asthma.mp3',
+  'audio/medical-sting.mp3', 'audio/medical-sugar.mp3', 'audio/medical-stroke.mp3', 'audio/bvm.mp3',
+  'audio/bvm-apneic.mp3', 'audio/cardiac.mp3', 'audio/cardiac-arrest.mp3', 'audio/bleeding.mp3',
+  'audio/bleeding-forearm.mp3', 'audio/bleeding-thigh.mp3', 'audio/bleeding-shin.mp3', 'audio/longbone.mp3',
+  'audio/longbone-forearm.mp3', 'audio/longbone-lowerleg.mp3', 'audio/joint.mp3', 'audio/joint-shoulder.mp3',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
 ];
 self.addEventListener('install', (e) => {

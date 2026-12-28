@@ -1,6 +1,7 @@
 // One attempt: briefing, the manikin, the examiner, and the skill sheet filling in.
 import { useEffect, useMemo, useReducer, useRef, useState } from '../../vendor/preact-htm.js';
-import { html, Icon, Modal, clock, speak, hush, useWide } from './common.js';
+import { html, Icon, Modal, clock, speak, hush, playClips, useWide } from './common.js';
+import { openingOf } from '../clips.js';
 import { Stage, Tools, toolsIn, findingsOf } from './stage.js';
 import { Order } from './order.js';
 import { Measure } from './measure.js';
@@ -201,6 +202,23 @@ function VoiceButton({ redraw }) {
 function Briefing({ run, mode, leave, start }) {
   const { INSTRUCTIONS, READY, META } = run.st;
   const text = [...INSTRUCTIONS, run.sc.setup, READY];
+  const urls = useRef(null);
+  const [reading, setReading] = useState(false);
+  useEffect(() => {
+    let made = [];
+    let gone = false;
+    Promise.all(openingOf(META.id, run.sc.id).map((n) => fetch(`audio/${n}.mp3`).then((r) => { if (!r.ok) throw new Error(n); return r.blob(); })))
+      .then((bs) => { if (!gone) { made = bs.map((b) => URL.createObjectURL(b)); urls.current = made; } }).catch(() => {});
+    return () => { gone = true; hush(); made.forEach((u) => URL.revokeObjectURL(u)); };
+  }, []);
+  // Without the recording, the voice of the device reads it.
+  const device = () => { setReading(false); speak(text.join(' '), true); };
+  const read = () => {
+    if (reading) { hush(); setReading(false); return; }
+    if (!urls.current) { device(); return; }
+    setReading(true);
+    playClips(urls.current, () => setReading(false), device);
+  };
   return html`<main class="brief">
     <button class="btn quiet" onClick=${leave}><${Icon} name="back" size=${20} /> ${META.short} station</button>
     <h1>The examiner reads:</h1>
@@ -211,7 +229,7 @@ function Briefing({ run, mode, leave, start }) {
     </blockquote>
     <div class="brief-go">
       <button class="btn primary big" onClick=${start}>${mode === 'exam' ? 'Begin and start the clock' : 'Begin'}</button>
-      ${'speechSynthesis' in window && html`<button class="btn" onClick=${() => speak(text.join(' '), true)}><${Icon} name="sound" size=${20} /> Read it to me</button>`}
+      <button class="btn" onClick=${read}><${Icon} name=${reading ? 'mute' : 'sound'} size=${20} /> ${reading ? 'Stop reading' : 'Read it to me'}</button>
     </div>
     <div class="brief-mode"><h2>${MODE[mode].name}</h2><ul>${[...MODE[mode].rules, ...(mode === 'exam' ? [META.examRule ?? 'Every action uses a few seconds of the clock, as it would on a real patient.'] : [])].map((r) => html`<li key=${r}>${r}</li>`)}</ul></div>
   </main>`;

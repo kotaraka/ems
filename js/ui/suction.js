@@ -127,7 +127,7 @@ function Suction({ mode, onDone }) {
     <${Mouth} left=${Math.max(0, 1 - secs / CLEAR_AFTER)} tip=${calm() ? MID : tipAt(secs)} thumb=${on} label=${help} turn=${on ? calm() : help} trail=${on && !calm() && spiral(secs)} />
     ${help && html`<div class="suctime"><p class="secs" aria-live="off"><strong>${secs.toFixed(1)}</strong> seconds</p>
       <dl class="times"><div><dt>Adult</dt><dd>15 s</dd></div><div><dt>Child</dt><dd>10 s</dd></div><div><dt>Infant</dt><dd>5 s</dd></div></dl></div>
-      <p class="small">Aim for 15 seconds. Over 30 fails the exam. When you let go, 30 seconds start until the first breath.</p>`}
+      <p class="small">These are good practice. On the exam sheet, an adult fails only over 30 seconds. When you let go, 30 seconds start until the first breath.</p>`}
     <${Hold} big label=${on ? 'Suctioning\u2026' : 'Hold to cover the hole'} hint="or hold the space bar" onDown=${(t) => { t0.current = t; setOn(true); }}
       onUp=${(t) => { const d = t - t0.current; t0.current = 0; setOn(false); if (d >= 0.7) onDone({ secs: d, clear: d >= CLEAR_AFTER }); else setSecs(0); }} />`;
 }

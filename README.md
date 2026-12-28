@@ -49,4 +49,4 @@ This is a study aid and is not affiliated with the State of Connecticut. It trai
 
 Free software under the GNU GPL v3 (see `LICENSE`), provided as is, without warranty. December 2026 © Kotarak. Special thanks to Brookfield, CT EMS.
 
-It includes Preact (MIT), htm (Apache 2.0) and the Barlow typeface (SIL Open Font License). Their licenses are in `vendor/` and `fonts/`.
+It includes Preact (MIT), htm (Apache 2.0) and the Barlow typeface (SIL Open Font License). The recorded voice was made with Kokoro (Apache 2.0). Their licenses are in `vendor/` and `fonts/`.

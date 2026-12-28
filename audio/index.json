@@ -1,0 +1,100 @@
+{
+ "trauma": [
+  "This is the trauma assessment station. You have 10 minutes to assess this patient and voice-treat every condition and injury you find.",
+  "Work as you would in the field, and talk to your patient. You may remove clothing down to shorts or a swimsuit. Tell me everything you are assessing.",
+  "What you cannot see or feel, such as a blood pressure, I will give you when you ask for it. You have two partners trained to your level. They do what you tell them to do."
+ ],
+ "trauma-eject": [
+  "You are called to a highway for a car that rolled over. It is early evening."
+ ],
+ "trauma-moto": [
+  "You are called to a motorcycle crash on a state road. It is mid-afternoon and the weather is clear."
+ ],
+ "trauma-roof": [
+  "You are called to a house under construction for a worker who fell from the roof."
+ ],
+ "trauma-saw": [
+  "You are called to a backyard for a chainsaw accident."
+ ],
+ "trauma-tree": [
+  "You are called to a single-car crash. Bystanders have already helped the driver out of the car."
+ ],
+ "trauma-stab": [
+  "You are called to a parking lot for a man who was assaulted."
+ ],
+ "ready": [
+  "Do you have any questions? Then you may begin."
+ ],
+ "medical": [
+  "This is the medical assessment station. You have 15 minutes to assess and interview this patient, and to voice-treat every condition you find.",
+  "Work as you would in the field, and talk to your patient. Tell me everything you are assessing.",
+  "You must actually take the blood pressure, pulse and respirations, and tell me what you get. I will then give you the numbers for this patient. You have two partners trained to your level. They do what you tell them to do."
+ ],
+ "medical-copd": [
+  "You are called to a home for a 66-year-old man who feels worse than usual. There is an oxygen tank next to his chair."
+ ],
+ "medical-chest": [
+  "You are called to a home for a 58-year-old man who does not feel well."
+ ],
+ "medical-asthma": [
+  "You are called to a college dormitory for a 21-year-old woman who feels ill."
+ ],
+ "medical-sting": [
+  "You are called to a park for a 34-year-old man who became ill at a picnic."
+ ],
+ "medical-sugar": [
+  "You are called to a home for a 67-year-old man. His wife meets you at the door."
+ ],
+ "medical-stroke": [
+  "You are called to a home for a 72-year-old woman. Her husband made the call."
+ ],
+ "bvm": [
+  "This is the bag-valve mask station. You will ventilate an adult who is not breathing. There are no injuries, so you do not need spinal precautions.",
+  "Show me every step in order: simple airway maneuvers, suction, an airway adjunct, then the bag-valve mask. Ventilate for at least one full minute.",
+  "I am your trained assistant, and I will do what you tell me to do. You have had two minutes to check your equipment."
+ ],
+ "bvm-apneic": [
+  "You are called to a home for an adult who was found on the floor."
+ ],
+ "cardiac": [
+  "This is the cardiac arrest station. You will manage a patient outside the hospital: assessment, CPR and an AED.",
+  "You arrive first. There is no AED in the room, and nobody has started CPR. You have to physically do one-rescuer CPR, then operate the AED and deliver the shock.",
+  "You have one assistant, who does only what you direct. How the patient responds says nothing about how you are doing."
+ ],
+ "cardiac-arrest": [
+  "You are called to an office for an adult who collapsed. Nobody saw it happen."
+ ],
+ "bleeding": [
+  "This is the bleeding control and shock station. The scene is safe, and you have one patient with one injury.",
+  "Treat the bleeding, then treat the patient. Tell me each thing you do while you do it.",
+  "I will tell you what the wound and the patient are doing. You have ten minutes, and you may use anything in the room."
+ ],
+ "bleeding-forearm": [
+  "You are called to a restaurant kitchen for a man who put his arm through a glass door."
+ ],
+ "bleeding-thigh": [
+  "You are called to a body shop for a woman cut by sheet metal."
+ ],
+ "bleeding-shin": [
+  "You are called to a back yard for a man hurt by a piece of a lawn mower blade."
+ ],
+ "longbone": [
+  "This is the long bone station. You will splint one closed, straight fracture. It is the only injury you need to treat.",
+  "The primary survey is done, and you do not have to repeat it or watch the airway, breathing and circulation.",
+  "You have one assistant, who does what you direct. You have five minutes, and you may use any equipment in the room."
+ ],
+ "longbone-forearm": [
+  "You are called to a skating rink for a woman who fell on her arm. She has a closed, straight fracture of the left forearm."
+ ],
+ "longbone-lowerleg": [
+  "You are called to a soccer field for a man who was kicked. He has a closed, straight fracture of the right lower leg."
+ ],
+ "joint": [
+  "This is the joint station. You will immobilize one injured shoulder. It is the only injury you need to treat.",
+  "The primary survey is done, and you do not have to repeat it or watch the airway, breathing and circulation.",
+  "You have one assistant, who does what you direct. You have five minutes, and you may use any equipment in the room."
+ ],
+ "joint-shoulder": [
+  "You are called to a gym for a man who fell on his left shoulder."
+ ]
+}

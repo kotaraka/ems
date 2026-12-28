@@ -78,6 +78,10 @@ Copy one in the station's scenario file and change it. The tests walk every scen
 
 Write `js/stations/<id>.js` and `<id>-scenarios.js` with the same exports as the others, add it to `index.js`, and it shows up on the home page. `META.random` puts it with the three that take turns as the fifth station.
 
+## Recorded voice
+
+"Read it to me" plays `audio/*.mp3`, one clip per station opening and scenario setup. After changing one of those texts, run `tools/voice.py`; a test fails until you do. If a clip is missing, the voice of the device reads instead. Replies during a run always use the device.
+
 ## When files are added
 
 List them in `sw.js` and raise the `CACHE` name, or they will be missing offline.

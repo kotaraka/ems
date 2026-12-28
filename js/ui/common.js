@@ -38,7 +38,28 @@ export function speak(text, force = false, patient = false) {
   if (patient) u.pitch = 1.35;
   speechSynthesis.speak(u);
 }
-export const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+let player = null;
+export const hush = () => {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (player) { player.onended = null; player.onerror = null; player.pause(); player = null; }
+};
+// Plays recorded clips one after the other. The caller loads them beforehand,
+// because phones only allow sound that starts right at the tap.
+export function playClips(urls, done, failed) {
+  hush();
+  const a = new Audio();
+  player = a;
+  let i = 0;
+  const bad = () => { if (player === a) { player = null; failed(); } };
+  const next = () => {
+    if (i === urls.length) { player = null; done(); return; }
+    a.src = urls[i]; i += 1;
+    a.play().catch(bad);
+  };
+  a.onended = next;
+  a.onerror = bad;
+  next();
+}
 
 export function useWide(px = 1000) {
   const q = `(min-width: ${px}px)`;

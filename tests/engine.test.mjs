@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { clips } from '../js/clips.js';
 import { Run } from '../js/engine.js';
 import { STATIONS } from '../js/stations/index.js';
 import { GRADE, PADS, FIT, TIES, SLING, cycles } from '../js/grade.js';
@@ -817,4 +819,12 @@ test('mistakes and time limits survive picking up again', () => {
   assert.equal(back.run.missed.size, 0);
   assert.equal(Run.resume(C, { ...run.snapshot(), points: 3 }), null, 'a changed station starts over');
   assert.equal(Run.resume(C, { ...run.snapshot(), calls: [['gone', null, 0]] }), null);
+});
+
+test('every opening is recorded with its current text, and saved for offline use', () => {
+  const root = new URL('../', import.meta.url);
+  const want = clips(STATIONS);
+  assert.deepEqual(JSON.parse(readFileSync(new URL('audio/index.json', root), 'utf8')), JSON.parse(JSON.stringify(want)));
+  const sw = readFileSync(new URL('sw.js', root), 'utf8');
+  for (const n of Object.keys(want)) { assert.ok(existsSync(new URL(`audio/${n}.mp3`, root)), n); assert.ok(sw.includes(`'audio/${n}.mp3'`), `sw.js: ${n}`); }
 });
