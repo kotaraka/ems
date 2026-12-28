@@ -7,7 +7,7 @@ The folder holds kokoro-v1.0.onnx and voices-v1.0.bin from
 github.com/thewh1teagle/kokoro-onnx (release model-files-v1.0). Needs node and ffmpeg.
 Voice: Kokoro, 60% af_heart and 40% af_bella, speed 1.18.
 """
-import json, subprocess, sys
+import json, re, subprocess, sys
 from pathlib import Path
 import numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
@@ -35,11 +35,12 @@ for name, paragraphs in texts.items():
     if old.get(name) == paragraphs and mp3.exists():
         continue
     parts = []
-    for p in paragraphs:
+    # A question gets a moment for the answer.
+    for p in [q for t in paragraphs for q in re.split(r'(?<=\?) ', t)]:
         x, rate = k.create(spoken(p), voice=voice, speed=1.18, lang='en-us')
         x = x.squeeze()
         loud = np.where(np.abs(x) > .01)[0]
-        parts += [x[max(0, loud[0] - int(.02 * rate)):loud[-1] + int(.06 * rate)], np.zeros(int(rate * .22), dtype=np.float32)]
+        parts += [x[max(0, loud[0] - int(.02 * rate)):loud[-1] + int(.06 * rate)], np.zeros(int(rate * (.8 if p.endswith('?') else .22)), dtype=np.float32)]
     wav = OUT / 'tmp.wav'
     sf.write(wav, np.concatenate(parts), rate)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-af', 'loudnorm=I=-17:TP=-2', '-ar', '24000', '-ac', '1', '-b:a', '48k', str(mp3)], check=True)
