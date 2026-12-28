@@ -1,7 +1,7 @@
 // Hands-on skills. Each one collects what you did and hands it to js/grade.js.
 // Learn shows the timing, Practice shows some of it, Exam shows none.
 import { useEffect, useRef, useState } from '../../vendor/preact-htm.js';
-import { html } from './common.js';
+import { html, calm } from './common.js';
 import { Hold, ChestWall, useFrames, thump, now } from './live.js';
 import { cycles, setRate, LIMIT, PADS } from '../grade.js';
 import { manikinSvg } from '../art/body.js';
@@ -48,19 +48,36 @@ function Check({ run, mode, onDone }) {
 
 // ---- hold until the mouth is clear ----
 const CLEAR_AFTER = 7;
+const TURN = 1.4; // seconds for one circle of the tip
+// The tip circles while it comes out, which makes a spiral toward the lips.
+const tipAt = (t) => {
+  const out = Math.min(1, t / CLEAR_AFTER);
+  const a = (2 * Math.PI * t) / TURN;
+  return [118 + 74 * out + Math.cos(a) * 34, 92 - 14 * out + Math.sin(a) * 24];
+};
+const spiral = (t) => {
+  const pts = [];
+  for (let u = Math.max(0, t - TURN * 2.2); u < t; u += 0.05) pts.push(tipAt(u));
+  return [...pts, tipAt(t)].map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
+};
+// A circular arrow around the middle of the mouth.
+const CIRCLE = 'M187 77A40 28 0 1 1 146 56M146 56l-13 -9M146 56l-12 10';
 function Suction({ mode, onDone }) {
   const t0 = useRef(0);
   const [secs, setSecs] = useState(0);
   const [on, setOn] = useState(false);
   useFrames(() => { if (t0.current) setSecs(now() - t0.current); });
   const left = Math.max(0, 1 - secs / CLEAR_AFTER);
-  return html`<p>${mode === 'exam' ? 'Hold to suction on the way out. Let go to end.' : 'Hold to suction on the way out. Let go as soon as the mouth is clear. When you let go, 30 seconds start until the first breath.'}</p>
+  const [tx, ty] = calm() ? [150, 84] : tipAt(secs);
+  return html`<p>${mode === 'exam' ? 'Hold to suction on the way out. Let go to end.' : 'Hold to suction on the way out, moving the tip in circles. Let go as soon as the mouth is clear. When you let go, 30 seconds start until the first breath.'}</p>
     <svg class="mouth" viewBox="0 0 300 150" role="img" aria-label=${left > 0 ? 'The mouth is full' : 'The mouth is clear'}>
       <defs><clipPath id="mouthclip"><path d="M30 75Q90 12 150 22Q210 12 270 75Q210 140 150 140Q90 140 30 75Z" /></clipPath></defs>
       <path class="m-in" d="M30 75Q90 12 150 22Q210 12 270 75Q210 140 150 140Q90 140 30 75Z" />
       <rect class="m-fluid" clip-path="url(#mouthclip)" x="0" y=${26 + (1 - left) * 116} width="300" height="150" />
-      ${on && html`<path class="m-cath" d="M292 -4Q236 24 176 ${Math.min(120, 40 + (1 - left) * 76)}" />`}
-      <path class="m-line" d="M30 75Q90 12 150 22Q210 12 270 75Q210 140 150 140Q90 140 30 75Z" /></svg>
+      <path class="m-line" d="M30 75Q90 12 150 22Q210 12 270 75Q210 140 150 140Q90 140 30 75Z" />
+      ${((!on && mode !== 'exam') || (on && calm())) && html`<g class="m-turn"><path d=${CIRCLE} /><path class="top" d=${CIRCLE} /></g>`}
+      ${on && !calm() && html`<path class="m-trail" d=${spiral(secs)} />`}
+      ${(on || mode !== 'exam') && html`<g class="m-cath"><path d=${`M304 -8Q${((304 + tx) / 2 + 14).toFixed(1)} ${(ty / 2 - 16).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`} /><circle cx=${tx.toFixed(1)} cy=${ty.toFixed(1)} r="7" /></g>`}</svg>
     ${mode !== 'exam' && html`<${Secs} v=${secs} />`}
     <${Hold} big label=${on ? 'Suctioning\u2026' : 'Hold to suction'} hint="or hold the space bar" onDown=${(t) => { t0.current = t; setOn(true); }}
       onUp=${(t) => { const d = t - t0.current; t0.current = 0; setOn(false); if (d >= 0.7) onDone({ secs: d, clear: d >= CLEAR_AFTER }); else setSecs(0); }} />`;
