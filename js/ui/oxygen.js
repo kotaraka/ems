@@ -54,11 +54,11 @@ function Oxygen({ run, mode, onDone }) {
       <path class="key" style=${`transform:rotate(${has('valve') ? 90 : 0}deg)`} d="M38 47H74" /><path class="thin" d="M56 60V47" />
       <g class="slidein" style=${`transform:translate(${reg ? 0 : 52}px,${reg ? 0 : -8}px)`}>
         <rect class="box" x="38" y="62" width="38" height="20" rx="4" style="fill-opacity:.0" /><rect class="box" x="76" y="60" width="36" height="24" rx="4" /><path class="port" d="M94 84v10" /><circle class="box" cx="94" cy="34" r="22" /><path class="needle fine" d=${`M94 34L${(94 + Math.sin(a) * 15).toFixed(1)} ${(34 - Math.cos(a) * 15).toFixed(1)}`} />
-        <circle class="box" cx="132" cy="72" r="19" /><text x="132" y="78" text-anchor="middle" class="flow">${flow}</text></g>
+        <circle class="box" cx="132" cy="72" r="19" /><text x="132" y="78" text-anchor="middle" class="flow">${flow}</text>${names && html`<text x="146" y="50">Flow</text>`}</g>
       <path class="t1" d=${tube} /><path class="t2" d=${tube} />
       <g class="slidein" style=${`transform:translate(${has('res') ? 0 : 74}px,${has('res') ? 0 : -72}px)`}><path class="resv" style=${`transform:scaleY(${sag.toFixed(3)})`} d="M238 128Q226 96 196 98Q168 100 166 128Q168 156 196 158Q226 160 238 128Z" /></g>
       <path class="bvm" d="M240 128Q244 92 286 92Q326 92 332 122V134Q326 164 286 164Q244 164 240 128Z" /><path class="bvm" d="M332 120h12v16h-12zM344 118Q352 96 366 92V164Q352 160 344 138Z" /><path class="port" d="M246 154v-8" />
-      ${names && html`<text x="146" y="50">Flow</text><text x=${has('res') ? 196 : 276} y=${has('res') ? 88 : 36} text-anchor="middle">Reservoir</text><text x="286" y="133" text-anchor="middle">Bag</text>`}</svg>
+      ${names && html`<text x=${has('res') ? 196 : 276} y=${has('res') ? 88 : 36} text-anchor="middle">Reservoir</text><text x="286" y="133" text-anchor="middle">Bag</text>`}</svg>
     <div class="ways">${list.map((o) => html`<button key=${o.id} class=${`btn ${has(o.id) ? 'ticked' : next?.id === o.id ? 'next' : ''}`} disabled=${has(o.id)} onClick=${() => act(o.id)}>${o.name}</button>`)}</div>
     <label class=${`slide ${learn && !next && flow !== 15 ? 'hot' : ''}`}><span>Flow dial <em>${flow} L/min</em></span><input type="range" min="0" max=${FLOWS.length - 1} value=${k} onInput=${(x) => setFlow(+x.target.value)} /></label>
     <div class="row"><button class=${`btn ${learn && full && flow === 15 ? 'next' : 'primary'}`} onClick=${() => onDone({ order, flow })}>Oxygen is ready</button></div>`;
