@@ -72,7 +72,7 @@ export const RECALL = { start: 'start', clear: 'clear' };
 export const EXTRA = 'A good habit, but this sheet has no point for it.';
 
 export const SEQUENCE = [
-  { steps: ['ppe'], ask: 'What protects you before you do anything else?', tell: 'Gloves and eye protection come first. Open the kit.' },
+  { steps: ['ppe'], ask: 'What protects you before you do anything else?', tell: 'PPE comes first. Open the kit.' },
   { steps: ['@approach'], ask: 'You are protected. Where do you go?', tell: 'Go to the patient.' },
   { steps: ['responsive'], ask: 'Is this patient awake?', tell: 'Tap the shoulders and shout. Open Talk.' },
   { steps: ['ems'], ask: 'No response. Who needs to know?', tell: 'Get on the radio and request more help.' },
@@ -115,7 +115,7 @@ const TILT = 'Head tilt, chin lift';
 const NECK = 'Check breathing and carotid pulse together';
 
 export const ACTIONS = [
-  A('ppe', 'kit', 'treat', 'Put on gloves and eye protection', { in: 'both', bag: 'Protection', say: 'BSI. I have gloves and eye protection on.', reply: 'Noted.' }),
+  A('ppe', 'kit', 'treat', 'Put on PPE (gloves, eye protection, etc.)', { in: 'both', bag: 'Protection', say: 'BSI. My PPE is on.', reply: 'Noted.' }),
   A('safe', 'examiner', 'say', 'Ask if the scene is safe', { in: 'scene', soft: true, say: 'Is my scene safe?', reply: 'Your scene is safe.' }),
   A('askspine', 'examiner', 'say', 'Ask about injuries', { in: 'scene', soft: true, say: 'Is there any sign of injury?', reply: 'None. You do not need spinal precautions.' }),
   A('approach', 'victim', 'move', 'Approach the patient', { in: 'scene', say: 'I am approaching the patient.', reply: 'The patient is on the floor, on the back, not moving.' }),

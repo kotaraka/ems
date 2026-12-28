@@ -74,7 +74,7 @@ export const RECALL = { start: 'start' };
 export const EXTRA = 'A good habit, but this sheet has no point for it.';
 
 export const SEQUENCE = [
-  { steps: ['ppe'], ask: 'What protects you before you do anything else?', tell: 'Gloves and eye protection come first. Open the kit.' },
+  { steps: ['ppe'], ask: 'What protects you before you do anything else?', tell: 'PPE comes first. Open the kit.' },
   { steps: ['safe'], ask: 'You are protected. Do you know you can walk in?', tell: 'Ask the examiner if the scene is safe.' },
   { steps: ['@approach'], ask: 'The scene is safe. Where do you go?', tell: 'Go to the patient.' },
   { steps: ['responsive'], ask: 'Is this patient awake?', tell: 'Tap the shoulders and shout. Open Talk.' },
@@ -110,7 +110,7 @@ const A = (id, target, verb, label, extra = {}) => ({ id, target, verb, label, c
 const CLEAR = 'Stop CPR. Everyone clear!';
 
 export const ACTIONS = [
-  A('ppe', 'kit', 'treat', 'Put on gloves and eye protection', { in: 'both', say: 'BSI. I have gloves and eye protection on.', reply: 'Noted.' }),
+  A('ppe', 'kit', 'treat', 'Put on PPE (gloves, eye protection, etc.)', { in: 'both', say: 'BSI. My PPE is on.', reply: 'Noted.' }),
   A('safe', 'examiner', 'say', 'Ask if the scene is safe', { in: 'scene', say: 'Is my scene safe?', reply: 'Your scene is safe.' }),
   A('assumesafe', 'examiner', 'say', 'Say nothing, the room is obviously safe', { in: 'scene', no: 'It scores only if you ask.' }),
   A('approach', 'victim', 'move', 'Approach the patient', { in: 'scene', say: 'I am approaching the patient.', reply: 'The patient is on the floor, on the back, not moving.' }),

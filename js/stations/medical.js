@@ -115,7 +115,7 @@ export const RECALL = { scene: 'scene', transport: 'primary', history: 'opqrst' 
 // Groups that share a zone can be done in any order among themselves: the state
 // manual allows history, focused exam and vitals in any acceptable order.
 export const SEQUENCE = [
-  { steps: ['ppe'], ask: 'What protects you before you do anything else?', tell: 'Gloves and eye protection come first. Open the kit.' },
+  { steps: ['ppe'], ask: 'What protects you before you do anything else?', tell: 'PPE comes first. Open the kit.' },
   { steps: ['safe'], ask: 'You are protected. Do you know you can walk in?', tell: 'Ask the examiner if the scene is safe.' },
   { steps: ['noi', 'patients', 'ems', 'spine'], ask: 'Size-up is not finished. Why were you called, how many are sick, who else do you need, could the spine be injured?', tell: 'Four things finish the size-up: nature of illness, number of patients, extra EMS, spine.' },
   { steps: ['@approach'], ask: 'Size-up is done. Where do you go now?', tell: 'Go to the patient.' },
@@ -164,8 +164,7 @@ const E = (id, target, verb, label, say, reply, extra = {}) => A(id, target, ver
 
 export const ACTIONS = [
   // Before you approach
-  A('ppe', 'kit', 'treat', 'Put on gloves and eye protection', { in: 'both', say: 'BSI. I have gloves and eye protection on.', reply: 'Noted.' }),
-  A('glovesonly', 'kit', 'treat', 'Put on gloves only', { in: 'scene', no: 'Gloves alone are not enough. Say both: gloves and eye protection.' }),
+  A('ppe', 'kit', 'treat', 'Put on PPE (gloves, eye protection, etc.)', { in: 'both', say: 'BSI. My PPE is on.', reply: 'Noted.' }),
   A('safe', 'examiner', 'say', 'Ask if the scene is safe', { in: 'scene', say: 'Is my scene safe?', reply: 'Your scene is safe.' }),
   A('assumesafe', 'examiner', 'say', 'Say nothing, the room is obviously safe', { in: 'scene', no: 'It scores only if you ask. Walking up without asking fails the station.' }),
   A('noi', 'examiner', 'say', 'Ask for the nature of illness', { in: 'scene', say: 'What is the nature of illness?' }),

@@ -60,7 +60,7 @@ export const RECALL = {};
 export const EXTRA = 'A good habit, but this sheet has no point for it.';
 
 export const SEQUENCE = [
-  { steps: ['ppe'], ask: 'What protects you before you do anything else?', tell: 'Gloves and eye protection come first. Open the kit.' },
+  { steps: ['ppe'], ask: 'What protects you before you do anything else?', tell: 'PPE comes first. Open the kit.' },
   { steps: ['@approach'], ask: 'You are protected. Where do you go?', tell: 'Go to the patient.' },
   { steps: ['pressure'], ask: 'Blood is pumping out. What is the fastest thing you can do?', tell: 'Go to the bleeding limb and press on the wound.' },
   { steps: ['tourniquet'], ask: 'Pressure did not stop it. What does?', tell: 'Open the kit and put on a tourniquet, right now.' },
@@ -86,7 +86,7 @@ const NOT_ENOUGH = 'That does not stop an artery, and every second counts. The n
 const OVER = 'The bleeding is already controlled.';
 
 export const ACTIONS = [
-  A('ppe', 'kit', 'treat', 'Put on gloves and eye protection', { in: 'both', bag: 'Protection', say: 'BSI. I have gloves and eye protection on.', reply: 'Noted.' }),
+  A('ppe', 'kit', 'treat', 'Put on PPE (gloves, eye protection, etc.)', { in: 'both', bag: 'Protection', say: 'BSI. My PPE is on.', reply: 'Noted.' }),
   A('safe', 'examiner', 'say', 'Ask if the scene is safe', { in: 'scene', soft: true, say: 'Is my scene safe?', reply: 'Yes. Your scene is safe.' }),
   A('approach', 'victim', 'move', 'Approach the patient', { in: 'scene', say: 'I am approaching the patient.' }),
 

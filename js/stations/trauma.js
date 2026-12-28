@@ -122,7 +122,7 @@ export const monitor = (run) => (run.acted.has('vitals')
 // '@' entries are moves that score nothing but have to happen.
 // ask = first nudge. tell = shown after a second miss.
 export const SEQUENCE = [
-  { steps: ['ppe'], ask: 'What protects you before you do anything else?', tell: 'Gloves and eye protection come first. Open the kit.' },
+  { steps: ['ppe'], ask: 'What protects you before you do anything else?', tell: 'PPE comes first. Open the kit.' },
   { steps: ['safe'], ask: 'You are protected. Do you know you can walk in?', tell: 'Ask the examiner if the scene is safe.' },
   { steps: ['moi', 'patients', 'ems', 'spine'], ask: 'Size-up is not finished. What happened, how many are hurt, who else do you need, could the spine be injured?', tell: 'Four things finish the size-up: mechanism, number of patients, extra EMS, spine.' },
   { steps: ['@approach'], ask: 'Size-up is done. Where do you go now?', tell: 'Tap the manikin and approach.' },
@@ -177,8 +177,7 @@ const A = (id, target, verb, label, extra = {}) => ({ id, target, verb, label, c
 
 export const ACTIONS = [
   // Before you approach
-  A('ppe', 'kit', 'treat', 'Put on gloves and eye protection', { in: 'both', say: 'BSI. I have gloves and eye protection on.', reply: 'Noted.' }),
-  A('glovesonly', 'kit', 'treat', 'Put on gloves only', { in: 'scene', no: 'Gloves alone are not enough. Blood splashes, so say both: gloves and eye protection.' }),
+  A('ppe', 'kit', 'treat', 'Put on PPE (gloves, eye protection, etc.)', { in: 'both', say: 'BSI. My PPE is on.', reply: 'Noted.' }),
   A('safe', 'examiner', 'say', 'Ask if the scene is safe', { in: 'scene', say: 'Is my scene safe?', reply: 'The scene is safe.' }),
   A('assumesafe', 'examiner', 'say', 'Say nothing, the room is obviously safe', { in: 'scene', no: 'It scores only if you ask. Walking up without asking fails the station.' }),
   A('moi', 'examiner', 'say', 'Ask for the mechanism of injury', { in: 'scene', say: 'What is the mechanism of injury?' }),
