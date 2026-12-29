@@ -399,8 +399,8 @@ test('CPR: all five parts', () => {
   for (const rate of [100, 120]) assert.deepEqual(crits(GRADE.cpr(cprLog({ rate }))), [], `${rate}`);
   const bad = (o) => GRADE.cpr(cprLog(o));
   const lost = (g) => ['cprrate', 'cprratio', 'cprrecoil', 'cprvol', 'cprpause'].filter((x) => !g.earn.includes(x));
-  assert.deepEqual(lost(bad({ rate: 92 })), ['cprrate']);
-  assert.deepEqual(lost(bad({ rate: 130 })), ['cprrate']);
+  assert.deepEqual(lost(bad({ rate: 84 })), ['cprrate']);
+  assert.deepEqual(lost(bad({ rate: 138 })), ['cprrate']);
   assert.deepEqual(lost(bad({ press: 0.05 })), ['cprrate'], 'taps are too shallow');
   assert.deepEqual(lost(bad({ press: 0.48 })), ['cprrecoil'], 'leaning');
   assert.deepEqual(lost(bad({ count: 24 })), ['cprratio']);
@@ -408,7 +408,7 @@ test('CPR: all five parts', () => {
   assert.deepEqual(lost(bad({ puff: 0.2 })), ['cprvol']);
   assert.deepEqual(lost(bad({ gap: 5 })), ['cprpause']);
   assert.deepEqual(crits(bad({ gap: 5 })), ['C4', 'C5']);
-  assert.deepEqual(crits(bad({ rate: 92 })), ['C4']);
+  assert.deepEqual(crits(bad({ rate: 84 })), ['C4']);
   assert.deepEqual(GRADE.cpr({ presses: [], breaths: [] }).earn, []);
 });
 
@@ -879,7 +879,7 @@ test('the manikin lights follow the Prestan bands', () => {
   const on = (rate) => lights(at(Array(8).fill(60 / rate))).on.join('');
   assert.equal(lights([]).on.join(''), '0000');
   assert.equal(lights(at([])).on.join(''), '1111', 'first press');
-  for (const [r, w] of [[50, '1000'], [70, '0100'], [90, '0010'], [99, '0010'], [101, '0011'], [110, '0011'], [119, '0011'], [135, '0111']]) assert.equal(on(r), w, `${r}`);
+  for (const [r, w] of [[50, '1000'], [70, '0100'], [90, '0010'], [94, '0010'], [96, '0011'], [101, '0011'], [110, '0011'], [119, '0011'], [124, '0011'], [135, '0111']]) assert.equal(on(r), w, `${r}`);
   assert.equal(lights(at(Array(8).fill(60 / 135))).flash, true);
   assert.equal(lights(at([...Array(8).fill(0.55), 1.4])).on.join(''), '0011', 'one slow press');
   assert.equal(lights([...at(Array(8).fill(0.55)), [5, 5.02]]).on.join(''), '0000', 'too shallow to click');
@@ -952,4 +952,29 @@ test('starting CPR in time is its own point, whatever the rate', () => {
     assert.equal(!codes(run.report()).includes('C10'), ok, `17 after ${wait} s`);
     assert.ok(run.isEarned('resume'));
   }
+});
+
+test('the rate forgives an uneven hand', () => {
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const hand = (rate) => { // every gap up to 25 percent off
+    const log = { presses: [], breaths: [] };
+    let t = 5;
+    for (let c = 0; c < 5; c += 1) {
+      for (let i = 0; i < 30; i += 1) { log.presses.push([t, t + 0.18]); t += (60 / rate) * (0.75 + rnd() * 0.5); }
+      for (let i = 0; i < 2; i += 1) { t += 0.8; log.breaths.push([t, t + 1]); t += 1; }
+      t += 0.8;
+    }
+    return log;
+  };
+  for (const rate of [95, 110, 124]) {
+    const log = hand(rate);
+    assert.ok(GRADE.cpr(log).earn.includes('cprrate'), `${rate}`);
+    let nag = 0; let green = 0; let n = 0;
+    for (const c of cycles(log)) for (let i = 5; i <= 30; i += 1) { n += 1; const p = c.presses.slice(0, i); if (pace(p) !== 'ok') nag += 1; if (lights(p).on.join('') === '0011') green += 1; }
+    if (rate === 110) assert.ok(nag / n < 0.1 && green / n > 0.75, `nag ${nag / n} green ${green / n}`);
+  }
+  assert.match(GRADE.cpr(cprLog({ rate: 94 })).note, /averaged 94/);
+  assert.equal(GRADE.cpr(cprLog({ rate: 110 })).note, undefined);
+  for (const rate of [80, 140]) assert.ok(!GRADE.cpr(cprLog({ rate })).earn.includes('cprrate'), `${rate}`);
 });

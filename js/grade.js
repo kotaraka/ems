@@ -16,7 +16,9 @@ export const LIMIT = {
   rate: [10, 12], // breaths a minute
   volumeErrors: 2, // per minute
   pause: 10, // seconds without compressions
-  cpr: [100, 120], // compressions a minute, AHA
+  cpr: [100, 120], // compressions a minute, AHA: the goal
+  cprOk: [90, 130], // what scores: a mouse or a key is not a manikin
+  lights: 5, // the two green lights reach this far past the goal
 
   checkMin: 5, // AHA: at least 5 seconds
   suctionGoal: 15, // what instructors teach, and the older state manual
@@ -149,7 +151,7 @@ export const setRate = (presses) => (presses.length < 2 ? 0 : (60 * (presses.len
 // Near the end the average decides, because that is what gets scored.
 export function pace(presses) {
   const gaps = presses.slice(1).map((p, i) => p[0] - presses[i][0]).slice(-5);
-  const [lo, hi] = LIMIT.cpr;
+  const [lo, hi] = LIMIT.cprOk;
   const slow = gaps.filter((g) => g > 60 / lo).length;
   const fast = gaps.filter((g) => g < 60 / hi).length;
   const avg = Math.round(setRate(presses));
@@ -161,18 +163,17 @@ export function pace(presses) {
 
 // The four lights in the shoulder of a Prestan manikin: red, yellow, green, green.
 // They only see presses that are deep enough to click. The rate is the middle one of the
-// last five gaps, kept in step with pace(), so one slow press does not move them.
+// last seven gaps, so a few uneven presses do not move them.
 export function lights(presses) {
   const off = { on: [0, 0, 0, 0], flash: false, says: 'off' };
   if (!presses.length || presses.at(-1)[1] - presses.at(-1)[0] < LIMIT.press) return off;
   if (presses.length === 1) return { on: [1, 1, 1, 1], flash: false, says: 'all on, ready' };
-  const gaps = presses.slice(1).map((p, i) => p[0] - presses[i][0]).slice(-5).sort((a, b) => a - b);
+  const gaps = presses.slice(1).map((p, i) => p[0] - presses[i][0]).slice(-7).sort((a, b) => a - b);
   let r = Math.round(60 / gaps[Math.floor((gaps.length - 1) / 2)]);
-  const [lo, hi] = LIMIT.cpr;
-  if (gaps.length >= 3) {
-    const p = pace(presses);
-    r = p === 'slow' ? Math.min(r, lo - 1) : p === 'fast' ? Math.max(r, hi + 1) : Math.min(hi, Math.max(lo, r));
-  }
+  const [lo, hi] = [LIMIT.cpr[0] - LIMIT.lights, LIMIT.cpr[1] + LIMIT.lights];
+  const p = pace(presses); // never two greens next to "Faster"
+  if (p === 'slow') r = Math.min(r, lo - 1);
+  if (p === 'fast') r = Math.max(r, hi + 1);
   if (r < 60) return { on: [1, 0, 0, 0], flash: false, says: 'red, under 60' };
   if (r < 80) return { on: [0, 1, 0, 0], flash: false, says: 'yellow, 60 to 79' };
   if (r < lo) return { on: [0, 0, 1, 0], flash: false, says: 'one green, 80 to 99' };
@@ -186,7 +187,7 @@ export function cpr(log) {
   const deep = (p) => p[1] - p[0] >= LIMIT.press;
   const up = (p, next) => !next || next[0] - p[1] >= LIMIT.recoil;
   const part = (list, ok) => (list.length ? list.filter(ok).length / list.length : 0);
-  const inRate = (c) => { const r = setRate(c.presses); return r >= LIMIT.cpr[0] - 1 && r <= LIMIT.cpr[1] + 1; };
+  const inRate = (c) => { const r = setRate(c.presses); return r >= LIMIT.cprOk[0] - 1 && r <= LIMIT.cprOk[1] + 1; };
   const recoils = (c) => part(c.presses, (p) => up(p, c.presses[c.presses.indexOf(p) + 1]));
   const inRatio = (c) => c.presses.length >= LIMIT.set[0] && c.presses.length <= LIMIT.set[1] && c.breaths.length === 2;
   const presses = cs.flatMap((c) => c.presses);
@@ -207,8 +208,8 @@ export function cpr(log) {
   };
   const fix = [];
   if (part(cs, inRate) < share) {
-    const slow = rates.filter((r) => r < 100).length;
-    const fast = rates.filter((r) => r > 120).length;
+    const slow = rates.filter((r) => r < LIMIT.cprOk[0]).length;
+    const fast = rates.filter((r) => r > LIMIT.cprOk[1]).length;
     if (slow || fast) fix.push(`Rate: ${rates.join(', ')} a minute. Stay between 100 and 120.`);
   }
   if (part(presses, deep) < share) fix.push('Too shallow. Press down and hold for a moment, do not just tap.');
@@ -220,7 +221,9 @@ export function cpr(log) {
   const crit = [];
   if (five < 5) crit.push(['C4', `${five} of the 5 parts of high-quality CPR were right.`]);
   if (!ok.cprpause) crit.push(['C5', `You stopped compressions for ${one(pause)} seconds.`]);
-  return { earn: Object.keys(ok).filter((x) => ok[x]), fix: fix.join(' '), crit, rates };
+  const mean = Math.round(rates.reduce((n, r) => n + r, 0) / (rates.length || 1));
+  const off = ok.cprrate && (mean < LIMIT.cpr[0] || mean > LIMIT.cpr[1]);
+  return { earn: Object.keys(ok).filter((x) => ok[x]), fix: fix.join(' '), crit, rates, ...(off && { note: `Your compressions averaged ${mean} a minute. That scores here, but on a manikin aim for 100 to 120.` }) };
 }
 
 // Pad centers in the manikin's own coordinates. The patient faces you.
