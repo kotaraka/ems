@@ -579,3 +579,7 @@ figcaption { font-weight: 600; margin-top: 4px; }
   .bar .skipstep { order: 2; margin-left: 4px; }
   .run:not(.mode-exam) .bar .score { order: 3; margin-left: auto; padding-right: 8px; }
 }
+.bar .barbtn:disabled { opacity: .4; background: none; }
+.bar .short { display: none; }
+@media (max-width: 640px) { .bar .long { display: none; } .bar .short { display: inline; } }
+@media (max-width: 380px) { .mode-exam .bar-title strong { display: none; } }

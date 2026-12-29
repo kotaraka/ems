@@ -3,7 +3,7 @@ const KEY = 'ems.v1';
 const DAY = 86400000;
 const WAIT = [0, 1, 3, 7, 14].map((d) => d * DAY); // days until a step is due again
 
-const blank = () => ({ steps: {}, runs: [], drills: {}, open: {}, settings: { voice: false, hideWords: false } });
+const blank = () => ({ steps: {}, runs: [], drills: {}, open: {}, settings: { voice: false, trainee: true, hideWords: false } });
 let data = blank();
 try {
   const raw = localStorage.getItem(KEY);

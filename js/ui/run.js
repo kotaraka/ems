@@ -1,8 +1,8 @@
 // One attempt: briefing, the manikin, the examiner, and the skill sheet filling in.
 import { useEffect, useMemo, useReducer, useRef, useState } from '../../vendor/preact-htm.js';
-import { html, Icon, Modal, clock, speak, sayWords, loadWords, hush, playClips, useWide } from './common.js';
+import { html, Icon, Modal, clock, speak, sayWords, skipWords, loadWords, hush, playClips, useWide } from './common.js';
 import { loadThud, thud } from './sound.js';
-import { openingOf } from '../clips.js';
+import { SPOKEN, openingOf } from '../clips.js';
 import { Stage, Tools, toolsIn, findingsOf } from './stage.js';
 import { Order } from './order.js';
 import { Measure } from './measure.js';
@@ -176,9 +176,10 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
       ${mode !== 'exam' && html`<button class="skipstep" onClick=${skipStep} disabled=${!run.current()}>Skip this step</button>`}
       ${points !== null && html`<p class="score"><strong>${points}</strong><span>of ${META.total}</span></p>`}
       ${mode !== 'learn' && html`<p class=${`clock ${mode === 'exam' && META.limit - run.clock < 120 ? 'low' : ''}`} aria-label="Clock">${clock(mode === 'exam' ? META.limit - run.clock : run.clock)}</p>`}
+      ${SPOKEN.includes(META.id) && html`<${TraineeButton} redraw=${redraw} />`}
       <${VoiceButton} redraw=${redraw} />
       ${mode !== 'exam' && !wide && html`<button class="barbtn" onClick=${() => setSheet(true)} aria-label="Skill sheet"><${Icon} name="sheet" /></button>`}
-      ${mode === 'exam' && html`<button class="btn small" onClick=${() => setEnding(true)}>I am finished</button>`}
+      ${mode === 'exam' && html`<button class="btn small" onClick=${() => setEnding(true)} aria-label="I am finished"><span class="long">I am finished</span><span class="short">Finish</span></button>`}
     </header>
     ${mode !== 'exam' && html`<${PhaseStrip} run=${run} />`}
     <div class="run-body">
@@ -216,10 +217,18 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
   </div>`;
 }
 
+// Mutes only what the trainee says. With all voices off there is nothing to mute.
+function TraineeButton({ redraw }) {
+  const { voice, trainee } = settings();
+  const on = trainee !== false;
+  return html`<button class="barbtn" aria-pressed=${on && voice} aria-label=${on ? 'Turn your voice off' : 'Turn your voice on'} disabled=${!voice}
+    title=${!voice ? 'All voices are off' : on ? 'Your voice is on' : 'Your voice is off'}
+    onClick=${() => { setSetting('trainee', !on); if (on) skipWords(); redraw(); }}><${Icon} name=${on && voice ? 'me' : 'meMute'} /></button>`;
+}
 function VoiceButton({ redraw }) {
   const on = settings().voice;
-  return html`<button class="barbtn" aria-pressed=${on} aria-label=${on ? 'Turn voices off' : 'Turn voices on'}
-    title=${on ? 'Voices are on' : 'Voices are off'}
+  return html`<button class="barbtn" aria-pressed=${on} aria-label=${on ? 'Turn all voices off' : 'Turn all voices on'}
+    title=${on ? 'All voices are on' : 'All voices are off'}
     onClick=${() => { setSetting('voice', !on); if (on) hush(); redraw(); }}><${Icon} name=${on ? 'sound' : 'mute'} /></button>`;
 }
 

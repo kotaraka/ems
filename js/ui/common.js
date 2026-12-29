@@ -21,6 +21,8 @@ const P = {
   close: '<path d="M5 5l14 14M19 5 5 19"/>',
   back: '<path d="M20 12H5M11 6l-6 6 6 6"/>',
   sound: '<path d="M4 9v6h4l6 5V4L8 9ZM17.500 8.500a5 5 0 0 1 0 7M20 6a9 9 0 0 1 0 12"/>',
+  me: '<circle cx="8" cy="7.500" r="3.700"/><path d="M1.500 20v-1a6.500 5.500 0 0 1 13 0v1ZM17.500 8.500a5 5 0 0 1 0 7M20 6a9 9 0 0 1 0 12"/>',
+  meMute: '<circle cx="8" cy="7.500" r="3.700"/><path d="M1.500 20v-1a6.500 5.500 0 0 1 13 0v1ZM18 9.500l5 5M23 9.500l-5 5"/>',
   mute: '<path d="M4 9v6h4l6 5V4L8 9ZM18 9.500l5 5M23 9.500l-5 5"/>',
   sheet: '<path d="M6 3h12v18H6ZM9 8h6M9 12h6M9 16h4"/>',
   turn: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',
@@ -57,8 +59,11 @@ function prime() {
   u.volume = 0;
   speechSynthesis.speak(u);
 }
+// The trainee can be muted alone. Saved settings from before have no such entry.
+export const traineeOn = () => settings().voice && settings().trainee !== false;
+export function skipWords() { const p = player; if (p) { p.pause(); p.onended?.(); } } // the answer still comes
 export function sayWords(text) {
-  if (!settings().voice || !words[text]) return;
+  if (!traineeOn() || !words[text]) return;
   playClips([words[text]], () => {}, () => {});
 }
 // first: the EMT's own words, before the answer.
@@ -67,7 +72,7 @@ export async function speak(text, { force = false, patient = false, wait = 0, fi
   hush();
   const mine = turn;
   const still = () => mine === turn;
-  if (words[first]) {
+  if (words[first] && traineeOn()) {
     prime();
     await new Promise((done) => { clip([words[first]], done, done); });
     if (still()) await new Promise((done) => { setTimeout(done, 250); });
