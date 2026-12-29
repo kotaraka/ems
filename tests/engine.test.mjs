@@ -921,3 +921,35 @@ test('Skip this step walks every station to the end, one step at a time', () => 
   }
   assert.equal(new Run(C, 'arrest', 'exam', 1).skip(), null);
 });
+
+test('starting CPR in time is its own point, whatever the rate', () => {
+  const at = (wait, input) => {
+    const run = new Run(C, 'arrest', 'exam', 1);
+    walk(run, { stopAt: 'startcpr' });
+    run.tick(wait);
+    run.do('cpr');
+    run.do('cpr', input);
+    return run;
+  };
+  for (const wait of [0, 4, 9]) {
+    const slow = at(wait, cprLog({ rate: 85 }));
+    assert.ok(slow.isEarned('startcpr'), `7 after ${wait} s`);
+    assert.ok(!slow.isEarned('cprrate'), '8');
+    assert.ok(slow.isEarned('cprratio') && slow.isEarned('cprrecoil'));
+    slow.finish();
+    assert.ok(!codes(slow.report()).includes('C3') && codes(slow.report()).includes('C4'));
+  }
+  const late = at(11, cprLog());
+  late.finish();
+  assert.ok(codes(late.report()).includes('C3'));
+  for (const [wait, ok] of [[4, true], [9, true], [11, false]]) {
+    const run = new Run(C, 'arrest', 'exam', 1);
+    walk(run, { stopAt: 'resume' });
+    run.tick(wait);
+    run.do('resume');
+    run.do('resume', cprLog({ n: 1 }));
+    run.finish();
+    assert.equal(!codes(run.report()).includes('C10'), ok, `17 after ${wait} s`);
+    assert.ok(run.isEarned('resume'));
+  }
+});

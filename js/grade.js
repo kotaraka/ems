@@ -198,7 +198,7 @@ export function cpr(log) {
   const recoilShare = cs.length ? cs.reduce((n, c) => n + recoils(c) * c.presses.length, 0) / presses.length : 0;
 
   const ok = {
-    startcpr: cs.length > 0 && inRate(cs[0]) && part(cs[0].presses, deep) >= share && recoils(cs[0]) >= share,
+    startcpr: cs.length > 0, // only that you started; the time limit is in WINDOWS, the quality is judged below
     cprrate: part(cs, inRate) >= share && part(presses, deep) >= share,
     cprratio: part(cs, inRatio) >= share,
     cprrecoil: recoilShare >= share,
@@ -206,7 +206,7 @@ export function cpr(log) {
     cprpause: cs.length > 0 && pause <= LIMIT.pause,
   };
   const fix = [];
-  if (part(cs, inRate) < share || !ok.startcpr) {
+  if (part(cs, inRate) < share) {
     const slow = rates.filter((r) => r < 100).length;
     const fast = rates.filter((r) => r > 120).length;
     if (slow || fast) fix.push(`Rate: ${rates.join(', ')} a minute. Stay between 100 and 120.`);
