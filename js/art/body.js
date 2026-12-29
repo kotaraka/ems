@@ -1,4 +1,4 @@
-// The manikin: one clean outline, front and back. Center line x = 210.
+// The manikin: one clean outline, front and back, male and female. Center line x = 210.
 // It faces you, so its left is on your right.
 const C = 210;
 const f = (v) => Math.round(v * 10) / 10;
@@ -44,6 +44,55 @@ const BACK = {
   lowerback: both([[30, 303], [71, 299], [66, 330], [71, 364], [83, 410], [82, 440], [44, 456]], 0.5),
 };
 
+// Down the middle of each limb: distance from the center line, height, half the width.
+const AXIS = {
+  arm: [[91, 190, 14], [97, 220, 15], [100, 256, 14], [106, 292, 13], [115, 330, 14], [124, 366, 13.5], [132, 398, 11.5], [138, 416, 12], [142, 438, 15.5], [145, 462, 15], [145, 484, 11], [146, 497, 8], [148, 550, 8]],
+  leg: [[44, 440, 39], [43, 480, 39], [42, 526, 35], [38, 574, 28], [37, 606, 23.5], [38, 636, 24], [38, 668, 27.5], [37, 706, 25.5], [35, 748, 18.5], [33, 786, 12.5], [33, 806, 11], [36, 826, 14], [38, 857, 16], [38, 900, 16]],
+};
+// ---- the female figure: the same height, slimmer limbs, a waist, wider hips, hair ----
+const mix = (y, y0, y1, a, z) => a + (z - a) * Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+const SLIM = {
+  arm: { k: () => 0.84, move: () => -9, hip: () => 0 },
+  leg: { k: (y) => mix(y, 520, 620, 1, 0.91), move: () => 0, hip: (y) => mix(y, 470, 570, 5, 0) },
+};
+const slimAxis = (limb) => AXIS[limb].map(([x, y, w]) => { const { k, move, hip } = SLIM[limb]; return [x + move(y) + hip(y) / 2, y, w * k(y) + hip(y) / 2]; });
+const midOf = (axis, y) => {
+  const v = Math.max(axis[0][1], Math.min(axis.at(-1)[1], y));
+  const j = Math.max(1, axis.findIndex((p) => p[1] >= v));
+  const [p, q] = [axis[j - 1], axis[j]];
+  return p[0] + ((q[0] - p[0]) * (v - p[1])) / (q[1] - p[1]);
+};
+const slim = (pts, limb) => pts.map(([x, y]) => {
+  const { k, move, hip } = SLIM[limb];
+  const c = midOf(AXIS[limb], y);
+  return [c + move(y) + (x - c) * k(y) + (x > c + 5 ? hip(y) : 0), y];
+});
+const F_HEAD = [[8, 22], [23, 29], [33, 46], [35, 66], [32.5, 88], [26, 106], [15, 120], [6, 126]];
+const F_HAIR = [[8, 12], [28, 18], [43, 38], [47, 66], [47, 94], [45, 116], [36, 128], [20, 128]];
+const F_TORSO = [[15, 112], [16, 138], [22, 152], [42, 163], [65, 170], [78, 184], [78, 210], [79, 236], [72, 264], [61, 296], [56, 324], [61, 352], [75, 384], [86, 414], [88, 440], [62, 454], [20, 450]];
+const F_ARM = slim(ARM, 'arm');
+const F_LEG = slim(LEG, 'leg');
+const F_THUMB = THUMB.map(([x, y]) => [150 + (x - 150) * 0.85 - 12, y]);
+const F_LIMBS = [side(F_LEG, 'R'), side(F_LEG, 'L'), side(F_THUMB, 'R'), side(F_THUMB, 'L'), side(F_ARM, 'R'), side(F_ARM, 'L')];
+const F_PARTS = [...F_LIMBS, both(F_HAIR), both(F_TORSO), both(F_HEAD)];
+const F_PARTS_BACK = [...F_LIMBS, both(F_TORSO), both(F_HEAD), both(F_HAIR)];
+const F_AXIS = { arm: slimAxis('arm'), leg: slimAxis('leg') };
+const F_FRONT = {
+  legR: side(F_LEG, 'R'),
+  legL: side(F_LEG, 'L'),
+  armR: side(F_ARM, 'R'),
+  armL: side(F_ARM, 'L'),
+  chest: both([[24, 158], [52, 167], [74, 178], [77, 214], [77, 246], [66, 284], [27, 297]], 0.5),
+  belly: both([[27, 298], [63, 290], [56, 326], [65, 366], [27, 372]], 0.5),
+  hips: both([[27, 374], [69, 369], [84, 402], [88, 440], [40, 456]], 0.5),
+  neck: both([[15, 122], [16, 138], [23, 153], [10, 157]], 0.6),
+  head: both(F_HAIR),
+};
+const F_BACK = {
+  upperback: both([[21, 156], [52, 166], [75, 180], [77, 214], [77, 246], [65, 292], [27, 300]], 0.5),
+  lowerback: both([[27, 303], [61, 299], [56, 328], [64, 364], [85, 410], [87, 440], [44, 456]], 0.5),
+};
+
 export const ZOOM = {
   all: [0, 0, 420, 880],
   head: [50, -10, 320, 330],
@@ -63,15 +112,11 @@ export const ANCHOR = {
   head: [210, 48], neck: [210, 142], chest: [176, 226], belly: [210, 338], hips: [210, 412],
   armL: [326, 330], armR: [94, 330], legL: [250, 580], legR: [170, 580], upperback: [210, 226], lowerback: [210, 380],
 };
+export const F_ANCHOR = { ...ANCHOR, armL: [316, 330], armR: [104, 330] };
 
-// Down the middle of each limb: distance from the center line, height, half the width.
-const AXIS = {
-  arm: [[91, 190, 14], [97, 220, 15], [100, 256, 14], [106, 292, 13], [115, 330, 14], [124, 366, 13.5], [132, 398, 11.5], [138, 416, 12], [142, 438, 15.5], [145, 462, 15], [145, 484, 11], [146, 497, 8], [148, 550, 8]],
-  leg: [[44, 440, 39], [43, 480, 39], [42, 526, 35], [38, 574, 28], [37, 606, 23.5], [38, 636, 24], [38, 668, 27.5], [37, 706, 25.5], [35, 748, 18.5], [33, 786, 12.5], [33, 806, 11], [36, 826, 14], [38, 857, 16], [38, 900, 16]],
-};
 // The middle of a limb at a height, half its width there, and the direction across it.
-export function limbAt(limb, side, y) {
-  const ax = AXIS[limb];
+export function limbAt(limb, side, y, female = false) {
+  const ax = (female ? F_AXIS : AXIS)[limb];
   const s = side === 'L' ? 1 : -1;
   const v = Math.max(ax[0][1], Math.min(ax.at(-1)[1], y));
   const i = Math.max(1, ax.findIndex((p) => p[1] >= v));
@@ -95,13 +140,27 @@ const DETAIL_BACK = `
   <path d="M154 338q28 14 42 44M266 338q-28 14 -42 44"/><path d="M146 446q34 18 62 -4M274 446q-34 18 -62 -4"/>
   <path d="M154 612q18 8 38 0M266 612q-18 8 -38 0"/>`;
 
+const F_DETAIL_FRONT = `
+  <path d="M189 74h13M218 74h13"/><path d="M210 79v12q-3 4 -6 3"/><path d="M200 108h20"/>
+  <path d="M178 96C174 82 173 72 176 62Q196 56 212 36Q222 54 244 62C247 72 246 82 242 96Q237 112 226 120Q210 129 194 120Q183 112 178 96"/>
+  <path d="M155 171q28 -3 48 5M265 171q-28 -3 -48 5"/>
+  <path d="M142 226q2 26 30 27q24 0 33 -20M278 226q-2 26 -30 27q-24 0 -33 -20"/>
+  <path d="M160 304q16 -15 50 -12q34 -3 50 12"/><path d="M210 338q-3 5 0 9q3 -4 0 -9Z"/>
+  <path d="M156 384q24 26 54 56q30 -30 54 -56"/>
+  <path d="M163 606q10 -8 22 0M164 633q9 8 20 0M257 606q-10 -8 -22 0M256 633q-9 8 -20 0"/>
+  <path d="M81 491l1 -27M74 490l2 -29M67 481l4 -24M339 491l-1 -27M346 490l-2 -29M353 481l-4 -24"/>`;
+const F_DETAIL_BACK = `
+  <path d="M210 172V400"/><path d="M158 194q30 6 29 36q-7 28 -29 22M262 194q-30 6 -29 36q7 28 29 22"/>
+  <path d="M158 342q26 14 40 42M262 342q-26 14 -40 42"/><path d="M142 448q36 18 66 -4M278 448q-36 18 -66 -4"/>
+  <path d="M155 612q17 8 37 0M265 612q-17 8 -37 0"/>`;
+
 // Every part is stroked first and filled on top, which leaves a single outline.
-export function manikinSvg({ back = false } = {}) {
-  const all = PARTS.map((d) => `<path d="${d}"/>`).join('');
-  const regions = Object.entries(back ? BACK : FRONT)
+export function manikinSvg({ back = false, female = false } = {}) {
+  const all = (!female ? PARTS : back ? F_PARTS_BACK : F_PARTS).map((d) => `<path d="${d}"/>`).join('');
+  const regions = Object.entries(female ? (back ? F_BACK : F_FRONT) : back ? BACK : FRONT)
     .map(([id, d]) => `<path class="region" data-region="${id}" d="${d}"/>`).join('');
   return `<g class="mk-line">${all}</g><g class="mk-fill">${all}</g>
-    <g class="mk-detail">${back ? DETAIL_BACK : DETAIL_FRONT}</g>${regions}`;
+    <g class="mk-detail">${female ? (back ? F_DETAIL_BACK : F_DETAIL_FRONT) : back ? DETAIL_BACK : DETAIL_FRONT}</g>${regions}`;
 }
 
 // The same outline from the waist up, with the left forearm across the chest.

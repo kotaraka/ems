@@ -53,7 +53,7 @@ export const STEPS = [
   { id: 'ventilation', phase: 'primary', sub: 'A and B', title: 'Assure adequate ventilation', why: 'Say it: enough air is moving, or you are helping.', crit: 'F5' },
   { id: 'oxygen', phase: 'primary', sub: 'A and B', title: 'Start appropriate oxygen therapy', why: 'Match it to the saturation, and name the device and the flow. The target is 94% or higher.', crit: 'F4' },
   { id: 'pulse', phase: 'primary', sub: 'C', title: 'Check the pulse', why: 'Present, fast or slow, strong or weak. The exact count comes later.' },
-  { id: 'skin', phase: 'primary', sub: 'C', title: 'Check skin color, temperature and condition', why: 'Pale and sweaty means sick, whatever the complaint.' },
+  { id: 'skin', phase: 'primary', sub: 'C', title: 'Check skin color, temperature and condition', why: 'Pale and diaphoretic means sick, whatever the complaint.' },
   { id: 'bleeding', phase: 'primary', sub: 'C', title: 'Assess for major bleeding', why: 'Even in a medical patient. Say it and move on.' },
 
   { id: 'transport', phase: 'transport', title: 'Set priority and make the transport decision', why: 'Say "transport" out loud before minute 15, or you fail.', crit: 'F1' },

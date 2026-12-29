@@ -7,6 +7,7 @@ import { FIT, REST, SLING, TIES, INCH, tqSpot } from '../grade.js';
 import { limbAt, manikinSvg, shoulderSvg } from '../art/body.js';
 
 const f = (v) => v.toFixed(1);
+const limb = (sc, y) => limbAt(sc.limb, sc.side, y, sc.female);
 
 // A piece of the manikin that you tap. Gives back manikin coordinates.
 function Board({ view, art, label, onTap, children }) {
@@ -26,7 +27,7 @@ const VIEW = {
 const THIGH = { L: [148, 440, 210, 300], R: [62, 440, 210, 300] };
 
 const across = (sc, y, over = 1.12) => {
-  const { x, y: v, w, n } = limbAt(sc.limb, sc.side, y);
+  const { x, y: v, w, n } = limb(sc, y);
   const r = w * over + 2;
   return [x - n[0] * r, v - n[1] * r, x + n[0] * r, v + n[1] * r];
 };
@@ -34,13 +35,13 @@ const Band = ({ sc, y, cls }) => { const [a, b, c, d] = across(sc, y); return ht
 
 // The injury, with its name beside the limb.
 function Spot({ sc, y, name }) {
-  const { x, w } = limbAt(sc.limb, sc.side, y);
+  const { x, w } = limb(sc, y);
   const out = sc.side === 'L' ? 1 : -1;
   return html`<g class="spot"><circle cx=${x} cy=${y} r="7" /><path d=${`M${x + out * 7} ${y}H${x + out * (w + 14)}`} />
     <text x=${x + out * (w + 19)} y=${y} text-anchor=${out > 0 ? 'start' : 'end'}>${name}</text></g>`;
 }
 const JointName = ({ sc, y, name }) => {
-  const { x, w } = limbAt(sc.limb, sc.side, y);
+  const { x, w } = limb(sc, y);
   const out = sc.side === 'L' ? -1 : 1;
   return html`<text class="jointname" x=${x + out * (w + 10)} y=${y} text-anchor=${out > 0 ? 'start' : 'end'}>${name}</text>`;
 };
@@ -59,13 +60,13 @@ function Tourniquet({ run, mode, onDone }) {
   const flow = y === null ? 1 : 1 - most * Math.min(1, turns / need);
   const stopped = flow <= 0.001;
   const ideal = sc.id === 'shin' ? 582 : sc.wound - 2.5 * INCH;
-  const at = y === null ? null : limbAt(sc.limb, sc.side, y);
+  const at = y === null ? null : limb(sc, y);
   const tilt = at ? (Math.atan2(at.n[1], at.n[0]) * 180) / Math.PI : 0;
   const text = y === null ? (mode === 'learn' ? 'Tap the yellow band: 2 to 3 inches above the wound, toward the heart, never on a joint.' : 'Tap where the tourniquet goes.')
     : turns === 0 ? 'The strap is pulled tight. Turn the rod. To move the tourniquet, tap another place.'
       : mode === 'exam' ? 'Watch the wound.' : stopped ? 'The bleeding stopped. Lock the rod.' : 'Keep turning and watch the bleeding.';
   return html`<p>${text}</p>
-    <${Board} view=${(sc.limb === 'leg' ? THIGH : VIEW.arm)[sc.side]} art=${() => manikinSvg()} label="The injured limb" onTap=${([, v]) => { setY(v); setTurns(0); thump(180, 0.06, 0.2); }}>
+    <${Board} view=${(sc.limb === 'leg' ? THIGH : VIEW.arm)[sc.side]} art=${() => manikinSvg({ female: sc.female })} label="The injured limb" onTap=${([, v]) => { setY(v); setTurns(0); thump(180, 0.06, 0.2); }}>
       ${mode !== 'exam' && html`<${Joints} sc=${{ ...sc }} />`}
       <${Spot} sc=${sc} y=${sc.wound} name="Wound" />
       ${mode === 'learn' && y === null && html`<${Band} sc=${sc} y=${ideal} cls="band ghostband" />`}
@@ -81,7 +82,7 @@ function Tourniquet({ run, mode, onDone }) {
 
 // A straight board beside the limb, from one height to another.
 function Splint({ sc, from, to, cls = 'board' }) {
-  const [a, b] = [limbAt(sc.limb, sc.side, from), limbAt(sc.limb, sc.side, to)];
+  const [a, b] = [limb(sc, from), limb(sc, to)];
   const out = sc.side === 'L' ? 1 : -1;
   const wide = sc.limb === 'leg' ? 40 : 24;
   const p = (q) => `${f(q.x + out * wide)} ${f(q.y)}`;
@@ -102,7 +103,7 @@ function SplintEnds({ run, mode, onDone }) {
   const F = FIT[sc.limb];
   return html`<p>${mode === 'learn' ? `Tap where the splint starts and where it ends. ${sc.limb === 'arm' ? 'It runs from the elbow past the fingertips.' : 'It runs from well above the knee past the heel.'}`
     : 'Tap where the splint should start, then where it should end. Tap again to move an end.'}</p>
-    <${Board} view=${VIEW[sc.limb][sc.side]} art=${() => manikinSvg()} label="The limb you measure against" onTap=${tap}>
+    <${Board} view=${VIEW[sc.limb][sc.side]} art=${() => manikinSvg({ female: sc.female })} label="The limb you measure against" onTap=${tap}>
       ${mode !== 'exam' && html`<${Joints} sc=${sc} />`}
       <${Spot} sc=${sc} y=${sc.injury} name="Break" />
       ${mode === 'learn' && ends.length < 2 && html`<${Splint} sc=${sc} from=${F.ideal[0]} to=${F.ideal[1]} cls="board ghostboard" />`}
@@ -122,7 +123,7 @@ function Ties({ run, mode, onDone }) {
   };
   const F = FIT[sc.limb];
   return html`<p>Tap where each tie goes. Tap a tie to take it off.${mode === 'learn' ? ' Hold the ends of the splint, and stay off the break.' : ''}</p>
-    <${Board} view=${VIEW[sc.limb][sc.side]} art=${() => manikinSvg()} label="The splinted limb" onTap=${tap}>
+    <${Board} view=${VIEW[sc.limb][sc.side]} art=${() => manikinSvg({ female: sc.female })} label="The splinted limb" onTap=${tap}>
       ${mode !== 'exam' && html`<${Joints} sc=${sc} />`}
       <${Splint} sc=${sc} from=${F.ideal[0]} to=${F.ideal[1]} />
       <${Spot} sc=${sc} y=${sc.injury} name="Break" />
@@ -133,7 +134,7 @@ function Ties({ run, mode, onDone }) {
 }
 // A tie goes around the limb and the splint.
 function Strap({ sc, y, cls }) {
-  const { x, w } = limbAt(sc.limb, sc.side, y);
+  const { x, w } = limb(sc, y);
   const out = sc.side === 'L' ? 1 : -1;
   const far = (sc.limb === 'leg' ? 40 : 24) + 9;
   const d = `M${f(x - out * (w + 3))} ${f(y)}H${f(x + out * far)}`;

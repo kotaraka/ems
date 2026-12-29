@@ -98,7 +98,7 @@ export const ACTIONS = [
   A('point', 'armL', 'feel', 'Press on the artery above the wound', { soft: true, before: 'tourniquet', aside: NOT_ENOUGH, no: OVER, say: 'I am pressing on the artery above the wound.', reply: STILL }),
   A('loosen', 'armL', 'treat', 'Loosen the tourniquet to check the wound', { seen: 'tourniquet', no: 'Never loosen it once the bleeding has stopped. Clots break loose and the bleeding starts again.', crit: 'A7' }),
 
-  A('tourniquet', 'kit', 'treat', 'Tourniquet', { bag: 'Bleeding', skill: 'tourniquet', say: 'Pressure is not working. I am applying a tourniquet above the wound and turning the rod until the bleeding stops. I am noting the time.', reply: 'The bleeding is controlled. Now the patient is restless, and the skin is cool and clammy. Blood pressure 90 over 60, pulse 118, respirations 30.' }),
+  A('tourniquet', 'kit', 'treat', 'Tourniquet', { bag: 'Bleeding', skill: 'tourniquet', say: 'Pressure is not working. I am applying a tourniquet above the wound and turning the rod until the bleeding stops. I am noting the time.', reply: 'The bleeding is controlled. Now the patient is restless, cool and diaphoretic. Blood pressure 90 over 60, pulse 118, respirations 30.' }),
   A('dressing', 'kit', 'treat', 'Pressure bandage', { bag: 'Bleeding', soft: true, before: 'tourniquet', aside: NOT_ENOUGH, no: OVER, say: 'I am applying a pressure bandage.', reply: STILL }),
   A('gauze', 'kit', 'treat', 'More gauze on top of the first', { bag: 'Bleeding', soft: true, before: 'tourniquet', aside: NOT_ENOUGH, no: OVER, say: 'I am adding more gauze.', reply: STILL }),
 
@@ -151,6 +151,7 @@ export const SCENARIOS = [
   {
     id: 'thigh',
     name: 'Cut thigh',
+    female: true,
     setup: 'You are called to a body shop for a woman cut by sheet metal.',
     threat: 'A cut artery in the right thigh',
     lesson: `${LESSON}A thigh is thick, so the rod needs more turns than you expect. Do not lock it because it feels tight. Lock it when the bleeding stops.`,
@@ -169,7 +170,7 @@ export const SCENARIOS = [
     reply: { approach: 'You see a man on the grass, awake. Bright red blood is spurting from his left leg, just below the knee.' },
   },
 ].map((sc) => {
-  const { x, y } = limbAt(sc.limb, sc.side, sc.wound);
+  const { x, y } = limbAt(sc.limb, sc.side, sc.wound, sc.female);
   const here = { region: sc.wear, at: [x, y] };
   return {
     first: [],
@@ -187,7 +188,7 @@ export const DECIDE = [
   { step: 'tourniquet', text: 'Where does the tourniquet go?', right: '2 to 3 inches above the wound', wrong: ['Right on top of the wound', '2 to 3 inches below the wound', 'Over the nearest joint'] },
   { step: 'tourniquet', text: 'The wound is just below the knee. Where does the tourniquet go?', right: 'Just above the knee', wrong: ['Across the knee', 'Between the wound and the ankle', 'Directly over the wound'] },
   { step: 'tourniquet', text: 'How do you know the tourniquet is tight enough?', right: 'The bleeding stops', wrong: ['The patient says it hurts', 'You turned the rod three times', 'The foot turns pale'] },
-  { step: 'position', text: 'The bleeding is controlled. The patient is restless, cool and clammy. Which position?', right: 'position', wrong: ['sit', 'legsup', 'On the left side'] },
+  { step: 'position', text: 'The bleeding is controlled. The patient is restless, cool and diaphoretic. Which position?', right: 'position', wrong: ['sit', 'legsup', 'On the left side'] },
   { step: 'oxygen', text: 'Which oxygen does this sheet ask for?', right: 'oxygen', wrong: ['nc', 'None if the patient is awake', 'Bag-valve mask'] },
   { step: 'warm', text: 'Why do you cover a bleeding patient, even in summer?', right: 'Cold blood does not clot well', wrong: ['To hide the wound from the patient', 'To keep the dressing clean', 'To raise the blood pressure'] },
   { step: 'transport', text: 'Bleeding stopped, patient flat, on oxygen and covered. What is still missing?', right: 'transport', wrong: ['history', 'loosen', 'wait'] },

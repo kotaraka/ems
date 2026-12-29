@@ -55,7 +55,7 @@ export const STEPS = [
   { id: 'ventilation', phase: 'primary', sub: 'B', title: 'Assure adequate ventilation', why: 'Oxygen is not enough if the breaths are too slow or too shallow.', crit: 'G6' },
   { id: 'chestinj', phase: 'primary', sub: 'B', title: 'Manage injuries that compromise breathing', why: 'A hole in the chest gets sealed now, not during the head-to-toe.', crit: 'G7' },
   { id: 'pulse', phase: 'primary', sub: 'C', title: 'Check the pulse', why: 'Fast and weak is an early sign of shock.' },
-  { id: 'skin', phase: 'primary', sub: 'C', title: 'Check skin color, temperature and condition', why: 'Pale, cool and moist skin shows shock before the blood pressure falls.' },
+  { id: 'skin', phase: 'primary', sub: 'C', title: 'Check skin color, temperature and condition', why: 'A pale, cool and diaphoretic patient is showing shock before the blood pressure falls.' },
   { id: 'bleeding', phase: 'primary', sub: 'C', title: 'Assess and control major bleeding', why: 'Look under and behind the patient. Clothing hides blood.', crit: 'G7' },
   { id: 'shock', phase: 'primary', sub: 'C', title: 'Start shock management', why: 'Flat and warm. Cold blood does not clot well.', crit: 'G7' },
 

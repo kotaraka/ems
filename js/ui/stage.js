@@ -1,7 +1,7 @@
 // The manikin in the middle of the room, and everything you can tap around it.
 import { useEffect, useMemo, useRef, useState } from '../../vendor/preact-htm.js';
 import { html, Icon, calm } from './common.js';
-import { manikinSvg, ZOOM, ANCHOR } from '../art/body.js';
+import { manikinSvg, ZOOM, ANCHOR, F_ANCHOR } from '../art/body.js';
 
 export const toolsIn = (run) => run.st.TOOLS[run.view === 'scene' ? 'scene' : 'patient'];
 
@@ -24,7 +24,7 @@ export function Stage({ run, target, point, onTarget, onView, wide }) {
   const now = useRef(ZOOM.all);
   const [size, setSize] = useState([0, 0]);
   const region = !far && ZOOM[target] && (TARGETS[target].view === 'back') === back ? target : null;
-  const art = useMemo(() => manikinSvg({ back }), [back]);
+  const art = useMemo(() => manikinSvg({ back, female: run.sc.female }), [back, run.sc]);
 
   useEffect(() => {
     const ro = new ResizeObserver(([e]) => setSize([e.contentRect.width, e.contentRect.height]));
@@ -88,7 +88,7 @@ function Findings({ run, size: [w, h], back, wide }) {
   const oy = (h - 880 * scale) / 2;
   // A wound on the back shows only when you see the back.
   const here = findingsOf(run).filter((m) => (run.st.TARGETS[m.region].view === 'back') === back);
-  const items = here.map((m) => { const [x, y] = m.at ?? ANCHOR[m.region]; return { ...m, x: ox + x * scale, y: oy + y * scale }; });
+  const items = here.map((m) => { const [x, y] = m.at ?? (run.sc.female ? F_ANCHOR : ANCHOR)[m.region]; return { ...m, x: ox + x * scale, y: oy + y * scale }; });
   if (!wide) return html`${items.map((m) => html`<span key=${m.id} class="pin" style=${`left:${m.x}px;top:${m.y}px`}></span>`)}`;
   const rows = run.st.monitor(run).length;
   const side = { left: [], right: [] };

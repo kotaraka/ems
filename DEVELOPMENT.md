@@ -100,3 +100,5 @@ The site is served at https://ems.kotarak.net/. `CNAME` holds that name; do not 
 The AED charging tone is `sounds/charging.mp3`, made by `tools/charging.py`. It plays after the voice says "Charging.", only with voices on. The air of the bag in CPR is `sounds/bag-in.mp3` and `bag-out.mp3`, made by `tools/bag.py`; it plays with voices off too, like the thump. The thud of the shock is `sounds/shock.mp3`, made by `tools/thud.py`; it plays only when the shock is delivered.
 
 The person button in the bar (`settings.trainee`) mutes only what the EMT says, and shows only in stations with those recordings (`SPOKEN`). The speaker button mutes every voice.
+
+A scenario with `female: true` is drawn with the female figure (`js/art/body.js`); its limbs, tap areas and markers follow that outline. A test compares the flag with the wording of the scenario.

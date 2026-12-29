@@ -183,6 +183,7 @@ export const SCENARIOS = [
   {
     id: 'forearm',
     name: 'Broken forearm',
+    female: true,
     setup: 'You are called to a skating rink for a woman who fell on her arm. She has a closed, straight fracture of the left forearm.',
     threat: 'A break of the left forearm',
     lesson: 'For a broken bone, hold the joint above and the joint below. In the forearm the splint holds the wrist, and the sling holds the elbow. The swathe then ties it all to the chest.',
@@ -240,7 +241,7 @@ export const SCENARIOS = [
 ];
 // Pin every finding on the break itself.
 for (const sc of SCENARIOS) {
-  const { x, y } = limbAt(sc.limb, sc.side, sc.injury);
+  const { x, y } = limbAt(sc.limb, sc.side, sc.injury, sc.female);
   for (const m of Object.values(sc.marks)) m.at = [x, y];
 }
 export const SCENARIO = Object.fromEntries(SCENARIOS.map((s) => [s.id, s]));

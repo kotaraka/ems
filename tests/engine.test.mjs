@@ -978,3 +978,25 @@ test('the rate forgives an uneven hand', () => {
   assert.equal(GRADE.cpr(cprLog({ rate: 110 })).note, undefined);
   for (const rate of [80, 140]) assert.ok(!GRADE.cpr(cprLog({ rate })).earn.includes('cprrate'), `${rate}`);
 });
+
+test('the figure matches the patient', async () => {
+  const { manikinSvg, limbAt } = await import('../js/art/body.js');
+  const words = [];
+  for (const st of Object.values(STATIONS)) for (const sc of st.SCENARIOS) {
+    const text = JSON.stringify([sc.setup, sc.say, sc.reply, sc.name]);
+    const woman = /\bwoman\b/i.test(text);
+    assert.equal(!!sc.female, woman, `${st.META.id} ${sc.id}`);
+    if (woman) words.push(sc.id);
+  }
+  assert.equal(words.length, 5);
+  const ids = (o) => [...manikinSvg(o).matchAll(/data-region="(\w+)"/g)].map((m) => m[1]);
+  for (const back of [false, true]) assert.deepEqual(ids({ back, female: true }), ids({ back }));
+  for (const limb of ['arm', 'leg']) for (const y of [200, 330, 420, 480, 520, 600, 700, 800]) {
+    const [m, w] = [limbAt(limb, 'L', y), limbAt(limb, 'L', y, true)];
+    assert.ok(Math.abs(m.x - w.x) < 14 && w.w > 0.8 * m.w && w.w < m.w + 3, `${limb} ${y}`);
+  }
+});
+
+test('shock skin is called diaphoretic', () => {
+  for (const st of Object.values(STATIONS)) assert.doesNotMatch(JSON.stringify([st.SCENARIOS, st.STEPS, st.DECIDE, st.ACTIONS]), /moist|clammy|sweat/i, st.META.id);
+});
