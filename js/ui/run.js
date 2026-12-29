@@ -1,6 +1,6 @@
 // One attempt: briefing, the manikin, the examiner, and the skill sheet filling in.
 import { useEffect, useMemo, useReducer, useRef, useState } from '../../vendor/preact-htm.js';
-import { html, Icon, Modal, clock, speak, sayWords, skipWords, loadWords, hush, playClips, useWide } from './common.js';
+import { html, Icon, Modal, clock, speak, sayWords, skipWords, loadWords, hush, talking, playClips, useWide } from './common.js';
 import { loadThud, thud } from './sound.js';
 import { SPOKEN, openingOf } from '../clips.js';
 import { Stage, Tools, toolsIn, findingsOf } from './stage.js';
@@ -76,6 +76,23 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
     scrollTo(0, 0);
   };
 
+  // The last answer is heard to its end, then the results come. The clock stands still.
+  const closing = useRef(null);
+  const finishSoon = (least) => {
+    if (closing.current) return;
+    const from = performance.now();
+    let quietAt = null;
+    closing.current = setInterval(() => {
+      const n = performance.now();
+      if (talking()) { quietAt = null; return; }
+      quietAt ??= n;
+      if (n - from < least || (voice && n - quietAt < 700)) return;
+      clearInterval(closing.current);
+      finish();
+    }, 100);
+  };
+  useEffect(() => () => clearInterval(closing.current), []);
+
   // Leaving halfway keeps your place. An exam has no pause, so it is not kept.
   const keep = () => { if (mode !== 'exam' && !over.current && run.calls.length && run.current()) saveOpen(META.id, run.snapshot()); };
   useEffect(() => {
@@ -89,7 +106,7 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
     let t = performance.now();
     const id = setInterval(() => {
       const n = performance.now();
-      if (!document.hidden) run.tick((n - t) / 1000);
+      if (!document.hidden && !closing.current) run.tick((n - t) / 1000);
       t = n;
       if (run.finished) finish(); else redraw();
     }, 500);
@@ -148,10 +165,10 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
     redraw();
     if (run.finished) { finish(); return; }
     if (mode === 'exam') {
-      if (META.endsWith && (run.acted.has(META.endsWith) || run.isEarned(META.endsWith))) setTimeout(finish, 2600);
+      if (META.endsWith && (run.acted.has(META.endsWith) || run.isEarned(META.endsWith))) finishSoon(2600);
       return;
     }
-    if (!run.current()) { setTimeout(finish, 1400); return; }
+    if (!run.current()) { finishSoon(1400); return; }
     if (mode === 'learn' && !skipped && res.got?.length) {
       const { phase } = STEP[res.got[0]];
       const open = STEPS.some((s) => s.phase === phase && !run.isEarned(s.id));

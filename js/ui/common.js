@@ -39,6 +39,9 @@ const SAY = { apneic: 'app nick' };
 export const spoken = (text) => Object.entries(SAY).reduce((t, [w, s]) => t.replace(new RegExp(`\\b${w}\\b`, 'gi'), s), text.replace(/[\u201c\u201d]/g, ''));
 
 let turn = 0; // goes up whenever the voice is cut off
+// When the voice will be done at the latest; 0 as soon as it is. Some devices never report the end.
+let latest = 0;
+export const talking = () => performance.now() < latest;
 let saying = null; // kept, or Chrome may drop it before it ends
 // What the EMT says, recorded. Loaded with the run, so it can start right at the tap.
 const words = {};
@@ -72,34 +75,38 @@ export async function speak(text, { force = false, patient = false, wait = 0, fi
   hush();
   const mine = turn;
   const still = () => mine === turn;
+  latest = performance.now() + 3000 + (text.length + (traineeOn() ? first?.length ?? 0 : 0)) * 85;
+  const done = () => { if (still()) latest = 0; };
   if (words[first] && traineeOn()) {
     prime();
     await new Promise((done) => { clip([words[first]], done, done); });
     if (still()) await new Promise((done) => { setTimeout(done, 250); });
     if (!still()) return;
   }
-  if (!text || !('speechSynthesis' in window)) return;
+  if (!text || !('speechSynthesis' in window)) { done(); return; }
   if (wait) await new Promise((done) => { setTimeout(done, wait); });
   if (!still()) return;
   // The AED says "Charging.", charges, and goes on.
   const cut = text.indexOf('Charging.') + 9;
-  if (cut < 9) { say(text, patient); return; }
+  if (cut < 9) { say(text, patient, done); return; }
   loadCharge();
   await new Promise((done) => { say(text.slice(0, cut), patient, done); });
   if (still()) await charge(still);
-  if (still()) say(text.slice(cut).trim(), patient);
+  if (still()) say(text.slice(cut).trim(), patient, done);
 }
 function say(text, patient, done) {
   const u = new SpeechSynthesisUtterance(spoken(text));
   u.lang = 'en-US';
   if (patient) u.pitch = 1.35;
   u.onend = done;
+  u.onerror = done;
   saying = u;
   speechSynthesis.speak(saying);
 }
 let player = null;
 export const hush = () => {
   turn += 1;
+  latest = 0;
   stopCharge();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   if (player) { player.onended = null; player.onerror = null; player.pause(); player = null; }

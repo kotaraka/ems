@@ -61,6 +61,7 @@ function Breaths({ mode, what, onDone }) {
   const [t, setT] = useState(0); // seconds since the first squeeze
   const [n, setN] = useState(0);
   const wall = useRef(null);
+  useEffect(() => { loadBag(); return () => bagOut(false); }, []);
   const end = () => { const c = s.current; if (!c.over) { c.over = true; onDone({ breaths: c.breaths }); } };
   useFrames((dt) => {
     const c = s.current;
@@ -78,8 +79,8 @@ function Breaths({ mode, what, onDone }) {
     <${ChestWall} refTo=${wall} label="The chest rises when you squeeze" />
     ${full && mode === 'learn' && html`<div class="pace"><i style=${`width:${Math.round(wait * 100)}%`}></i><span>${wait >= 1 ? 'Squeeze now' : 'Wait'}</span></div>`}
     ${mode !== 'exam' && html`<p class="tally">${full ? html`<strong>${Math.floor(Math.min(60, t))}</strong> of 60 seconds${mode === 'learn' ? html`, <strong>${n}</strong> breaths` : ''}` : html`<strong>${n}</strong> of 2 breaths`}</p>`}
-    <${Hold} big label="Squeeze the bag" hint="or hold the space bar" onDown=${(x) => { s.current.down = x; }}
-      onUp=${(x) => { const c = s.current; if (c.over) return; if (x - c.down > 0.08) c.breaths.push([c.down, x]); c.down = 0; setN(c.breaths.length); }} />`;
+    <${Hold} big label="Squeeze the bag" hint="or hold the space bar" onDown=${(x) => { s.current.down = x; bagIn(); }}
+      onUp=${(x) => { bagOut(); const c = s.current; if (c.over) return; if (x - c.down > 0.08) c.breaths.push([c.down, x]); c.down = 0; setN(c.breaths.length); }} />`;
 }
 
 // ---- 30 to 2, in real time ----
