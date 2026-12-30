@@ -116,7 +116,7 @@ export const ACTIONS = [
   A('assumesafe', 'examiner', 'say', 'Say nothing, the room is obviously safe', { in: 'scene', no: 'It scores only if you ask.' }),
   A('approach', 'victim', 'move', 'Approach the patient', { in: 'scene', say: 'I am approaching the patient.', reply: 'The patient is on the floor, on the back, not moving.' }),
 
-  A('responsive', 'talk', 'feel', 'Tap the shoulders and shout', { say: 'Hey, are you all right? Can you hear me?', reply: 'No response.' }),
+  A('responsive', 'talk', 'feel', 'Tap the shoulders and shout', { say: 'Hey! Are you alright? Can you hear me?', reply: 'No response.' }),
   A('history', 'talk', 'say', 'Ask bystanders for a history', { no: 'Every minute without CPR costs lives. History waits.' }),
 
   A('ems', 'radio', 'say', 'Request additional EMS / Call 911', { say: 'I have an unresponsive adult. I need more EMS here. Call 911 now!', reply: 'Additional EMS is on the way.' }),

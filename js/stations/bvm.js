@@ -120,7 +120,7 @@ export const ACTIONS = [
   A('askspine', 'examiner', 'say', 'Ask about injuries', { in: 'scene', soft: true, say: 'Is there any sign of injury?', reply: 'None. You do not need spinal precautions.' }),
   A('approach', 'victim', 'move', 'Approach the patient', { in: 'scene', say: 'I am approaching the patient.', reply: 'The patient is on the floor, on the back, not moving.' }),
 
-  A('responsive', 'talk', 'feel', 'Tap the shoulders and shout', { say: 'Hey, are you all right? Can you hear me?', reply: 'No response.' }),
+  A('responsive', 'talk', 'feel', 'Tap the shoulders and shout', { say: 'Hey! Are you alright? Can you hear me?', reply: 'No response.' }),
   A('history', 'talk', 'say', 'Ask bystanders for a history', { no: 'A patient who is not breathing has minutes. History waits.' }),
 
   A('ems', 'radio', 'say', 'Request additional EMS help', { say: 'I have an unresponsive adult. I need advanced life support here.', reply: 'Additional EMS is on the way.' }),

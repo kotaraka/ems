@@ -44,7 +44,7 @@ for name, paragraphs in texts.items():
         x, rate = k.create(spoken(p, EMT_SPOKEN), voice=EMT, speed=1.12, lang='en-us') if emt else k.create(spoken(p), voice=voice, speed=1.18, lang='en-us')
         x = x.squeeze()
         loud = np.where(np.abs(x) > .01)[0]
-        parts += [x[max(0, loud[0] - int(.02 * rate)):loud[-1] + int(.06 * rate)], np.zeros(int(rate * (.3 if emt else .8 if p.endswith('?') else .22)), dtype=np.float32)]
+        parts += [x[max(0, loud[0] - int(.02 * rate)):loud[-1] + int(.06 * rate)], np.zeros(int(rate * (.5 if p == 'Hey!' else .3 if emt else .8 if p.endswith('?') else .22)), dtype=np.float32)]
     wav = OUT / 'tmp.wav'
     sf.write(wav, np.concatenate(parts), rate)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-af', 'loudnorm=I=-17:TP=-2', '-ar', '24000', '-ac', '1', '-b:a', '48k', str(mp3)], check=True)
