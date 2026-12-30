@@ -220,7 +220,7 @@ export const SCENARIOS = [
       check: { region: 'neck', text: 'No pulse, not breathing' },
       swap: { region: 'chest', text: 'Assistant compressing' },
       pads: { region: 'chest', text: 'Pads on', over: ['swap'] },
-      shock: { region: 'chest', text: 'Shock delivered', over: ['pads', 'swap'] },
+      shock: { region: 'chest', at: [238, 234], text: 'Shock delivered', over: ['pads', 'swap'] },
     },
   },
 ];

@@ -94,6 +94,7 @@ function Findings({ run, size: [w, h], back, wide }) {
   const side = { left: [], right: [] };
   for (const m of [...items].sort((a, b) => a.y - b.y)) {
     const s = m.region.endsWith('R') ? 'left' : m.region.endsWith('L') ? 'right'
+      : m.at ? (m.at[0] < 210 ? 'left' : 'right') // the patient's left is on our right
       : side.left.length <= side.right.length ? 'left' : 'right';
     side[s].push(m);
   }
