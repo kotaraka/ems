@@ -1030,3 +1030,22 @@ test('the first From memory list asks only for steps already done', () => {
     assert.equal(items.length, st.STEPS.filter((s) => s.phase === 'start').length, st.META.id);
   }
 });
+
+test('the examiner says a right reading is right before giving the scenario numbers', () => {
+  const M = STATIONS.medical;
+  const to = (mode, id) => { const run = new Run(M, 'chest', mode, 3); while (run.nextAction() && run.nextAction().action.id !== id) assert.ok(mode === 'exam' ? act(run, run.nextAction().action.id) : run.skip()); return run; };
+  const a = to('learn', 'vbp');
+  const { sys, dia } = a.actual;
+  const res = a.do('vbp', { sys, dia: dia + 4 });
+  assert.equal(res.reply, 'Your reading is correct. For this scenario, use 152 over 94.');
+  assert.match(res.say, /^Blood pressure is/);
+  const b = to('practice', 'vbp');
+  assert.notEqual(b.do('vbp', { sys: 200, dia: 40 }).kind, 'ok');
+  assert.equal(b.do('vbp', { skip: true }).reply, 'Thank you. For this scenario, use 152 over 94.');
+  const c = new Run(M, 'chest', 'exam', 3);
+  for (const sys2 of [c.actual.sys, 200]) {
+    const r = c.do('vbp', { sys: sys2, dia: c.actual.dia });
+    if (r.reply) assert.match(r.reply, /^Thank you\. For this scenario/);
+  }
+  for (const sc of M.SCENARIOS) for (const id of ['vbp', 'vpulse', 'vresp']) assert.match(sc.reply[id], /^For this scenario, use /, sc.id);
+});

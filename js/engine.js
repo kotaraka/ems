@@ -328,7 +328,7 @@ export class Run {
     const { ACTION, STEP, SEQUENCE, FLOAT } = this.st;
     const a = ACTION[actionId];
     const cur = this.current();
-    const words = { say: input?.say ?? this.say(actionId), reply: this.reply(actionId), who: this.who(actionId) };
+    const words = { say: input?.say ?? this.say(actionId), reply: this.#opening(a, input) + this.reply(actionId), who: this.who(actionId) };
 
     if (a.free) {
       if (this.view === 'scene') return { kind: 'wait', text: 'Go to the patient first.' };
@@ -412,6 +412,13 @@ export class Run {
     return Math.abs(input.value - rr) <= 5 ? null : `You reported ${input.value}. The examiner counted ${rr}. You have to be within 5. Count again.`;
   }
 
+  // You measure a healthy person, then the examiner gives the scenario's numbers. Said
+  // plainly, or it sounds like a correction. An exam does not tell you how you did.
+  #opening(a, input) {
+    if (!a.measure) return '';
+    return this.mode === 'exam' || !input || input.skip || this.#reading(a, input) ? 'Thank you. ' : 'Your reading is correct. ';
+  }
+
   #reported(a, input) {
     if (a.measure === 'bp') return `Blood pressure is ${input.sys} over ${input.dia}.`;
     return `${a.measure === 'hr' ? 'Pulse' : 'Respirations'}: ${input.value} a minute.`;
@@ -443,7 +450,7 @@ export class Run {
     const { codes } = META;
     const a = ACTION[actionId];
     const id = this.canonical(actionId);
-    const words = { say: input?.say ?? this.say(actionId), reply: this.reply(actionId), who: this.who(actionId) };
+    const words = { say: input?.say ?? this.say(actionId), reply: this.#opening(a, input) + this.reply(actionId), who: this.who(actionId) };
 
     if (this.acted.has(id) && id !== 'roll') {
       this.clock += 1;
