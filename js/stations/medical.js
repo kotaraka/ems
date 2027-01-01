@@ -237,7 +237,7 @@ export const ACTIONS = [
   E('accessory', 'neck', 'look', 'Look for neck muscles pulling to breathe', 'Is the patient using neck muscles to breathe?', 'No extra effort in the neck.'),
   // Chest
   A('breathing', 'chest', 'look', 'Watch the breathing: rate, depth, effort', { say: 'I am watching the chest. How fast, how deep, and how hard is the patient working?' }),
-  A('ventok', 'chest', 'say', 'Say that breaths are deep enough, no assist needed', { say: 'The chest rises well. No assistance needed now. I will keep watching it.', reply: 'Agreed. Chest rise is adequate for now.' }),
+  A('ventok', 'chest', 'say', 'Say that breaths are deep enough, no assist needed', { say: 'I see equal, bilateral chest rise with adequate volume. No assistance needed now. I will keep watching it.', reply: 'Agreed. Chest rise is adequate for now.' }),
   E('chestlisten', 'chest', 'listen', 'Listen to breath sounds', 'I am listening to both sides. Are breath sounds present, equal and clear?', 'Clear and equal on both sides.'),
   E('chestlook', 'chest', 'look', 'Inspect the chest for scars, rash, pulling-in', 'I am inspecting the chest for surgical scars, rash and skin pulling in between the ribs.', 'No scars, no rash, no pulling-in.'),
   E('chestfeel', 'chest', 'feel', 'Press on the chest: does it change the pain?', 'Does it hurt more when I press here?', '\u201cNo, that does not change anything.\u201d', { asks: 'patient' }),
