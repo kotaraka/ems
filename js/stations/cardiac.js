@@ -77,7 +77,7 @@ export const SEQUENCE = [
   { steps: ['ppe'], ask: 'What protects you before you do anything else?', tell: 'PPE comes first. Open the kit.' },
   { steps: ['safe'], ask: 'You are protected. Do you know you can walk in?', tell: 'Ask the examiner if the scene is safe.' },
   { steps: ['@approach'], ask: 'The scene is safe. Where do you go?', tell: 'Go to the patient.' },
-  { steps: ['responsive'], ask: 'Is this patient awake?', tell: 'Tap the shoulders and shout. Open Talk.' },
+  { steps: ['responsive'], ask: 'Is this patient awake?', tell: 'Tap the shoulders and shout. Open Patient.' },
   { steps: ['ems', 'aedget'], ask: 'No response. Two orders to give before you check the pulse. Which is left?', tell: 'Request EMS on the radio, and send your assistant for the AED.' },
   { steps: ['check'], ask: 'Help is coming. Which two things do you check at the same time?', tell: 'Go to the neck: breathing and carotid pulse together, 5 to 10 seconds.' },
   { steps: ['startcpr', 'cprrate', 'cprratio', 'cprrecoil', 'cprvol', 'cprpause'], ask: 'No breathing, no pulse. What cannot wait?', tell: 'Go to the chest and start CPR.' },
@@ -94,7 +94,7 @@ export const TOOLS = { scene: ['examiner', 'partner', 'radio', 'kit'], patient: 
 export const TARGETS = {
   examiner: { name: 'Examiner', view: 'scene' },
   victim: { name: 'Patient', view: 'scene' },
-  talk: { name: 'Talk', view: 'patient' },
+  talk: { name: 'Patient', view: 'patient' },
   partner: { name: 'Assistant', view: 'both' },
   radio: { name: 'Radio', view: 'both' },
   aed: { name: 'AED', view: 'patient' },
@@ -203,7 +203,7 @@ export const monitor = () => [];
 
 export const ORDER_SETS = [
   { id: 'big', name: 'The big picture', hint: 'Eight moves, start to finish.', items: ['Check', 'Call', 'Send', 'Pulse', 'Compress 2 minutes', 'Swap', 'Shock', 'Compress again'] },
-  { id: 'start', name: 'Assess and call', hint: 'Everything before your hands are on the chest.', items: ['PPE', 'Scene safety', 'Responsiveness', 'Request EMS', 'Send for the AED', 'Breathing and pulse together', 'Compressions'] },
+  { id: 'start', name: 'Assess and call', hint: 'Everything before your hands are on the chest.', items: ['PPE', 'Scene safety', 'Responsiveness', 'Request EMS', 'Send for the AED', 'Breathing and pulse together'] },
   { id: 'aed', name: 'The AED', hint: 'From its arrival to the end.', items: ['Assistant takes over compressions', 'Power on', 'Attach pads', 'Clear for analysis', 'Analyze', 'Clear for shock', 'Shock', 'Resume CPR'] },
 ];
 

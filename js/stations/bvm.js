@@ -74,7 +74,7 @@ export const EXTRA = 'A good habit, but this sheet has no point for it.';
 export const SEQUENCE = [
   { steps: ['ppe'], ask: 'What protects you before you do anything else?', tell: 'PPE comes first. Open the kit.' },
   { steps: ['@approach'], ask: 'You are protected. Where do you go?', tell: 'Go to the patient.' },
-  { steps: ['responsive'], ask: 'Is this patient awake?', tell: 'Tap the shoulders and shout. Open Talk.' },
+  { steps: ['responsive'], ask: 'Is this patient awake?', tell: 'Tap the shoulders and shout. Open Patient.' },
   { steps: ['ems'], ask: 'No response. Who needs to know?', tell: 'Get on the radio and request more help.' },
   { steps: ['check'], ask: 'Unresponsive. Which two things do you check at the same time?', tell: 'Go to the neck: breathing and carotid pulse together, 5 to 10 seconds.' },
   { steps: ['open'], ask: 'A pulse, but no breathing. What is the first airway move?', tell: 'Go to the head and open the airway.' },
@@ -97,7 +97,7 @@ export const TOOLS = { scene: ['examiner', 'partner', 'radio', 'kit'], patient: 
 export const TARGETS = {
   examiner: { name: 'Examiner', view: 'scene' },
   victim: { name: 'Patient', view: 'scene' },
-  talk: { name: 'Talk', view: 'patient' },
+  talk: { name: 'Patient', view: 'patient' },
   partner: { name: 'Assistant', view: 'both' },
   radio: { name: 'Radio', view: 'both' },
   kit: { name: 'Kit', view: 'both' },

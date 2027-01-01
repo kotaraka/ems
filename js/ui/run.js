@@ -320,7 +320,7 @@ function Coach({ guide, run, visible }) {
   return html`<div class="coach">
     <h2>${s ? html`<span class="num">${s.n}</span> ${s.title}` : guide.action.label}</h2>
     <p>${visible
-    ? html`${isTool ? 'Open' : 'Tap'} <strong>${where === 'Patient' ? 'the manikin' : where}</strong>, then choose <strong>${guide.action.label}</strong>`
+    ? html`${isTool ? 'Open' : 'Tap'} <strong>${where === 'Patient' && !isTool ? 'the manikin' : where}</strong>, then choose <strong>${guide.action.label}</strong>`
     : 'Roll the patient back first.'}</p>
   </div>`;
 }

@@ -1000,3 +1000,11 @@ test('the figure matches the patient', async () => {
 test('shock skin is called diaphoretic', () => {
   for (const st of Object.values(STATIONS)) assert.doesNotMatch(JSON.stringify([st.SCENARIOS, st.STEPS, st.DECIDE, st.ACTIONS]), /moist|clammy|sweat/i, st.META.id);
 });
+
+test('the first From memory list asks only for steps already done', () => {
+  for (const st of Object.values(STATIONS)) {
+    if (st.RECALL.start !== 'start') continue;
+    const items = st.ORDER_SETS.find((o) => o.id === 'start').items;
+    assert.equal(items.length, st.STEPS.filter((s) => s.phase === 'start').length, st.META.id);
+  }
+});

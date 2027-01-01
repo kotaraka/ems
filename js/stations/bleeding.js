@@ -71,7 +71,7 @@ export const TOOLS = { scene: ['examiner', 'radio', 'kit'], patient: ['talk', 'r
 export const TARGETS = {
   examiner: { name: 'Examiner', view: 'scene' },
   victim: { name: 'Patient', view: 'scene' },
-  talk: { name: 'Talk', view: 'patient' },
+  talk: { name: 'Patient', view: 'patient' },
   radio: { name: 'Radio', view: 'both' },
   kit: { name: 'Kit', view: 'both' },
   armL: { name: 'Left arm', view: 'patient' },

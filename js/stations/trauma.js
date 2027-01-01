@@ -153,7 +153,7 @@ export const TARGETS = {
   examiner: { name: 'Examiner', view: 'scene' },
   victim: { name: 'Patient', view: 'scene' },
   look: { name: 'Look over', view: 'patient' },
-  talk: { name: 'Talk', view: 'patient' },
+  talk: { name: 'Patient', view: 'patient' },
   partner: { name: 'Partner', view: 'both' },
   radio: { name: 'Radio', view: 'both' },
   kit: { name: 'Kit', view: 'both' },

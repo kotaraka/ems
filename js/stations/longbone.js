@@ -78,7 +78,7 @@ export const TOOLS = { scene: ['examiner', 'partner', 'kit'], patient: ['talk', 
 export const TARGETS = {
   examiner: { name: 'Examiner', view: 'scene' },
   victim: { name: 'Patient', view: 'scene' },
-  talk: { name: 'Talk', view: 'patient' },
+  talk: { name: 'Patient', view: 'patient' },
   partner: { name: 'Assistant', view: 'both' },
   kit: { name: 'Kit', view: 'both' },
   armL: { name: 'Left arm', view: 'patient' },
@@ -176,7 +176,7 @@ export const monitor = () => [];
 
 export const ORDER_SETS = [
   { id: 'big', name: 'The whole sheet', hint: 'All ten points, in the order they are printed.', items: ['PPE', 'Hold the limb by hand', 'Pulse, feeling, movement', 'Measure the splint', 'Apply the splint', 'Joint above', 'Joint below', 'Secure the whole limb', 'Position of function', 'Check all three again'] },
-  { id: 'start', name: 'Before the splint', hint: 'Nothing gets covered until these are done.', items: ['PPE', 'Hold the limb by hand', 'Pulse, feeling, movement', 'Measure the splint'] },
+  { id: 'start', name: 'Before the splint', hint: 'Nothing gets covered until these are done.', items: ['PPE', 'Hold the limb by hand', 'Pulse, feeling, movement'] },
 ];
 
 export const SCENARIOS = [
