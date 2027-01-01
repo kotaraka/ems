@@ -46,7 +46,7 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
   const [, redraw] = useReducer((n) => n + 1, 0);
   useEffect(() => { if (st.ACTION.shock) loadThud(); }, []);
   const { voice } = settings();
-  useEffect(() => { if (voice) loadWords(st); }, [voice]);
+  useEffect(() => { if (voice) loadWords(st, run.sc); }, [voice]);
   const [stage, setStage] = useState(back ? 'live' : 'brief'); // brief | live | done
   const [target, setTarget] = useState(null);
   const [idle, setIdle] = useState(false);
@@ -142,11 +142,14 @@ function Attempt({ st, mode, scenario, resume, leave, go, again }) {
     const res = run.do(id, input);
     if (!res) return;
     // In a hands-on step you talk while you work, so the words come first.
-    const early = st.ACTION[id].skill && !st.ACTION[id].sayLast;
+    // Respirations are counted without announcing it. The report is spoken line by line as you pick it.
+    const handsOn = (a) => (a.skill && !a.sayLast) || (a.measure && a.measure !== 'rr');
+    const def = st.ACTION[id];
+    const early = def.measure ? input?.skip : def.form || handsOn(def);
     if (res.kind === 'open') {
       setForm(res.action);
       const a = res.action;
-      if (a.skill && !a.sayLast && !quiet()) sayWords(run.say(a.id));
+      if (handsOn(a) && !quiet()) sayWords(run.say(a.id));
       return;
     }
     after(id, res, view, false, early && !!input);

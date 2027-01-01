@@ -204,5 +204,1373 @@
  ],
  "emt-bvm-oxygen": [
   "The tank is open, the pressure is good and there is no leak. The tubing runs from the regulator to the bag, the reservoir is on, and the flow is at 15 liters per minute."
+ ],
+ "emt-trauma-ppe": [
+  "BSI. My PPE is on."
+ ],
+ "emt-trauma-safe": [
+  "Is my scene safe?"
+ ],
+ "emt-trauma-moi": [
+  "What is the mechanism of injury?"
+ ],
+ "emt-trauma-patients": [
+  "How many patients do I have?"
+ ],
+ "emt-trauma-approach": [
+  "I am approaching the patient."
+ ],
+ "emt-trauma-ems": [
+  "I am requesting additional EMS to the scene."
+ ],
+ "emt-trauma-eject-transport": [
+  "High priority: flail chest and signs of shock. I am calling for immediate transport."
+ ],
+ "emt-trauma-spinehold": [
+  "Partner, hold manual stabilization of the head and neck."
+ ],
+ "emt-trauma-collar": [
+  "Neck is assessed. Partner, apply the collar and keep holding."
+ ],
+ "emt-trauma-vitals": [
+  "Partner, get me a blood pressure, a pulse and respirations."
+ ],
+ "emt-trauma-eject-impression": [
+  "Man in his twenties, on his back, moaning, pale, breathing fast. He is critical."
+ ],
+ "emt-trauma-sweep": [
+  "I am checking for major bleeding, including under the patient."
+ ],
+ "emt-trauma-roll": [
+  "On my count, we log-roll the patient, keeping the head in line."
+ ],
+ "emt-trauma-reassess5": [
+  "I will repeat the primary survey, vital signs and my treatments every 5 minutes, and any time something changes."
+ ],
+ "emt-trauma-eject-loc": [
+  "Can you hear me? No answer, so I am checking for a response to pain."
+ ],
+ "emt-trauma-eject-complaint": [
+  "He cannot tell me. The apparent life threats are his breathing and shock."
+ ],
+ "emt-trauma-eject-sample": [
+  "He cannot answer, so I am asking the witness: symptoms, allergies, medications, history, last meal, events."
+ ],
+ "emt-trauma-reassure": [
+  "I am going to check you over and take good care of you. Try not to move."
+ ],
+ "emt-trauma-airwaycheck": [
+  "I am checking that the airway is open and clear."
+ ],
+ "emt-trauma-jaw": [
+  "I am opening the airway with a jaw thrust to protect the neck."
+ ],
+ "emt-trauma-eject-noadjunct": [
+  "The airway is open and he has a gag reflex. No oral airway is indicated."
+ ],
+ "emt-trauma-scalp": [
+  "I am checking the scalp and ears for bleeding, deformity and fluid."
+ ],
+ "emt-trauma-eyes": [
+  "Pupils: are they equal, round and reactive to light?"
+ ],
+ "emt-trauma-face": [
+  "I am checking the mouth, nose and face for bleeding, loose teeth and instability."
+ ],
+ "emt-trauma-trachea": [
+  "Is the trachea midline?"
+ ],
+ "emt-trauma-jvd": [
+  "Any jugular vein distention?"
+ ],
+ "emt-trauma-cspine": [
+  "I am feeling the cervical spine for tenderness and deformity."
+ ],
+ "emt-trauma-carotid": [
+  "I am checking the carotid pulse: rate, rhythm and quality."
+ ],
+ "emt-trauma-breathing": [
+  "I am exposing the chest. What are the rate, depth and quality of breathing?"
+ ],
+ "emt-trauma-ventok": [
+  "Chest rise is adequate. No assistance needed now. I will keep watching it."
+ ],
+ "emt-trauma-chestclear": [
+  "I see no injury that compromises breathing."
+ ],
+ "emt-trauma-chestlook": [
+  "I am inspecting the chest for wounds, bruising and uneven movement."
+ ],
+ "emt-trauma-chestfeel": [
+  "I am palpating the ribs and sternum for tenderness, instability and crepitus."
+ ],
+ "emt-trauma-chestlisten": [
+  "I am listening to both sides. Are breath sounds present and equal?"
+ ],
+ "emt-trauma-abdomen": [
+  "I am inspecting and palpating all four quadrants of the abdomen."
+ ],
+ "emt-trauma-pelvis": [
+  "I am checking the pelvis for stability with gentle pressure."
+ ],
+ "emt-trauma-genital": [
+  "I would check the genitalia and perineum for injury and bleeding."
+ ],
+ "emt-trauma-legL": [
+  "Left leg: inspect, palpate, then motor, sensation and circulation."
+ ],
+ "emt-trauma-legR": [
+  "Right leg: inspect, palpate, then motor, sensation and circulation."
+ ],
+ "emt-trauma-armL": [
+  "Left arm: inspect, palpate, then motor, sensation and circulation."
+ ],
+ "emt-trauma-armR": [
+  "Right arm: inspect, palpate, then motor, sensation and circulation."
+ ],
+ "emt-trauma-pulse": [
+  "I am checking the pulse: rate, rhythm and quality."
+ ],
+ "emt-trauma-skin": [
+  "What are the skin color, temperature and condition?"
+ ],
+ "emt-trauma-backup": [
+  "I am checking the posterior thorax for wounds, tenderness and deformity."
+ ],
+ "emt-trauma-backlow": [
+  "I am checking the lumbar area and buttocks."
+ ],
+ "emt-trauma-suction": [
+  "I am suctioning the mouth, no more than 10 to 15 seconds."
+ ],
+ "emt-trauma-opa": [
+  "No gag reflex. I am measuring and inserting an oral airway."
+ ],
+ "emt-trauma-nrb": [
+  "Oxygen by non-rebreather at 15 liters per minute."
+ ],
+ "emt-trauma-eject-bvm": [
+  "I am assisting his breathing with a bag-valve mask at 15 liters, timed with his own breaths, because a section of the chest is loose."
+ ],
+ "emt-trauma-seal": [
+  "I am covering the wound with an occlusive dressing, sealed on three sides."
+ ],
+ "emt-trauma-pressure": [
+  "I am applying firm direct pressure with a dressing."
+ ],
+ "emt-trauma-tourniquet": [
+  "Tourniquet 2 to 3 inches above the wound, not over a joint, tight until the bleeding stops. I am noting the time."
+ ],
+ "emt-trauma-dress": [
+  "I am dressing and bandaging the minor wound."
+ ],
+ "emt-trauma-eject-splint": [
+  "I am splinting the right lower leg. Pulse, motor and sensation before and after."
+ ],
+ "emt-trauma-binder": [
+  "The pelvis is unstable. I am applying a pelvic binder."
+ ],
+ "emt-trauma-blanket": [
+  "I am treating for shock: patient flat on the back, covered to keep warm."
+ ],
+ "emt-trauma-moto-transport": [
+  "High priority: open chest wound and signs of shock. I am calling for immediate transport."
+ ],
+ "emt-trauma-moto-impression": [
+  "Man about 30, on his back, awake, working hard to breathe. He looks seriously hurt."
+ ],
+ "emt-trauma-loc": [
+  "Hello, I am an EMT. Can you hear me? What is your name?"
+ ],
+ "emt-trauma-complaint": [
+  "What is bothering you the most?"
+ ],
+ "emt-trauma-sample": [
+  "Signs and symptoms? Allergies? Medications? Past medical history? Last oral intake? Events leading up to this?"
+ ],
+ "emt-trauma-noadjunct": [
+  "The patient is speaking and controls the airway. No adjunct is indicated."
+ ],
+ "emt-trauma-bvm": [
+  "I am ventilating with a bag-valve mask at 15 liters, one breath every 5 to 6 seconds, watching the chest rise."
+ ],
+ "emt-trauma-moto-splint": [
+  "I am splinting the left lower leg. Pulse, motor and sensation before and after."
+ ],
+ "emt-trauma-roof-transport": [
+  "High priority: unresponsive with a head injury and assisted ventilations. I am calling for immediate transport."
+ ],
+ "emt-trauma-roof-impression": [
+  "Man about 45, on his back, not moving, snoring breaths. He is critical."
+ ],
+ "emt-trauma-roof-loc": [
+  "Sir, can you hear me? No response, so I am checking for a response to pain."
+ ],
+ "emt-trauma-roof-complaint": [
+  "He cannot answer. The apparent life threat is the airway: I hear snoring."
+ ],
+ "emt-trauma-roof-sample": [
+  "He cannot answer, so I am asking his coworker: symptoms, allergies, medications, history, last meal, events."
+ ],
+ "emt-trauma-roof-dress": [
+  "I am dressing the scalp wound lightly, without pressing on the skull."
+ ],
+ "emt-trauma-roof-splint": [
+  "I am splinting the right wrist, checking circulation before and after."
+ ],
+ "emt-trauma-saw-transport": [
+  "High priority: severe bleeding with signs of shock. I am calling for immediate transport."
+ ],
+ "emt-trauma-saw-spineno": [
+  "She did not fall and has no neck pain. I considered the spine, and precautions are not indicated."
+ ],
+ "emt-trauma-saw-impression": [
+  "Woman about 35, on her back, awake, pale, with a lot of blood under her left leg."
+ ],
+ "emt-trauma-saw-dress": [
+  "I am cleaning and dressing the scraped right palm."
+ ],
+ "emt-trauma-splint": [
+  "I am splinting the injury, and checking pulse, motor and sensation before and after."
+ ],
+ "emt-trauma-tree-transport": [
+  "High priority: shock with no visible bleeding, so I suspect internal bleeding. I am calling for immediate transport."
+ ],
+ "emt-trauma-tree-impression": [
+  "Man about 60, on his back, eyes closed, pale. He looks very sick."
+ ],
+ "emt-trauma-tree-scalp": [
+  "I am checking the scalp, forehead and ears for bleeding, deformity and fluid."
+ ],
+ "emt-trauma-tree-dress": [
+  "I am dressing the cut on the forehead."
+ ],
+ "emt-trauma-stab-transport": [
+  "High priority: stab wound to the abdomen with signs of shock. I am calling for immediate transport."
+ ],
+ "emt-trauma-stab-spineno": [
+  "This is a stab wound. He did not fall, has no neck pain, and moves his arms and legs. Spinal precautions are not indicated."
+ ],
+ "emt-trauma-stab-impression": [
+  "Man about 40, on his back, awake, pale and diaphoretic, holding his belly. He looks sick."
+ ],
+ "emt-trauma-stab-pressure": [
+  "I am covering the wound with a dressing and holding pressure. I am not packing it."
+ ],
+ "emt-trauma-stab-dress": [
+  "I am dressing the second wound on his back and the cut on his hand."
+ ],
+ "emt-medical-ppe": [
+  "BSI. My PPE is on."
+ ],
+ "emt-medical-safe": [
+  "Is my scene safe?"
+ ],
+ "emt-medical-noi": [
+  "What is the nature of illness?"
+ ],
+ "emt-medical-patients": [
+  "How many patients do I have?"
+ ],
+ "emt-medical-approach": [
+  "I am approaching the patient."
+ ],
+ "emt-medical-ems": [
+  "I am requesting an advanced life support unit."
+ ],
+ "emt-medical-transport": [
+  "This patient is high priority. I am calling for transport and will continue my assessment on the way."
+ ],
+ "emt-medical-strokealert": [
+  "Stroke alert."
+ ],
+ "emt-medical-spineno": [
+  "There is no fall or injury. I considered the spine, and precautions are not indicated."
+ ],
+ "emt-medical-copd-impression": [
+  "Man in his sixties, sitting up and leaning on his knees, bluish lips, struggling to breathe. He looks sick."
+ ],
+ "emt-medical-bleeding": [
+  "I see no major bleeding."
+ ],
+ "emt-medical-reassess5": [
+  "I will repeat the primary survey, vital signs and the effect of my treatment every 5 minutes, and any time something changes."
+ ],
+ "emt-medical-imp_cardiac": [
+  "My field impression is a heart attack or other acute coronary syndrome."
+ ],
+ "emt-medical-imp_asthma": [
+  "My field impression is an asthma attack."
+ ],
+ "emt-medical-imp_allergic": [
+  "My field impression is a severe allergic reaction, anaphylaxis."
+ ],
+ "emt-medical-imp_sugar": [
+  "My field impression is low blood sugar."
+ ],
+ "emt-medical-imp_stroke": [
+  "My field impression is a stroke."
+ ],
+ "emt-medical-imp_copd": [
+  "My field impression is a COPD flare-up."
+ ],
+ "emt-medical-imp_heartfail": [
+  "My field impression is heart failure with fluid in the lungs."
+ ],
+ "emt-medical-loc": [
+  "Hello, I am an EMT. What is your name? Do you know where you are and what day it is?"
+ ],
+ "emt-medical-complaint": [
+  "Why did you call us today?"
+ ],
+ "emt-medical-reassure": [
+  "I am going to ask you some questions and check you over. Is that all right?"
+ ],
+ "emt-medical-onset": [
+  "What were you doing when it started? Was it sudden?"
+ ],
+ "emt-medical-provocation": [
+  "Does anything make it better or worse?"
+ ],
+ "emt-medical-quality": [
+  "Can you describe what it feels like?"
+ ],
+ "emt-medical-radiation": [
+  "Does it stay in one place or go anywhere else?"
+ ],
+ "emt-medical-severity": [
+  "How bad is it from 0 to 10?"
+ ],
+ "emt-medical-time": [
+  "How long has it lasted? Is it constant?"
+ ],
+ "emt-medical-qbreath": [
+  "Are you having any trouble breathing?"
+ ],
+ "emt-medical-qnausea": [
+  "Any nausea or vomiting?"
+ ],
+ "emt-medical-qdizzy": [
+  "Do you feel dizzy or faint?"
+ ],
+ "emt-medical-qfever": [
+  "Any fever or cough lately?"
+ ],
+ "emt-medical-qthroat": [
+  "Does your throat feel tight? Can you swallow?"
+ ],
+ "emt-medical-qtaken": [
+  "Have you taken anything for it yet?"
+ ],
+ "emt-medical-qed": [
+  "Any medicine for erectile dysfunction in the last 48 hours?"
+ ],
+ "emt-medical-qlastwell": [
+  "When were you last completely normal?"
+ ],
+ "emt-medical-qpillows": [
+  "Do you sleep propped up, or wake up short of breath?"
+ ],
+ "emt-medical-qfall": [
+  "Did you fall or hit your head?"
+ ],
+ "emt-medical-allergies": [
+  "Are you allergic to anything?"
+ ],
+ "emt-medical-meds": [
+  "What medications do you take?"
+ ],
+ "emt-medical-pmh": [
+  "Do you have any medical conditions? Has this happened before?"
+ ],
+ "emt-medical-lastoral": [
+  "When did you last eat or drink, and what was it?"
+ ],
+ "emt-medical-events": [
+  "What was going on before this started?"
+ ],
+ "emt-medical-airwaycheck": [
+  "I am checking that the airway is open and clear."
+ ],
+ "emt-medical-lips": [
+  "I am looking at the lips and tongue for color and swelling."
+ ],
+ "emt-medical-pupils": [
+  "Pupils: are they equal, round and reactive to light?"
+ ],
+ "emt-medical-facedroop": [
+  "Please smile for me. Is the face even on both sides?"
+ ],
+ "emt-medical-speech": [
+  "Please repeat after me: the sky is blue in Connecticut."
+ ],
+ "emt-medical-jvd": [
+  "Any jugular vein distention?"
+ ],
+ "emt-medical-accessory": [
+  "Is the patient using neck muscles to breathe?"
+ ],
+ "emt-medical-breathing": [
+  "I am watching the chest. How fast, how deep, and how hard is the patient working?"
+ ],
+ "emt-medical-ventok": [
+  "The chest rises well. No assistance needed now. I will keep watching it."
+ ],
+ "emt-medical-chestlisten": [
+  "I am listening to both sides. Are breath sounds present, equal and clear?"
+ ],
+ "emt-medical-chestlook": [
+  "I am inspecting the chest for surgical scars, rash and skin pulling in between the ribs."
+ ],
+ "emt-medical-chestfeel": [
+  "Does it hurt more when I press here?"
+ ],
+ "emt-medical-vresp": [
+  "I am counting respirations."
+ ],
+ "emt-medical-vqual": [
+  "What is the quality of the breathing? Regular, labored, noisy?"
+ ],
+ "emt-medical-abdomen": [
+  "I am palpating all four quadrants of the abdomen."
+ ],
+ "emt-medical-pulse": [
+  "Is there a radial pulse? Is it fast or slow, strong or weak?"
+ ],
+ "emt-medical-skin": [
+  "What are the skin color, temperature and condition?"
+ ],
+ "emt-medical-vbp": [
+  "I am taking the blood pressure."
+ ],
+ "emt-medical-vpulse": [
+  "I am counting the pulse."
+ ],
+ "emt-medical-armdrift": [
+  "Close your eyes and hold both arms out. Now squeeze my hands."
+ ],
+ "emt-medical-hives": [
+  "I am looking for hives, swelling or a sting."
+ ],
+ "emt-medical-medtag": [
+  "Is there a medical alert bracelet?"
+ ],
+ "emt-medical-edema": [
+  "I am checking both ankles for swelling."
+ ],
+ "emt-medical-spo2": [
+  "I am checking the oxygen saturation."
+ ],
+ "emt-medical-bgl": [
+  "I am checking the blood glucose."
+ ],
+ "emt-medical-copd-nc": [
+  "I am turning his nasal cannula up to 4 liters per minute, to keep the saturation at 90 or above."
+ ],
+ "emt-medical-copd-nrb": [
+  "Oxygen by non-rebreather at 15 liters per minute. I will turn it down once the saturation is at 90 or above."
+ ],
+ "emt-medical-noox": [
+  "Saturation is above 94 and breathing is easy. Oxygen is not indicated. I will keep monitoring."
+ ],
+ "emt-medical-aspirin": [
+  "Aspirin, 324 milligrams, chewed."
+ ],
+ "emt-medical-nitro": [
+  "I am helping the patient take their own nitroglycerin, 0.4 milligrams under the tongue. I can repeat it every 3 to 5 minutes, up to 3 doses, while systolic stays above 100."
+ ],
+ "emt-medical-mdi": [
+  "I am helping the patient use their own rescue inhaler, 4 to 6 puffs. I can repeat it every 5 minutes."
+ ],
+ "emt-medical-epi": [
+  "Epinephrine auto-injector, 0.3 milligrams, into the outer thigh."
+ ],
+ "emt-medical-glucose": [
+  "The patient is awake and can swallow. Oral glucose, one tube."
+ ],
+ "emt-medical-headup": [
+  "I am raising the head of the stretcher 15 to 30 degrees and keeping the head and neck straight."
+ ],
+ "emt-medical-position": [
+  "I am helping the patient into a position of comfort."
+ ],
+ "emt-medical-copd-report1a": [
+  "66-year-old man with trouble breathing, worse over two days."
+ ],
+ "emt-medical-copd-report1b": [
+  "66-year-old man with sudden chest pain for 20 minutes."
+ ],
+ "emt-medical-copd-report1c": [
+  "56-year-old man with trouble breathing for one hour."
+ ],
+ "emt-medical-copd-report2a": [
+  "A cold went to his chest. More cough, now yellow. 8 out of 10, worse when he walks. No pain."
+ ],
+ "emt-medical-copd-report2b": [
+  "Sudden onset while shoveling snow. Sharp pain with each breath."
+ ],
+ "emt-medical-copd-report2c": [
+  "Came on overnight. Pink, frothy cough. Swollen legs for a week."
+ ],
+ "emt-medical-copd-report3a": [
+  "Emphysema for ten years, on home oxygen at 2 liters. Uses an albuterol and ipratropium inhaler. Allergic to sulfa."
+ ],
+ "emt-medical-copd-report3b": [
+  "Heart failure. Takes furosemide. Allergic to sulfa."
+ ],
+ "emt-medical-copd-report3c": [
+  "Emphysema for ten years. No home oxygen, no inhaler. No allergies."
+ ],
+ "emt-medical-copd-report4a": [
+  "Saturation 84 percent on 2 liters, respirations 28, pulse 116, pressure 146 over 88. Wheezing, bluish lips, no ankle swelling."
+ ],
+ "emt-medical-copd-report4b": [
+  "Saturation 97 percent, respirations 16, pulse 72, pressure 146 over 88. Lungs clear."
+ ],
+ "emt-medical-copd-report4c": [
+  "Saturation 84 percent on 2 liters, respirations 28, pulse 116, pressure 86 over 48. Swollen ankles and neck veins."
+ ],
+ "emt-medical-copd-report5a": [
+  "Raised his oxygen to keep him at 90 or above, and helped with 4 puffs of his inhaler. He is breathing easier."
+ ],
+ "emt-medical-copd-report5b": [
+  "Took him off oxygen because he has COPD, and gave 4 puffs of his inhaler."
+ ],
+ "emt-medical-copd-report5c": [
+  "Gave nitroglycerin and aspirin. No change."
+ ],
+ "emt-medical-chest-impression": [
+  "Man in his fifties, sitting up, pale and diaphoretic, holding his chest. He looks sick."
+ ],
+ "emt-medical-nc": [
+  "Oxygen by nasal cannula at 4 liters per minute, to keep the saturation at 94 or above."
+ ],
+ "emt-medical-nrb": [
+  "Oxygen by non-rebreather at 15 liters per minute."
+ ],
+ "emt-medical-chest-report1a": [
+  "58-year-old man with chest pain for about 40 minutes."
+ ],
+ "emt-medical-chest-report1b": [
+  "58-year-old man with shortness of breath for about 2 hours."
+ ],
+ "emt-medical-chest-report1c": [
+  "68-year-old man with chest pain since yesterday."
+ ],
+ "emt-medical-chest-report2a": [
+  "Sudden onset at rest. Heavy, 8 out of 10, going to the left arm and jaw."
+ ],
+ "emt-medical-chest-report2b": [
+  "Came on while he was exercising. Sharp, 4 out of 10, does not go anywhere."
+ ],
+ "emt-medical-chest-report2c": [
+  "Gradual onset at rest. Burning, 8 out of 10, going to the back."
+ ],
+ "emt-medical-chest-report3a": [
+  "History of high blood pressure and angina. Takes lisinopril and nitroglycerin. Allergic to penicillin."
+ ],
+ "emt-medical-chest-report3b": [
+  "History of diabetes. Takes metformin. Allergic to penicillin."
+ ],
+ "emt-medical-chest-report3c": [
+  "History of high blood pressure and angina. No medications. No allergies."
+ ],
+ "emt-medical-chest-report4a": [
+  "Pressure 152 over 94, pulse 104, respirations 22. Pale and diaphoretic, lungs clear."
+ ],
+ "emt-medical-chest-report4b": [
+  "Pressure 94 over 52, pulse 104, respirations 22. Pale and diaphoretic, lungs clear."
+ ],
+ "emt-medical-chest-report4c": [
+  "Pressure 152 over 94, pulse 64, respirations 12. Warm and dry, wheezing."
+ ],
+ "emt-medical-chest-report5a": [
+  "Oxygen, aspirin 324 milligrams chewed, one assisted nitroglycerin 0.4. Pain went from 8 to 5."
+ ],
+ "emt-medical-chest-report5b": [
+  "Oxygen and one assisted nitroglycerin 4 milligrams. No change in pain."
+ ],
+ "emt-medical-chest-report5c": [
+  "Aspirin 81 milligrams only. Pain went from 8 to 5."
+ ],
+ "emt-medical-asthma-impression": [
+  "Young woman sitting upright, leaning forward, struggling to breathe. She looks sick."
+ ],
+ "emt-medical-asthma-report1a": [
+  "21-year-old woman with trouble breathing for about an hour."
+ ],
+ "emt-medical-asthma-report1b": [
+  "21-year-old woman with chest pain for about an hour."
+ ],
+ "emt-medical-asthma-report1c": [
+  "31-year-old woman with trouble breathing since this morning."
+ ],
+ "emt-medical-asthma-report2a": [
+  "Started while cleaning a dusty room. Tight, 9 out of 10, getting worse. One puff of her inhaler did not help."
+ ],
+ "emt-medical-asthma-report2b": [
+  "Started after a bee sting. Tight, 9 out of 10, getting worse. No inhaler used."
+ ],
+ "emt-medical-asthma-report2c": [
+  "Started while running. Sharp, 5 out of 10, getting better. One puff of her inhaler helped."
+ ],
+ "emt-medical-asthma-report3a": [
+  "Asthma, in the hospital for it last year. Uses albuterol. No medicine allergies."
+ ],
+ "emt-medical-asthma-report3b": [
+  "Heart failure. Uses furosemide. No medicine allergies."
+ ],
+ "emt-medical-asthma-report3c": [
+  "Asthma, never in the hospital. No medications. Allergic to penicillin."
+ ],
+ "emt-medical-asthma-report4a": [
+  "Saturation 88 percent at first, respirations 30, pulse 118, pressure 134 over 82. Wheezing on both sides, neck muscles pulling."
+ ],
+ "emt-medical-asthma-report4b": [
+  "Saturation 98 percent, respirations 16, pulse 78, pressure 134 over 82. Lungs clear."
+ ],
+ "emt-medical-asthma-report4c": [
+  "Saturation 88 percent at first, respirations 30, pulse 118, pressure 82 over 50. Hives on both arms."
+ ],
+ "emt-medical-asthma-report5a": [
+  "Oxygen at 15 liters by non-rebreather, and 4 puffs of her own albuterol. She is breathing easier."
+ ],
+ "emt-medical-asthma-report5b": [
+  "Oxygen at 4 liters by cannula and epinephrine. No change."
+ ],
+ "emt-medical-asthma-report5c": [
+  "Oxygen at 15 liters by non-rebreather, and 4 puffs of her roommate’s inhaler. She is worse."
+ ],
+ "emt-medical-sting-impression": [
+  "Man in his thirties, anxious, red in the face, scratching his arms, breathing fast. He looks very sick."
+ ],
+ "emt-medical-sting-position": [
+  "I am laying him flat and keeping him warm. If breathing gets harder that way, I will raise his head."
+ ],
+ "emt-medical-sting-report1a": [
+  "34-year-old man with a severe allergic reaction after a wasp sting."
+ ],
+ "emt-medical-sting-report1b": [
+  "34-year-old man with an asthma attack after exercise."
+ ],
+ "emt-medical-sting-report1c": [
+  "44-year-old man with food poisoning after a picnic."
+ ],
+ "emt-medical-sting-report2a": [
+  "Stung on the hand about 10 minutes before we arrived. Tight throat, itching all over, trouble breathing."
+ ],
+ "emt-medical-sting-report2b": [
+  "Stung on the neck about 2 hours before we arrived. Local pain only."
+ ],
+ "emt-medical-sting-report2c": [
+  "Ate peanuts about 10 minutes before we arrived. Vomiting, no trouble breathing."
+ ],
+ "emt-medical-sting-report3a": [
+  "Allergic to bee and wasp stings, one earlier reaction. No daily medications."
+ ],
+ "emt-medical-sting-report3b": [
+  "No known allergies. Takes lisinopril."
+ ],
+ "emt-medical-sting-report3c": [
+  "Allergic to penicillin. Used his own auto-injector before we arrived."
+ ],
+ "emt-medical-sting-report4a": [
+  "Pressure 84 over 50, pulse 128, respirations 28. Hives, swollen lips, wheezing."
+ ],
+ "emt-medical-sting-report4b": [
+  "Pressure 148 over 90, pulse 128, respirations 28. Hives, swollen lips, wheezing."
+ ],
+ "emt-medical-sting-report4c": [
+  "Pressure 84 over 50, pulse 58, respirations 12. Skin clear, lungs clear."
+ ],
+ "emt-medical-sting-report5a": [
+  "Epinephrine auto-injector, 0.3 milligrams in the outer thigh, and oxygen at 15 liters. Voice is clearer, wheezing is less."
+ ],
+ "emt-medical-sting-report5b": [
+  "Epinephrine auto-injector, 3 milligrams in the upper arm. No change."
+ ],
+ "emt-medical-sting-report5c": [
+  "Oxygen at 4 liters only. Voice is clearer, wheezing is less."
+ ],
+ "emt-medical-sugar-impression": [
+  "Man in his sixties, sitting in a chair, diaphoretic, looking around as if lost. He looks sick."
+ ],
+ "emt-medical-sugar-complaint": [
+  "Ma’am, why did you call us today?"
+ ],
+ "emt-medical-sugar-onset": [
+  "When did this start? Was it sudden?"
+ ],
+ "emt-medical-sugar-quality": [
+  "How is he different from normal?"
+ ],
+ "emt-medical-sugar-radiation": [
+  "Does he have pain anywhere?"
+ ],
+ "emt-medical-sugar-severity": [
+  "How bad is it compared with his normal?"
+ ],
+ "emt-medical-sugar-time": [
+  "How long has it lasted? Is it getting worse?"
+ ],
+ "emt-medical-sugar-qdizzy": [
+  "Did he say he felt dizzy or faint?"
+ ],
+ "emt-medical-sugar-qfever": [
+  "Has he had a fever or a cough?"
+ ],
+ "emt-medical-sugar-qlastwell": [
+  "When was he last completely normal?"
+ ],
+ "emt-medical-sugar-qfall": [
+  "Did he fall or hit his head?"
+ ],
+ "emt-medical-sugar-allergies": [
+  "Is he allergic to anything?"
+ ],
+ "emt-medical-sugar-meds": [
+  "What medications does he take?"
+ ],
+ "emt-medical-sugar-pmh": [
+  "Does he have any medical conditions? Has this happened before?"
+ ],
+ "emt-medical-sugar-lastoral": [
+  "When did he last eat or drink?"
+ ],
+ "emt-medical-sugar-events": [
+  "What was he doing before this started?"
+ ],
+ "emt-medical-sugar-report1a": [
+  "67-year-old man, confused for about 30 minutes."
+ ],
+ "emt-medical-sugar-report1b": [
+  "67-year-old man with chest pain for about 30 minutes."
+ ],
+ "emt-medical-sugar-report1c": [
+  "76-year-old man found unresponsive."
+ ],
+ "emt-medical-sugar-report2a": [
+  "Last normal at 7 this morning. He took his insulin and skipped breakfast. No fall, no pain."
+ ],
+ "emt-medical-sugar-report2b": [
+  "Last normal last night. He fell this morning and hit his head."
+ ],
+ "emt-medical-sugar-report2c": [
+  "Last normal at 7 this morning. He ate breakfast and forgot his insulin."
+ ],
+ "emt-medical-sugar-report3a": [
+  "Diabetes for 20 years. Takes insulin and metformin. No known allergies."
+ ],
+ "emt-medical-sugar-report3b": [
+  "High blood pressure. Takes lisinopril. Allergic to sulfa."
+ ],
+ "emt-medical-sugar-report3c": [
+  "Diabetes for 20 years. Takes no medications. No known allergies."
+ ],
+ "emt-medical-sugar-report4a": [
+  "Glucose 41. Pressure 138 over 82, pulse 102, respirations 18. Diaphoretic, no face droop, no arm drift."
+ ],
+ "emt-medical-sugar-report4b": [
+  "Glucose 410. Pressure 138 over 82, pulse 102, respirations 18. Skin dry."
+ ],
+ "emt-medical-sugar-report4c": [
+  "Glucose 104. Pressure 210 over 110. Left face droop and arm drift."
+ ],
+ "emt-medical-sugar-report5a": [
+  "One tube of oral glucose. He is now alert, and his glucose is 88."
+ ],
+ "emt-medical-sugar-report5b": [
+  "Helped him take his insulin. He is now alert."
+ ],
+ "emt-medical-sugar-report5c": [
+  "Two aspirin and oxygen. No change."
+ ],
+ "emt-medical-stroke-transport": [
+  "This patient is high priority: possible stroke. I am calling for transport to a stroke center and will continue on the way."
+ ],
+ "emt-medical-stroke-strokealert": [
+  "Stroke alert: 72-year-old woman, right face droop and right arm weakness, last normal at 9:15, glucose 118, on a blood thinner."
+ ],
+ "emt-medical-stroke-impression": [
+  "Woman in her seventies, sitting in a chair, leaning to the right, one side of her face hanging. She looks sick."
+ ],
+ "emt-medical-stroke-complaint": [
+  "Sir, why did you call us today?"
+ ],
+ "emt-medical-stroke-quality": [
+  "What changed? What can she not do?"
+ ],
+ "emt-medical-stroke-radiation": [
+  "Does she have pain anywhere, or a headache?"
+ ],
+ "emt-medical-stroke-severity": [
+  "How bad is it compared with her normal?"
+ ],
+ "emt-medical-stroke-time": [
+  "How long has it lasted? Has it changed?"
+ ],
+ "emt-medical-stroke-qdizzy": [
+  "Did she have trouble with her balance or her vision?"
+ ],
+ "emt-medical-stroke-qtaken": [
+  "Has she taken anything for it?"
+ ],
+ "emt-medical-stroke-qlastwell": [
+  "When was she last completely normal? I need the exact time."
+ ],
+ "emt-medical-stroke-qfall": [
+  "Did she fall or hit her head?"
+ ],
+ "emt-medical-stroke-allergies": [
+  "Is she allergic to anything?"
+ ],
+ "emt-medical-stroke-meds": [
+  "What medications does she take? Any blood thinners?"
+ ],
+ "emt-medical-stroke-pmh": [
+  "Does she have any medical conditions? Has this happened before?"
+ ],
+ "emt-medical-stroke-lastoral": [
+  "When did she last eat or drink?"
+ ],
+ "emt-medical-stroke-events": [
+  "What was she doing just before this started?"
+ ],
+ "emt-medical-stroke-report1a": [
+  "72-year-old woman with sudden right-sided weakness and slurred speech. Last normal at 9:15."
+ ],
+ "emt-medical-stroke-report1b": [
+  "72-year-old woman with weakness since yesterday. Time of onset unknown."
+ ],
+ "emt-medical-stroke-report1c": [
+  "62-year-old woman with sudden left-sided weakness. Last normal at 9:15."
+ ],
+ "emt-medical-stroke-report2a": [
+  "Came on all at once at breakfast. No fall, no headache, no change since."
+ ],
+ "emt-medical-stroke-report2b": [
+  "Came on slowly over two days after a fall."
+ ],
+ "emt-medical-stroke-report2c": [
+  "Came on all at once with the worst headache of her life. She hit her head."
+ ],
+ "emt-medical-stroke-report3a": [
+  "Irregular heartbeat and high blood pressure. Takes apixaban, a blood thinner. Allergic to codeine."
+ ],
+ "emt-medical-stroke-report3b": [
+  "Diabetes. Takes insulin. Allergic to codeine."
+ ],
+ "emt-medical-stroke-report3c": [
+  "Irregular heartbeat and high blood pressure. No blood thinners. No allergies."
+ ],
+ "emt-medical-stroke-report4a": [
+  "Right face droop, right arm drift, slurred speech. Glucose 118, pressure 178 over 96, pulse 88 and irregular, respirations 16."
+ ],
+ "emt-medical-stroke-report4b": [
+  "Left face droop, left arm drift. Glucose 41, pressure 178 over 96, pulse 88."
+ ],
+ "emt-medical-stroke-report4c": [
+  "No face droop, no arm drift. Glucose 118, pressure 98 over 60, pulse 130."
+ ],
+ "emt-medical-stroke-report5a": [
+  "Called the stroke alert, raised her head 15 to 30 degrees, and gave nothing by mouth."
+ ],
+ "emt-medical-stroke-report5b": [
+  "Gave aspirin 324 milligrams and laid her flat."
+ ],
+ "emt-medical-stroke-report5c": [
+  "Gave oral glucose. No change."
+ ],
+ "emt-num-sys-98": [
+  "Blood pressure is 98,"
+ ],
+ "emt-num-sys-99": [
+  "Blood pressure is 99,"
+ ],
+ "emt-num-sys-100": [
+  "Blood pressure is 100,"
+ ],
+ "emt-num-sys-101": [
+  "Blood pressure is 101,"
+ ],
+ "emt-num-sys-102": [
+  "Blood pressure is 102,"
+ ],
+ "emt-num-sys-103": [
+  "Blood pressure is 103,"
+ ],
+ "emt-num-sys-104": [
+  "Blood pressure is 104,"
+ ],
+ "emt-num-sys-105": [
+  "Blood pressure is 105,"
+ ],
+ "emt-num-sys-106": [
+  "Blood pressure is 106,"
+ ],
+ "emt-num-sys-107": [
+  "Blood pressure is 107,"
+ ],
+ "emt-num-sys-108": [
+  "Blood pressure is 108,"
+ ],
+ "emt-num-sys-109": [
+  "Blood pressure is 109,"
+ ],
+ "emt-num-sys-110": [
+  "Blood pressure is 110,"
+ ],
+ "emt-num-sys-111": [
+  "Blood pressure is 111,"
+ ],
+ "emt-num-sys-112": [
+  "Blood pressure is 112,"
+ ],
+ "emt-num-sys-113": [
+  "Blood pressure is 113,"
+ ],
+ "emt-num-sys-114": [
+  "Blood pressure is 114,"
+ ],
+ "emt-num-sys-115": [
+  "Blood pressure is 115,"
+ ],
+ "emt-num-sys-116": [
+  "Blood pressure is 116,"
+ ],
+ "emt-num-sys-117": [
+  "Blood pressure is 117,"
+ ],
+ "emt-num-sys-118": [
+  "Blood pressure is 118,"
+ ],
+ "emt-num-sys-119": [
+  "Blood pressure is 119,"
+ ],
+ "emt-num-sys-120": [
+  "Blood pressure is 120,"
+ ],
+ "emt-num-sys-121": [
+  "Blood pressure is 121,"
+ ],
+ "emt-num-sys-122": [
+  "Blood pressure is 122,"
+ ],
+ "emt-num-sys-123": [
+  "Blood pressure is 123,"
+ ],
+ "emt-num-sys-124": [
+  "Blood pressure is 124,"
+ ],
+ "emt-num-sys-125": [
+  "Blood pressure is 125,"
+ ],
+ "emt-num-sys-126": [
+  "Blood pressure is 126,"
+ ],
+ "emt-num-sys-127": [
+  "Blood pressure is 127,"
+ ],
+ "emt-num-sys-128": [
+  "Blood pressure is 128,"
+ ],
+ "emt-num-sys-129": [
+  "Blood pressure is 129,"
+ ],
+ "emt-num-sys-130": [
+  "Blood pressure is 130,"
+ ],
+ "emt-num-sys-131": [
+  "Blood pressure is 131,"
+ ],
+ "emt-num-sys-132": [
+  "Blood pressure is 132,"
+ ],
+ "emt-num-sys-133": [
+  "Blood pressure is 133,"
+ ],
+ "emt-num-sys-134": [
+  "Blood pressure is 134,"
+ ],
+ "emt-num-sys-135": [
+  "Blood pressure is 135,"
+ ],
+ "emt-num-sys-136": [
+  "Blood pressure is 136,"
+ ],
+ "emt-num-sys-137": [
+  "Blood pressure is 137,"
+ ],
+ "emt-num-sys-138": [
+  "Blood pressure is 138,"
+ ],
+ "emt-num-sys-139": [
+  "Blood pressure is 139,"
+ ],
+ "emt-num-sys-140": [
+  "Blood pressure is 140,"
+ ],
+ "emt-num-sys-141": [
+  "Blood pressure is 141,"
+ ],
+ "emt-num-sys-142": [
+  "Blood pressure is 142,"
+ ],
+ "emt-num-sys-143": [
+  "Blood pressure is 143,"
+ ],
+ "emt-num-sys-144": [
+  "Blood pressure is 144,"
+ ],
+ "emt-num-sys-145": [
+  "Blood pressure is 145,"
+ ],
+ "emt-num-sys-146": [
+  "Blood pressure is 146,"
+ ],
+ "emt-num-dia-54": [
+  "over 54."
+ ],
+ "emt-num-dia-55": [
+  "over 55."
+ ],
+ "emt-num-dia-56": [
+  "over 56."
+ ],
+ "emt-num-dia-57": [
+  "over 57."
+ ],
+ "emt-num-dia-58": [
+  "over 58."
+ ],
+ "emt-num-dia-59": [
+  "over 59."
+ ],
+ "emt-num-dia-60": [
+  "over 60."
+ ],
+ "emt-num-dia-61": [
+  "over 61."
+ ],
+ "emt-num-dia-62": [
+  "over 62."
+ ],
+ "emt-num-dia-63": [
+  "over 63."
+ ],
+ "emt-num-dia-64": [
+  "over 64."
+ ],
+ "emt-num-dia-65": [
+  "over 65."
+ ],
+ "emt-num-dia-66": [
+  "over 66."
+ ],
+ "emt-num-dia-67": [
+  "over 67."
+ ],
+ "emt-num-dia-68": [
+  "over 68."
+ ],
+ "emt-num-dia-69": [
+  "over 69."
+ ],
+ "emt-num-dia-70": [
+  "over 70."
+ ],
+ "emt-num-dia-71": [
+  "over 71."
+ ],
+ "emt-num-dia-72": [
+  "over 72."
+ ],
+ "emt-num-dia-73": [
+  "over 73."
+ ],
+ "emt-num-dia-74": [
+  "over 74."
+ ],
+ "emt-num-dia-75": [
+  "over 75."
+ ],
+ "emt-num-dia-76": [
+  "over 76."
+ ],
+ "emt-num-dia-77": [
+  "over 77."
+ ],
+ "emt-num-dia-78": [
+  "over 78."
+ ],
+ "emt-num-dia-79": [
+  "over 79."
+ ],
+ "emt-num-dia-80": [
+  "over 80."
+ ],
+ "emt-num-dia-81": [
+  "over 81."
+ ],
+ "emt-num-dia-82": [
+  "over 82."
+ ],
+ "emt-num-dia-83": [
+  "over 83."
+ ],
+ "emt-num-dia-84": [
+  "over 84."
+ ],
+ "emt-num-dia-85": [
+  "over 85."
+ ],
+ "emt-num-dia-86": [
+  "over 86."
+ ],
+ "emt-num-dia-87": [
+  "over 87."
+ ],
+ "emt-num-dia-88": [
+  "over 88."
+ ],
+ "emt-num-dia-89": [
+  "over 89."
+ ],
+ "emt-num-dia-90": [
+  "over 90."
+ ],
+ "emt-num-dia-91": [
+  "over 91."
+ ],
+ "emt-num-dia-92": [
+  "over 92."
+ ],
+ "emt-num-dia-93": [
+  "over 93."
+ ],
+ "emt-num-dia-94": [
+  "over 94."
+ ],
+ "emt-num-dia-95": [
+  "over 95."
+ ],
+ "emt-num-dia-96": [
+  "over 96."
+ ],
+ "emt-num-hr-50": [
+  "Pulse: 50 a minute."
+ ],
+ "emt-num-hr-51": [
+  "Pulse: 51 a minute."
+ ],
+ "emt-num-hr-52": [
+  "Pulse: 52 a minute."
+ ],
+ "emt-num-hr-53": [
+  "Pulse: 53 a minute."
+ ],
+ "emt-num-hr-54": [
+  "Pulse: 54 a minute."
+ ],
+ "emt-num-hr-55": [
+  "Pulse: 55 a minute."
+ ],
+ "emt-num-hr-56": [
+  "Pulse: 56 a minute."
+ ],
+ "emt-num-hr-57": [
+  "Pulse: 57 a minute."
+ ],
+ "emt-num-hr-58": [
+  "Pulse: 58 a minute."
+ ],
+ "emt-num-hr-59": [
+  "Pulse: 59 a minute."
+ ],
+ "emt-num-hr-60": [
+  "Pulse: 60 a minute."
+ ],
+ "emt-num-hr-61": [
+  "Pulse: 61 a minute."
+ ],
+ "emt-num-hr-62": [
+  "Pulse: 62 a minute."
+ ],
+ "emt-num-hr-63": [
+  "Pulse: 63 a minute."
+ ],
+ "emt-num-hr-64": [
+  "Pulse: 64 a minute."
+ ],
+ "emt-num-hr-65": [
+  "Pulse: 65 a minute."
+ ],
+ "emt-num-hr-66": [
+  "Pulse: 66 a minute."
+ ],
+ "emt-num-hr-67": [
+  "Pulse: 67 a minute."
+ ],
+ "emt-num-hr-68": [
+  "Pulse: 68 a minute."
+ ],
+ "emt-num-hr-69": [
+  "Pulse: 69 a minute."
+ ],
+ "emt-num-hr-70": [
+  "Pulse: 70 a minute."
+ ],
+ "emt-num-hr-71": [
+  "Pulse: 71 a minute."
+ ],
+ "emt-num-hr-72": [
+  "Pulse: 72 a minute."
+ ],
+ "emt-num-hr-73": [
+  "Pulse: 73 a minute."
+ ],
+ "emt-num-hr-74": [
+  "Pulse: 74 a minute."
+ ],
+ "emt-num-hr-75": [
+  "Pulse: 75 a minute."
+ ],
+ "emt-num-hr-76": [
+  "Pulse: 76 a minute."
+ ],
+ "emt-num-hr-77": [
+  "Pulse: 77 a minute."
+ ],
+ "emt-num-hr-78": [
+  "Pulse: 78 a minute."
+ ],
+ "emt-num-hr-79": [
+  "Pulse: 79 a minute."
+ ],
+ "emt-num-hr-80": [
+  "Pulse: 80 a minute."
+ ],
+ "emt-num-hr-81": [
+  "Pulse: 81 a minute."
+ ],
+ "emt-num-hr-82": [
+  "Pulse: 82 a minute."
+ ],
+ "emt-num-hr-83": [
+  "Pulse: 83 a minute."
+ ],
+ "emt-num-hr-84": [
+  "Pulse: 84 a minute."
+ ],
+ "emt-num-hr-85": [
+  "Pulse: 85 a minute."
+ ],
+ "emt-num-hr-86": [
+  "Pulse: 86 a minute."
+ ],
+ "emt-num-hr-87": [
+  "Pulse: 87 a minute."
+ ],
+ "emt-num-hr-88": [
+  "Pulse: 88 a minute."
+ ],
+ "emt-num-hr-89": [
+  "Pulse: 89 a minute."
+ ],
+ "emt-num-hr-90": [
+  "Pulse: 90 a minute."
+ ],
+ "emt-num-hr-91": [
+  "Pulse: 91 a minute."
+ ],
+ "emt-num-hr-92": [
+  "Pulse: 92 a minute."
+ ],
+ "emt-num-hr-93": [
+  "Pulse: 93 a minute."
+ ],
+ "emt-num-hr-94": [
+  "Pulse: 94 a minute."
+ ],
+ "emt-num-hr-95": [
+  "Pulse: 95 a minute."
+ ],
+ "emt-num-hr-96": [
+  "Pulse: 96 a minute."
+ ],
+ "emt-num-hr-97": [
+  "Pulse: 97 a minute."
+ ],
+ "emt-num-hr-98": [
+  "Pulse: 98 a minute."
+ ],
+ "emt-num-hr-99": [
+  "Pulse: 99 a minute."
+ ],
+ "emt-num-hr-100": [
+  "Pulse: 100 a minute."
+ ],
+ "emt-num-hr-101": [
+  "Pulse: 101 a minute."
+ ],
+ "emt-num-hr-102": [
+  "Pulse: 102 a minute."
+ ],
+ "emt-num-rr-7": [
+  "Respirations: 7 a minute."
+ ],
+ "emt-num-rr-8": [
+  "Respirations: 8 a minute."
+ ],
+ "emt-num-rr-9": [
+  "Respirations: 9 a minute."
+ ],
+ "emt-num-rr-10": [
+  "Respirations: 10 a minute."
+ ],
+ "emt-num-rr-11": [
+  "Respirations: 11 a minute."
+ ],
+ "emt-num-rr-12": [
+  "Respirations: 12 a minute."
+ ],
+ "emt-num-rr-13": [
+  "Respirations: 13 a minute."
+ ],
+ "emt-num-rr-14": [
+  "Respirations: 14 a minute."
+ ],
+ "emt-num-rr-15": [
+  "Respirations: 15 a minute."
+ ],
+ "emt-num-rr-16": [
+  "Respirations: 16 a minute."
+ ],
+ "emt-num-rr-17": [
+  "Respirations: 17 a minute."
+ ],
+ "emt-num-rr-18": [
+  "Respirations: 18 a minute."
+ ],
+ "emt-num-rr-19": [
+  "Respirations: 19 a minute."
+ ],
+ "emt-num-rr-20": [
+  "Respirations: 20 a minute."
+ ],
+ "emt-num-rr-21": [
+  "Respirations: 21 a minute."
+ ],
+ "emt-num-rr-22": [
+  "Respirations: 22 a minute."
+ ],
+ "emt-num-rr-23": [
+  "Respirations: 23 a minute."
+ ],
+ "emt-num-rr-24": [
+  "Respirations: 24 a minute."
+ ],
+ "emt-num-rr-25": [
+  "Respirations: 25 a minute."
  ]
 }

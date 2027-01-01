@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { clips, wordsOf } from '../js/clips.js';
+import { clips, wordsOf, readingOf } from '../js/clips.js';
 import { Run } from '../js/engine.js';
 import { STATIONS } from '../js/stations/index.js';
 import { GRADE, pace, lights, PADS, FIT, TIES, SLING, cycles } from '../js/grade.js';
@@ -852,7 +852,7 @@ test('every opening is recorded with its current text, and saved for offline use
   const want = clips(STATIONS);
   assert.deepEqual(JSON.parse(readFileSync(new URL('audio/index.json', root), 'utf8')), JSON.parse(JSON.stringify(want)));
   const sw = readFileSync(new URL('sw.js', root), 'utf8');
-  for (const n of Object.keys(want)) { assert.ok(existsSync(new URL(`audio/${n}.mp3`, root)), n); assert.ok(sw.includes(`'audio/${n}.mp3'`), `sw.js: ${n}`); }
+  for (const n of Object.keys(want)) { assert.ok(existsSync(new URL(`audio/${n}.mp3`, root)), n); if (!/^emt-(trauma|medical|num)-/.test(n)) assert.ok(sw.includes(`'audio/${n}.mp3'`), `sw.js: ${n}`); } // those are many: kept once played
 });
 
 test('a slow moment inside a set is fine when the 30 come in time', () => {
@@ -886,13 +886,35 @@ test('the manikin lights follow the Prestan bands', () => {
 });
 
 const top = new URL('../', import.meta.url);
-test('recordings: the openings, and what the EMT says in cardiac and BVM', () => {
-  for (const n of Object.keys(clips(STATIONS))) assert.ok(n === 'ready' || STATIONS[n.split('-')[0]] || /^emt-(cardiac|bvm)-/.test(n), n);
-  for (const id of ['cardiac', 'bvm']) {
-    const words = wordsOf(STATIONS[id]);
-    for (const a of STATIONS[id].ACTIONS) if (a.say && a.id !== 'shock') assert.ok(words[a.say], a.say);
+test('recordings: the openings, and every word the EMT says in four stations', () => {
+  const all = clips(STATIONS);
+  for (const n of Object.keys(all)) assert.ok(n === 'ready' || STATIONS[n.split('-')[0]] || /^emt-(cardiac|bvm|trauma|medical|num)-/.test(n), n);
+  for (const id of ['cardiac', 'bvm', 'trauma', 'medical']) {
+    const st = STATIONS[id];
+    const words = wordsOf(st);
+    assert.equal(new Set(Object.values(words)).size, Object.keys(words).length, `${id}: one file per line`);
+    for (const sc of st.SCENARIOS) {
+      const run = new Run(st, sc.id, 'practice', 1);
+      for (const a of st.ACTIONS) { const say = run.say(a.id); if (say && a.id !== 'shock') assert.ok(words[say], `${id} ${sc.id}: ${say}`); }
+      for (const p of sc.report ?? []) for (const line of [p.right, ...p.wrong]) assert.ok(words[line], line);
+    }
     assert.ok(!words['Shock delivered.'], 'the AED says that');
   }
+});
+
+test('a reading the examiner accepts can be spoken', () => {
+  const M = STATIONS.medical;
+  const all = clips(STATIONS);
+  for (let seed = 1; seed < 400; seed += 1) {
+    const run = new Run(M, M.SCENARIOS[0].id, 'practice', seed);
+    const { sys, dia, hr, rr } = run.actual;
+    for (const d of [-1, 0, 1]) {
+      const lines = [[`Blood pressure is ${sys + 10 * d} over ${dia + 10 * d}.`, 2], [`Pulse: ${hr + 10 * d} a minute.`, 1], [`Respirations: ${rr + 5 * d} a minute.`, 1]];
+      for (const [line, n] of lines) { const names = readingOf(line); assert.equal(names.length, n, line); names.forEach((x) => assert.ok(all[x], x)); }
+    }
+  }
+  assert.deepEqual(readingOf('Blood pressure is 300 over 80.'), []);
+  assert.deepEqual(readingOf('Hello'), []);
 });
 
 test('a new version never reloads the page during a run', async () => {

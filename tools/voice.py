@@ -26,12 +26,24 @@ voice = (a * .6 + b * .4).astype(a.dtype)
 SPOKEN = {'AED': 'A-E-D'}  # otherwise it can come out as one word
 # The EMT: a man's voice, with a short pause between sentences.
 EMT = k.get_voice_style('am_fenrir')
-EMT_SPOKEN = {'AED': 'A-E-D', 'BSI': 'B-S-I', 'PPE': 'P-P-E', 'EMS': 'E-M-S', 'CPR': 'C-P-R', '911': 'nine one one'}
+EMT_SPOKEN = {'AED': 'A-E-D', 'BSI': 'B-S-I', 'PPE': 'P-P-E', 'EMS': 'E-M-S', 'EMT': 'E-M-T', 'COPD': 'C-O-P-D', 'CPR': 'C-P-R', '911': 'nine one one', '9:15': 'nine fifteen'}
+# Words it reads wrong, with the sounds they should have.
+SOUNDS = {'emphysema': 'ˌɛmfəsˈiːmə', 'furosemide': 'fjʊɹˈoʊsəmˌaɪd', 'albuterol': 'ælbjˈuːɾɚɹˌɔl', 'lisinopril': 'laɪsˈɪnəpɹˌɪl',
+          'codeine': 'kˈoʊdiːn', 'metformin': 'mɛtfˈɔːɹmɪn'}
 
 def spoken(t, words=SPOKEN):
     for x, y in words.items():
         t = t.replace(x, y)
     return t
+
+def sounds(t):
+    p = k.tokenizer.phonemize(t, 'en-us')
+    for w, s in SOUNDS.items():
+        if w in t.lower():
+            read = k.tokenizer.phonemize(w, 'en-us').strip()
+            assert read in p, (w, p)
+            p = p.replace(read, s)
+    return p
 
 for name, paragraphs in texts.items():
     mp3 = OUT / f'{name}.mp3'
@@ -41,15 +53,15 @@ for name, paragraphs in texts.items():
     emt = name.startswith('emt-')
     # A question gets a moment for the answer.
     for p in [q for t in paragraphs for q in re.split(r'(?<=[.!?]) ' if emt else r'(?<=\?) ', t)]:
-        x, rate = k.create(spoken(p, EMT_SPOKEN), voice=EMT, speed=1.12, lang='en-us') if emt else k.create(spoken(p), voice=voice, speed=1.18, lang='en-us')
+        x, rate = k.create(sounds(spoken(p, EMT_SPOKEN)), voice=EMT, speed=1.12, lang='en-us', is_phonemes=True) if emt else k.create(spoken(p), voice=voice, speed=1.18, lang='en-us')
         x = x.squeeze()
         loud = np.where(np.abs(x) > .01)[0]
-        parts += [x[max(0, loud[0] - int(.02 * rate)):loud[-1] + int(.06 * rate)], np.zeros(int(rate * (.5 if p == 'Hey!' else .3 if emt else .8 if p.endswith('?') else .22)), dtype=np.float32)]
+        parts += [x[max(0, loud[0] - int(.02 * rate)):loud[-1] + int(.06 * rate)], np.zeros(int(rate * (.5 if p == 'Hey!' else .02 if name.startswith('emt-num-sys') else .3 if emt else .8 if p.endswith('?') else .22)), dtype=np.float32)]
     wav = OUT / 'tmp.wav'
     sf.write(wav, np.concatenate(parts), rate)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(wav), '-af', 'loudnorm=I=-17:TP=-2', '-ar', '24000', '-ac', '1', '-b:a', '48k', str(mp3)], check=True)
     wav.unlink()
-    print(name, k.tokenizer.phonemize(spoken(' '.join(paragraphs)), 'en-us') if len(sys.argv) > 2 else '')
+    print(name, (sounds(spoken(' '.join(paragraphs), EMT_SPOKEN)) if emt else spoken(' '.join(paragraphs))) if len(sys.argv) > 2 else '')
 for f in OUT.glob('*.mp3'):
     if f.stem not in texts: f.unlink()
 index.write_text(json.dumps(texts, indent=1, ensure_ascii=False) + '\n')

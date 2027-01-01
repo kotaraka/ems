@@ -191,14 +191,14 @@ export const ACTIONS = [
   A('reassess5', 'look', 'look', 'Reassess every 5 minutes', { bag: 'Reassess', say: 'I will repeat the primary survey, vital signs and the effect of my treatment every 5 minutes, and any time something changes.', reply: 'Correct for a high-priority patient.' }),
   A('reassess15', 'look', 'look', 'Reassess every 15 minutes', { bag: 'Reassess', no: 'Fifteen minutes is for stable patients. This one is high priority: every 5.' }),
   ...[
-    ['cardiac', 'Heart attack or other acute coronary syndrome'],
-    ['asthma', 'Asthma attack'],
-    ['allergic', 'Severe allergic reaction (anaphylaxis)'],
-    ['sugar', 'Low blood sugar'],
-    ['stroke', 'Stroke'],
-    ['copd', 'COPD flare-up'],
-    ['heartfail', 'Heart failure with fluid in the lungs'],
-  ].map(([id, label]) => A(`imp_${id}`, 'look', 'say', label, { bag: 'Field impression', once: 'fieldimp', say: `My field impression is ${label.charAt(0).toLowerCase()}${label.slice(1)}.`, reply: 'Noted.', no: 'Go back over what you found. It points somewhere else.' })),
+    ['cardiac', 'Heart attack or other acute coronary syndrome', 'a heart attack or other acute coronary syndrome'],
+    ['asthma', 'Asthma attack', 'an asthma attack'],
+    ['allergic', 'Severe allergic reaction (anaphylaxis)', 'a severe allergic reaction, anaphylaxis'],
+    ['sugar', 'Low blood sugar', 'low blood sugar'],
+    ['stroke', 'Stroke', 'a stroke'],
+    ['copd', 'COPD flare-up', 'a COPD flare-up'],
+    ['heartfail', 'Heart failure with fluid in the lungs', 'heart failure with fluid in the lungs'],
+  ].map(([id, label, said]) => A(`imp_${id}`, 'look', 'say', label, { bag: 'Field impression', once: 'fieldimp', say: `My field impression is ${said}.`, reply: 'Noted.', no: 'Go back over what you found. It points somewhere else.' })),
 
   // Talk
   A('loc', 'talk', 'say', 'Check responsiveness (AVPU)', { bag: 'First contact', asks: 'patient', say: 'Hello, I am an EMT. What is your name? Do you know where you are and what day it is?' }),

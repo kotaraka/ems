@@ -1,4 +1,4 @@
-import { SPOKEN, wordsOf } from '../clips.js';
+import { SPOKEN, wordsOf, linesOf, readingOf } from '../clips.js';
 import { charge, loadCharge, stopCharge } from './sound.js';
 import { html, useState, useEffect, useRef } from '../../vendor/preact-htm.js';
 import { settings } from '../store.js';
@@ -45,10 +45,12 @@ export const talking = () => performance.now() < latest;
 let saying = null; // kept, or Chrome may drop it before it ends
 // What the EMT says, recorded. Loaded with the run, so it can start right at the tap.
 const words = {};
-export function loadWords(st) {
+export function loadWords(st, sc) {
   if (!SPOKEN.includes(st.META.id)) return;
-  for (const [text, name] of Object.entries(wordsOf(st))) {
+  const names = wordsOf(st);
+  for (const [text] of linesOf(st, sc)) {
     if (words[text]) continue;
+    const name = names[text];
     words[text] = `audio/${name}.mp3`;
     fetch(words[text]).then((r) => { if (!r.ok) throw new Error(name); return r.blob(); }).then((b) => { words[text] = URL.createObjectURL(b); }).catch(() => {});
   }
@@ -65,9 +67,10 @@ function prime() {
 // The trainee can be muted alone. Saved settings from before have no such entry.
 export const traineeOn = () => settings().voice && settings().trainee !== false;
 export function skipWords() { const p = player; if (p) { p.pause(); p.onended?.(); } } // the answer still comes
+const recorded = (text) => (words[text] ? [words[text]] : readingOf(text ?? '').map((n) => `audio/${n}.mp3`));
 export function sayWords(text) {
-  if (!traineeOn() || !words[text]) return;
-  playClips([words[text]], () => {}, () => {});
+  if (!traineeOn() || !recorded(text).length) return;
+  playClips(recorded(text), () => {}, () => {});
 }
 // first: the EMT's own words, before the answer.
 export async function speak(text, { force = false, patient = false, wait = 0, first = '' } = {}) {
@@ -77,9 +80,10 @@ export async function speak(text, { force = false, patient = false, wait = 0, fi
   const still = () => mine === turn;
   latest = performance.now() + 3000 + (text.length + (traineeOn() ? first?.length ?? 0 : 0)) * 85;
   const done = () => { if (still()) latest = 0; };
-  if (words[first] && traineeOn()) {
+  const mineToSay = traineeOn() ? recorded(first) : [];
+  if (mineToSay.length) {
     prime();
-    await new Promise((done) => { clip([words[first]], done, done); });
+    await new Promise((done) => { clip(mineToSay, done, done); });
     if (still()) await new Promise((done) => { setTimeout(done, 250); });
     if (!still()) return;
   }

@@ -93,7 +93,7 @@ List them in `sw.js` and raise the `CACHE` name, or they will be missing offline
 
 `js/version.js` compares the commit a tab started with to the newest `version.txt` and reloads on the start page or a station page, never during a run. The footer shows the commit the tab is running.
 
-The openings are recorded (a woman's voice), and so is what the EMT says in Cardiac and BVM (a man's voice, `emt-` files). In a hands-on step the words play as the screen opens, or at the end if the action has `sayLast`. All answers use the voice of the device; `SAY` in `js/ui/common.js` respells words it reads wrong.
+The openings are recorded (a woman's voice), and so is what the EMT says in Cardiac, BVM, Trauma and Medical (a man's voice, `emt-` files). In a hands-on step the words play as the screen opens, or at the end if the action has `sayLast`. All answers use the voice of the device; `SAY` in `js/ui/common.js` respells words it reads wrong.
 
 The site is served at https://ems.kotarak.net/. `CNAME` holds that name; do not delete it.
 
@@ -102,3 +102,5 @@ The AED charging tone is `sounds/charging.mp3`, made by `tools/charging.py`. It 
 The person button in the bar (`settings.trainee`) mutes only what the EMT says, and shows only in stations with those recordings (`SPOKEN`). The speaker button mutes every voice.
 
 A scenario with `female: true` is drawn with the female figure (`js/art/body.js`); its limbs, tap areas and markers follow that outline. A test compares the flag with the wording of the scenario.
+
+The lines of Trauma and Medical depend on the scenario (`linesOf` in `js/clips.js`), and only those of the current scenario are loaded. A reported vital sign is put together from two number clips (`emt-num-`); they cover every reading the examiner accepts. The verbal report is spoken line by line as you pick it. These files are not in the offline list, because there are many; the service worker keeps each one once it has loaded.

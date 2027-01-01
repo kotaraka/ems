@@ -1,6 +1,6 @@
 // The verbal report, built line by line from what you found.
 import { useMemo, useState } from '../../vendor/preact-htm.js';
-import { html } from './common.js';
+import { html, sayWords } from './common.js';
 import { shuffle } from '../engine.js';
 
 export function Handoff({ run, onDone }) {
@@ -14,6 +14,7 @@ export function Handoff({ run, onDone }) {
   const p = parts[i];
   const pick = (o) => {
     if (!exam && o !== p.right) { setBad([...bad, o]); setMisses(misses + 1); return; }
+    sayWords(o);
     setPicked([...picked, o]);
     setBad([]);
     setI(i + 1);
